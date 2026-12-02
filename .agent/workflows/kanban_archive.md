@@ -1,7 +1,7 @@
 // Archivo: .agent/workflows/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
-> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**129** bloques históricos consolidados; rotación automática Nexus OS).
+> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**130** bloques históricos consolidados; rotación automática Nexus OS).
 
 ## [DONE_ARCHIVE]
 
@@ -260,3 +260,4 @@
 - [x] **[TASK-114C]** Portadas Demo 9:16 aisladas (`demo_covers/` + `showcase/`), blindaje `.wg-*` Mobile frente a Tailwind Preflight, 5 rubros `flex-wrap`, fix `probeWhatsAppStatus` en `admin_shell.js` (commits `3daf73c` + `3d4efcf`), deploy productivo `https://tucured.ar` (`6b0fb154131a31b0f0b7da1e`) y Smoke Test CDP en vivo `24/24 PASS`. *(02/12/2026, 02:57:21)*
 - [x] **[TASK-114B]** Turnero & Admin Demo: etiqueta `< Inicio`, rediseño del Ticket final, bloqueo de configuración sensible en `embed=1|true`, seeds y CRM 5 rubros × L1/L2/L3 (30/30 IDs únicos), re-hidratación diaria (`tucu_demo_seed_v3_date`) y sincronización reactiva de `Turnero Abierto / Pausado`. *(02/12/2026, 02:57:21)*
 - [x] **[TASK-114A]** Home Warm Glass: unificación visual (#FAF8F5 / #EA580C), Hero con Lumi y 3 float cards, Showrooms 9:16/tablet, 6 diferenciales, planes, FAQ y baja del bloque #funnel y gastronomía. *(02/12/2026, 02:57:21)*
+- [x] **[BLOQUES-1-2B]** Showrooms vivos con iframes en móvil/desktop, portada unificada, cabeceras de 2 filas en Paso 1/2 y Ticket, corrección de reingreso Cover↔Booking, `Personas` en Admin L2, aislamiento 5/5 de alias demo y Lumi libre calibrado (`landing_lumi.js` `177L` + `landing_lumi.css` `64L`, empalme `intro→idle` `0.01%`/`0.02px`, 3 tags en franja inferior); paridad 8/8 SHA-256 con `tucured-engine` (`a51ec49`), commit `a5d69e9`, Deploy ID `6b107f8a6ee5070b3c3cbf15` (`https://tucured.ar`), 49/49 PASS local + 11/11 PASS en vivo. *(02/12/2026, 18:15:00)*
