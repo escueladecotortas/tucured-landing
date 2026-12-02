@@ -1,5 +1,5 @@
 // Archivo: js/components/navbar.js
-// Header Fijo Warm Glass con navegación directa y CTA naranja hacia /empezar.html (< 95L)
+// Header Fijo Warm Glass con CTA compacto móvil (< 768px) y navegación directa (< 95L)
 
 export function renderNavbar(containerId = 'app-navbar') {
   const container = document.getElementById(containerId);
@@ -7,12 +7,12 @@ export function renderNavbar(containerId = 'app-navbar') {
 
   container.innerHTML = `
     <header class="sticky top-0 z-50 w-full wg-nav-glass transition-all component-enter">
-      <div class="max-w-[1320px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+      <div class="max-w-[1320px] mx-auto px-3.5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         <a href="#" class="flex items-center gap-3 group focus:outline-none shrink-0">
           <img
             src="/assets/tucu_red_logo.svg"
             alt="TucuRed — Herramientas Digitales para Negocios"
-            class="h-10 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform"
+            class="h-8 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform"
           />
         </a>
 
@@ -24,21 +24,26 @@ export function renderNavbar(containerId = 'app-navbar') {
           <a href="#faq" class="hover:text-[#EA580C] transition-colors">Preguntas</a>
         </nav>
 
-        <div class="hidden sm:flex items-center gap-3 shrink-0">
+        <div class="hidden md:flex items-center gap-3 shrink-0">
           <a id="nav-cta-activate" href="/empezar.html" class="px-5 py-2.5 rounded-xl wg-cta-primary text-sm font-bold flex items-center gap-2">
             <span>Activar por $4.999</span>
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </a>
         </div>
 
-        <button
-          id="mobile-menu-toggle"
-          type="button"
-          aria-label="Abrir menú de navegación"
-          class="md:hidden p-2.5 rounded-xl wg-cta-secondary cursor-pointer"
-        >
-          <span class="material-symbols-outlined text-xl" id="mobile-menu-icon">menu</span>
-        </button>
+        <div class="flex md:hidden items-center gap-2 shrink-0">
+          <a id="nav-cta-mobile-bar" href="/empezar.html" class="px-3 py-2 rounded-xl wg-cta-primary text-xs font-extrabold whitespace-nowrap inline-flex items-center justify-center leading-none">
+            Activar $4.999
+          </a>
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            aria-label="Abrir menú de navegación"
+            class="p-2 rounded-xl wg-cta-secondary cursor-pointer inline-flex items-center justify-center shrink-0"
+          >
+            <span class="material-symbols-outlined text-xl leading-none" id="mobile-menu-icon">menu</span>
+          </button>
+        </div>
       </div>
 
       <div id="mobile-menu-drawer" class="hidden md:hidden border-t border-[#E2D8CB] bg-[#FAF8F5]/95 backdrop-blur-xl px-6 py-5 space-y-3 shadow-xl">

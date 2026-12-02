@@ -1,5 +1,5 @@
 // Archivo: js/components/pricing.js
-// Planes y Precios Warm Glass alineados a matriz real L1/L2/L3 con CTAs directos a /empezar.html (< 145L)
+// Planes y Precios Warm Glass nivelados con 3 identidades cromáticas y CTAs a /empezar.html (< 170L)
 
 export const PRICING_PLANS = [
   {
@@ -8,12 +8,12 @@ export const PRICING_PLANS = [
     title: 'Plan 1',
     subtitle: 'Turnos',
     badge: 'Agenda Independiente',
-    themeClass: 'border-[#E2D8CB] hover:border-[#FDBA74]',
-    accentText: 'text-[#9A3412]',
-    accentBadge: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]',
-    hookPrice: '$4.999 ARS',
-    hookPeriod: 'Mes Fundador · Primer mes',
-    regularPrice: '$14.900 ARS / mes',
+    accent: '#D97706',
+    accentInk: '#B45309',
+    accentTint: '#FFFBEB',
+    accentBorder: '#FCD34D',
+    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
+    regularAmount: '$14.900',
     ctaText: 'Elegir Plan Turnos',
     features: [
       'App de turnos en 2 pasos sin descargas ni contraseñas.',
@@ -27,16 +27,15 @@ export const PRICING_PLANS = [
   {
     id: 'l2',
     levelNumber: 2,
-    featured: true,
     title: 'Plan 2',
     subtitle: 'Gestión',
     badge: 'Cartera & Ocupación',
-    themeClass: 'border-[#EA580C]/70 ring-2 ring-[#EA580C]/15 shadow-[0_24px_54px_-22px_rgba(234,88,12,0.28)]',
-    accentText: 'text-[#EA580C]',
-    accentBadge: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]',
-    hookPrice: '$4.999 ARS',
-    hookPeriod: 'Mes Fundador · Primer mes',
-    regularPrice: '$24.900 ARS / mes',
+    accent: '#EA580C',
+    accentInk: '#C2410C',
+    accentTint: '#FFF7ED',
+    accentBorder: '#FDBA74',
+    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
+    regularAmount: '$24.900',
     ctaText: 'Elegir Plan Gestión',
     features: [
       'Todo Plan Turnos incluido desde el primer día.',
@@ -53,12 +52,12 @@ export const PRICING_PLANS = [
     title: 'Plan 3',
     subtitle: 'Equipos',
     badge: 'Equipos & Espacios',
-    themeClass: 'border-[#E2D8CB] hover:border-[#FDBA74]',
-    accentText: 'text-[#9A3412]',
-    accentBadge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    hookPrice: '$4.999 ARS',
-    hookPeriod: 'Mes Fundador · Primer mes',
-    regularPrice: '$34.900 ARS / mes',
+    accent: '#0F766E',
+    accentInk: '#0F766E',
+    accentTint: '#F0FDFA',
+    accentBorder: '#99F6E4',
+    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
+    regularAmount: '$34.900',
     ctaText: 'Elegir Plan Equipos',
     features: [
       'Todo Plan Gestión incluido con control multi-equipo.',
@@ -77,15 +76,15 @@ export function renderPricing(containerId = 'app-pricing') {
 
   container.innerHTML = `
     <section id="precios" class="py-16 lg:py-24 max-w-[1320px] mx-auto px-4 sm:px-8 component-enter">
-      <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
+      <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-14 space-y-3">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF7ED] border border-[#FDBA74] text-[#9A3412] text-[11px] font-bold uppercase tracking-widest font-headline">
           <span>PLANES Y PRECIOS</span>
         </div>
         <h2 class="font-headline font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#1C1917] tracking-tight leading-tight">
           Elegí el plan que mejor acompaña a tu negocio
         </h2>
-        <p class="text-[#57534E] text-sm sm:text-base max-w-2xl mx-auto">
-          Activás tu Mes Fundador por $4.999 el primer mes y te lo entregamos configurado y listo para usar.
+        <p class="text-[#57534E] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Arrancás hoy con tu sistema cargado llave en mano. Sin permanencia y con cambio de plan cuando tu negocio lo necesite.
         </p>
       </div>
 
@@ -96,57 +95,72 @@ export function renderPricing(containerId = 'app-pricing') {
         <div class="min-w-0 text-left space-y-0.5">
           <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">LUMI</span>
           <p id="lumi-line-pricing" class="text-xs sm:text-sm font-medium text-[#292524] leading-snug">
-            Activá tu Mes Fundador a $4.999 y en el siguiente paso te acompaño a dejarla lista.
+            Elegí el plan que mejor calza con tu ritmo hoy — en el siguiente paso armamos tu app juntos en 2 minutos.
           </p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-7xl mx-auto">
-        ${PRICING_PLANS.map(plan => `
-          <div class="relative rounded-[2rem] wg-glass-card p-7 sm:p-9 border-2 transition-all duration-300 flex flex-col justify-between ${plan.themeClass}">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <div>
-                  <span class="text-xs font-bold uppercase tracking-wider ${plan.accentText} font-headline block">${plan.title}</span>
-                  <h3 class="font-headline font-extrabold text-xl sm:text-2xl text-[#1C1917]">${plan.subtitle}</h3>
+        ${PRICING_PLANS.map((plan) => `
+          <div
+            data-plan-card="${plan.id}"
+            data-plan-accent="${plan.accent}"
+            style="--plan-accent:${plan.accent};--plan-ink:${plan.accentInk};--plan-tint:${plan.accentTint};--plan-border:${plan.accentBorder};"
+            class="wg-plan-card relative rounded-[2rem] wg-glass-card border border-[#E2D8CB] flex flex-col justify-between"
+          >
+            <div class="wg-plan-bar" aria-hidden="true"></div>
+            <div class="p-7 sm:p-8 flex flex-col justify-between flex-1">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div>
+                    <span style="color:${plan.accentInk};" class="text-xs font-bold uppercase tracking-wider font-headline block">${plan.title}</span>
+                    <h3 class="font-headline font-extrabold text-xl sm:text-2xl text-[#1C1917]">${plan.subtitle}</h3>
+                  </div>
+                  <span style="background:${plan.accentTint};color:${plan.accentInk};border-color:${plan.accentBorder};" class="px-2.5 py-1 rounded-full text-[10px] font-bold border text-right">${plan.badge}</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${plan.accentBadge} text-right">${plan.badge}</span>
+
+                <div class="p-4 rounded-2xl bg-white/75 border border-[#E2D8CB] my-4 space-y-2">
+                  <span style="background:${plan.accentTint};color:${plan.accentInk};border-color:${plan.accentBorder};" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold border">
+                    ${plan.hookLabel}
+                  </span>
+                  <div class="flex items-baseline gap-1.5 flex-wrap pt-0.5">
+                    <span class="font-headline font-extrabold text-3xl sm:text-[2.2rem] text-[#1C1917] tabular-nums tracking-tight">${plan.regularAmount}</span>
+                    <span class="text-sm font-semibold text-[#57534E]">/ mes</span>
+                  </div>
+                  <p class="text-[11px] text-[#57534E] pt-1 border-t border-[#E2D8CB]/80">
+                    Abono regular desde el 2do mes · ARS
+                  </p>
+                </div>
+
+                <ul class="space-y-3 my-6 text-left">
+                  ${plan.features.map((f) => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[#292524]">
+                      <span style="color:${plan.accent};" class="material-symbols-outlined text-lg shrink-0 select-none">check_circle</span>
+                      <span class="leading-snug">${f}</span>
+                    </li>
+                  `).join('')}
+                </ul>
               </div>
 
-              <div class="p-4 rounded-2xl bg-[#FFF7ED]/80 border border-[#FDBA74]/80 my-4 space-y-1">
-                <div class="flex items-baseline gap-1.5 flex-wrap">
-                  <span class="font-headline font-extrabold text-3xl sm:text-4xl text-[#1C1917] tabular-nums">${plan.hookPrice}</span>
-                  <span class="text-xs font-extrabold text-[#9A3412] uppercase tracking-wide">(${plan.hookPeriod})</span>
-                </div>
-                <div class="text-xs text-[#57534E] pt-1.5 border-t border-[#FDBA74]/50">
-                  <span>Abono regular: <strong class="text-[#1C1917] tabular-nums">${plan.regularPrice}</strong></span>
-                </div>
+              <div class="pt-4 mt-auto">
+                <a
+                  href="/empezar.html?plan=${plan.id}"
+                  data-pricing-cta="${plan.id}"
+                  data-pricing-num="${plan.levelNumber}"
+                  class="wg-plan-cta w-full py-3.5 rounded-2xl font-headline font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>${plan.ctaText}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
               </div>
-
-              <ul class="space-y-3 my-6 text-left">
-                ${plan.features.map(f => `
-                  <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[#292524]">
-                    <span class="material-symbols-outlined text-emerald-600 text-lg shrink-0 select-none">check_circle</span>
-                    <span class="leading-snug">${f}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-
-            <div class="pt-4 mt-auto">
-              <a
-                href="/empezar.html?plan=${plan.id}"
-                data-pricing-cta="${plan.id}"
-                data-pricing-num="${plan.levelNumber}"
-                class="w-full py-4 rounded-2xl ${plan.featured ? 'wg-cta-primary' : 'wg-cta-secondary'} font-headline font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>${plan.ctaText}</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
             </div>
           </div>
         `).join('')}
       </div>
+
+      <p id="pricing-trust-strip" class="mt-8 sm:mt-10 text-center text-xs sm:text-sm font-medium text-[#57534E]">
+        Hecho en Tucumán · Atención directa por WhatsApp · Sin permanencia
+      </p>
     </section>
   `;
 }

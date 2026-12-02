@@ -61,16 +61,17 @@
     const lbl = document.getElementById('booking-list-date-label');
     if (lbl) lbl.textContent = rangeEnabled ? 'Rango Personalizado' : ({ hoy: 'Hoy', semana: 'Esta Semana', mes: 'Este Mes', todos: 'Todos', date: document.getElementById('cal-filter-date')?.value || 'Fecha' }[timeFilter] || 'Hoy');
 
-    if (filtered.length === 0) container.innerHTML = '<div class="p-8 text-center text-xs text-stone-500 dark:text-stone-400">No hay turnos registrados para este filtro.</div>';
+    if (filtered.length === 0) container.innerHTML = '<div class="admin-card tucu-card p-8 text-center text-xs text-stone-500 dark:text-stone-400">No hay turnos registrados para este filtro.</div>';
     else container.innerHTML = filtered.map(b => {
       const meta = eng().getMeta(b.status), muted = meta.key === 'CANCELLED' || meta.key === 'COMPLETED' || meta.key === 'NO_SHOW';
-      return `<div class="p-4 flex items-center justify-between flex-wrap gap-3 hover:bg-stone-50/80 dark:hover:bg-stone-900/60 transition-colors ${muted ? 'opacity-75' : ''}">
+      const paxBadge = b.pax ? `<span data-l2-pax class="tucu-badge bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700">${b.pax} ${Number(b.pax) === 1 ? 'persona' : 'personas'}</span>` : '';
+      return `<article data-l2-booking-card="${b.id}" class="admin-card tucu-card flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 transition-colors ${muted ? 'opacity-80' : ''}">
         <div class="flex items-start gap-3.5 min-w-0">
           <div class="w-12 h-12 rounded-xl tucu-primary-soft border flex items-center justify-center tabular-nums font-bold text-xs shrink-0 shadow-xs">${b.time || '--:--'}</div>
-          <div class="min-w-0 space-y-1"><p class="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">${b.client || b.name}</p><p class="text-xs font-medium text-stone-600 dark:text-stone-300">${b.service || 'Turno Reservado'}</p><div class="flex items-center gap-2 flex-wrap"><span class="tucu-badge ${meta.badge}">${meta.label}</span>${eng().renderInlineDepositBadge(b)}${eng().renderUndoLabel(b.status, b.prevStatus, b)}</div>${eng().renderCollapsibleDetail(b)}</div>
+          <div class="min-w-0 space-y-1"><p class="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">${b.client || b.name}</p><p class="text-xs font-medium text-stone-600 dark:text-stone-300">${b.service || 'Turno Reservado'}</p><div class="flex items-center gap-2 flex-wrap"><span class="tucu-badge ${meta.badge}">${meta.label}</span>${paxBadge}${eng().renderInlineDepositBadge(b)}${eng().renderUndoLabel(b.status, b.prevStatus, b)}</div>${eng().renderCollapsibleDetail(b)}</div>
         </div>
-        <div class="flex items-center flex-wrap gap-2">${eng().renderActionButtons(b.id, b.status, 'adminL2Calendar', b.prevStatus)}</div>
-      </div>`;
+        <div class="flex items-center flex-wrap gap-2 self-end lg:self-center shrink-0">${eng().renderActionButtons(b.id, b.status, 'adminL2Calendar', b.prevStatus)}</div>
+      </article>`;
     }).join('');
 
     const k = eng().computeKpis(periodList), total = Math.max(1, periodList.length);

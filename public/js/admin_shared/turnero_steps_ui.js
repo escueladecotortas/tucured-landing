@@ -13,6 +13,7 @@ window.TucuStepsUI = (function () {
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const maskPhone = (raw) => { const d = String(raw || '').replace(/\D/g, ''); return d.length >= 6 ? `${d.slice(0, 3)}...${d.slice(-3)}` : (d || '---'); };
+  const stepBadge = (n) => `<span data-step-badge="${n}" class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold tabular-nums shrink-0 tucu-soft-active border" aria-hidden="true">${n}</span>`;
 
   function renderMiniHeader(c, stepNum) {
     const pct = stepNum === 1 ? '50%' : '100%';
@@ -39,8 +40,10 @@ window.TucuStepsUI = (function () {
   }
 
   function renderStep1(c) {
-    const staffBlock = c.level === 'l3' && c.staffList.length
-      ? `<section class="space-y-2"><h3 class="font-semibold text-[15px] text-stone-800">${c.rubro === 'deportes' ? '¿Qué cancha o espacio preferís?' : '¿Con quién te querés atender?'}</h3><div class="grid grid-cols-1 gap-1.5">${c.staffList.map(st => {
+    const hasStaff = c.level === 'l3' && c.staffList.length > 0;
+    const nSrv = hasStaff ? 2 : 1, nDate = nSrv + 1, nTime = nDate + 1;
+    const staffBlock = hasStaff
+      ? `<section data-step-block="staff" class="space-y-2.5"><h3 class="font-semibold text-[15px] text-stone-800 flex items-center gap-2">${stepBadge(1)}<span>${c.rubro === 'deportes' ? '¿Qué cancha o espacio preferís?' : '¿Con quién te querés atender?'}</span></h3><div class="grid grid-cols-1 gap-1.5">${c.staffList.map(st => {
         const on = st.id === c.selectedStaffId;
         return `<button type="button" data-staff-id="${esc(st.id)}" onclick="TucuTurneroApp.pickStaff('${esc(st.id)}')" class="p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${on ? 'tucu-soft-active font-semibold shadow-2xs' : 'bg-[#FAF8F5] border-stone-200 text-stone-700 hover:bg-stone-100'}"><span class="flex items-center gap-2 truncate">${SVG.usr}<span class="truncate">${esc(st.name)}</span></span>${on ? SVG.ok : ''}</button>`;
       }).join('')}</div></section>` : '';
@@ -49,7 +52,7 @@ window.TucuStepsUI = (function () {
       const on = s.id === c.selectedServiceId, dep = c.calcDeposit(s);
       const checkDot = on ? `<span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-white" style="background-color:var(--tucu-primary)">${SVG.ok}</span>` : '<span class="w-5 h-5 rounded-full border border-stone-300 bg-white shrink-0"></span>';
       const depTag = dep > 0 ? `<span class="inline-block self-start px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums bg-amber-50 text-amber-800 border border-amber-200">Seña ${c.fmt(dep)}</span>` : '';
-      return `<button type="button" data-srv-id="${esc(s.id)}" onclick="TucuTurneroApp.pickService('${esc(s.id)}')" class="p-3 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${on ? 'tucu-soft-active shadow-2xs' : 'bg-[#FAF8F5] border-stone-200 hover:border-stone-300'}"><div class="flex items-start justify-between gap-2 w-full"><span class="text-xs sm:text-[13px] font-semibold text-stone-900 leading-snug">${esc(s.name)}</span>${checkDot}</div><div class="flex flex-wrap items-center justify-between gap-1.5 w-full"><span class="text-[11px] font-medium text-stone-600 tabular-nums">${s.duration} min · ${c.fmt(s.price)}</span>${depTag}</div></button>`;
+      return `<button type="button" data-srv-id="${esc(s.id)}" onclick="TucuTurneroApp.pickService('${esc(s.id)}')" class="px-3 py-2 sm:p-3 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between gap-1 sm:gap-1.5 ${on ? 'tucu-soft-active shadow-2xs' : 'bg-[#FAF8F5] border-stone-200 hover:border-stone-300'}"><div class="flex items-start justify-between gap-2 w-full"><span class="text-xs sm:text-[13px] font-semibold text-stone-900 leading-snug">${esc(s.name)}</span>${checkDot}</div><div class="flex flex-wrap items-center justify-between gap-1.5 w-full"><span class="text-[11px] font-medium text-stone-600 tabular-nums">${s.duration} min · ${c.fmt(s.price)}</span>${depTag}</div></button>`;
     }).join('');
 
     const daysHtml = c.days.map(d => {
@@ -67,14 +70,14 @@ window.TucuStepsUI = (function () {
       }).join('')}</div>`;
 
     const ctaText = c.reschedulingCode ? 'Revisar nuevo horario' : (c.hasSavedProfile ? 'Revisar y confirmar' : 'Reservar este horario');
-    return `<div>${renderMiniHeader(c, 1)}<div class="space-y-4">
+    return `<div>${renderMiniHeader(c, 1)}<div class="space-y-5">
       ${renderRescheduleBanner(c)}${staffBlock}
-      <section class="space-y-2"><h2 id="turnero-service-heading" class="font-semibold text-[15px] text-stone-800 leading-tight">${esc(c.serviceQuestion)}</h2><div id="turnero-services-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">${srvCards || '<div class="sm:col-span-2 p-4 text-center text-xs text-stone-500 bg-[#FAF8F5] rounded-xl border border-stone-200">Sin servicios disponibles</div>'}</div></section>
-      <section class="space-y-2">
-        <div class="flex items-center justify-between gap-2"><h2 class="font-semibold text-[15px] text-stone-800 leading-tight">¿Qué día te queda cómodo?</h2><div class="flex items-center gap-1.5 shrink-0"><span id="turnero-month-label" class="text-[11px] sm:text-xs font-semibold text-stone-600 tabular-nums whitespace-nowrap">${esc(c.monthYearLabel)}</span><button type="button" id="btn-date-prev" aria-label="Días anteriores" onclick="TucuTurneroApp.prevDatePage()" ${c.canPrev ? '' : 'disabled'} class="w-7 h-7 rounded-lg border border-stone-200 bg-[#FAF8F5] text-xs font-bold flex items-center justify-center ${c.canPrev ? 'text-stone-700 hover:bg-stone-100 cursor-pointer' : 'text-stone-300 opacity-50 cursor-not-allowed'}">&#8249;</button><button type="button" id="btn-date-next" aria-label="Días siguientes" onclick="TucuTurneroApp.nextDatePage()" ${c.canNext ? '' : 'disabled'} class="w-7 h-7 rounded-lg border border-stone-200 bg-[#FAF8F5] text-xs font-bold flex items-center justify-center ${c.canNext ? 'text-stone-700 hover:bg-stone-100 cursor-pointer' : 'text-stone-300 opacity-50 cursor-not-allowed'}">&#8250;</button></div></div>
+      <section data-step-block="service" class="space-y-2.5 ${hasStaff ? 'pt-4 border-t border-stone-200/75' : ''}"><h2 id="turnero-service-heading" class="font-semibold text-[15px] text-stone-800 leading-tight flex items-center gap-2">${stepBadge(nSrv)}<span>${esc(c.serviceQuestion)}</span></h2><div id="turnero-services-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">${srvCards || '<div class="sm:col-span-2 p-4 text-center text-xs text-stone-500 bg-[#FAF8F5] rounded-xl border border-stone-200">Sin servicios disponibles</div>'}</div></section>
+      <section data-step-block="date" class="space-y-2.5 pt-4 border-t border-stone-200/75">
+        <div class="flex items-center justify-between gap-2"><h2 class="font-semibold text-[15px] text-stone-800 leading-tight flex items-center gap-2 min-w-0">${stepBadge(nDate)}<span class="leading-tight">¿Qué día te queda cómodo?</span></h2><div class="flex items-center gap-1.5 shrink-0"><span id="turnero-month-label" class="text-[11px] sm:text-xs font-semibold text-stone-600 tabular-nums whitespace-nowrap">${esc(c.monthYearLabel)}</span><button type="button" id="btn-date-prev" aria-label="Días anteriores" onclick="TucuTurneroApp.prevDatePage()" ${c.canPrev ? '' : 'disabled'} class="w-7 h-7 rounded-lg border border-stone-200 bg-[#FAF8F5] text-xs font-bold flex items-center justify-center ${c.canPrev ? 'text-stone-700 hover:bg-stone-100 cursor-pointer' : 'text-stone-300 opacity-50 cursor-not-allowed'}">&#8249;</button><button type="button" id="btn-date-next" aria-label="Días siguientes" onclick="TucuTurneroApp.nextDatePage()" ${c.canNext ? '' : 'disabled'} class="w-7 h-7 rounded-lg border border-stone-200 bg-[#FAF8F5] text-xs font-bold flex items-center justify-center ${c.canNext ? 'text-stone-700 hover:bg-stone-100 cursor-pointer' : 'text-stone-300 opacity-50 cursor-not-allowed'}">&#8250;</button></div></div>
         <div class="grid grid-cols-4 gap-2">${daysHtml}</div>
       </section>
-      <section class="space-y-2"><h2 class="font-semibold text-[15px] text-stone-800 leading-tight">¿A qué hora pasás?</h2>${slotsHtml}</section>
+      <section data-step-block="time" class="space-y-2.5 pt-4 border-t border-stone-200/75"><h2 class="font-semibold text-[15px] text-stone-800 leading-tight flex items-center gap-2">${stepBadge(nTime)}<span>¿A qué hora pasás?</span></h2>${slotsHtml}</section>
       <button type="button" id="btn-step1-next" onclick="TucuTurneroApp.goStep(2)" ${c.services.length && c.selectedTime ? '' : 'disabled'} class="tucu-btn-primary w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"><span>${ctaText}</span><span aria-hidden="true">&#8594;</span></button>
     </div></div>`;
   }

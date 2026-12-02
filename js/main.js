@@ -10,6 +10,7 @@ import { renderFaqAccordion } from './components/faq_accordion.js';
 import { renderFooter } from './components/footer.js';
 import { ShowcaseController } from './showcase_v11/showcase_controller.js';
 import { initLandingLumi } from './components/landing_lumi.js';
+import { initFeaturesDeck } from './landing_features_deck.js';
 
 function initShowroom() {
   return ShowcaseController.init();
@@ -25,6 +26,7 @@ function bootApplication() {
   renderFooter('app-footer');
 
   const showroomManager = initShowroom();
+  initFeaturesDeck();
   initLandingLumi();
   return { showroomManager };
 }

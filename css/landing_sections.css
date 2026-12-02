@@ -1,0 +1,135 @@
+/* Archivo: css/landing_sections.css */
+/* Diferenciales Pastel Frosted Glass (Gaussiano) + Deck Stories Mobile + Planes Nivelados (< 195L) */
+
+/* Paletas Pastel Individuales para las 6 Cards de Diferenciales */
+[data-feature-tone="peach"] {
+  --feat-aura-1: rgba(253, 186, 116, 0.56); --feat-aura-2: rgba(254, 215, 170, 0.52);
+  --feat-accent: #EA580C; --feat-tint: rgba(255, 247, 237, 0.52); --feat-border: rgba(253, 186, 116, 0.65);
+  --feat-shadow: rgba(234, 88, 12, 0.16); --feat-badge-bg: rgba(255, 247, 237, 0.92);
+  --feat-badge-border: rgba(253, 186, 116, 0.85); --feat-halo: rgba(234, 88, 12, 0.24);
+}
+[data-feature-tone="amber"] {
+  --feat-aura-1: rgba(253, 230, 138, 0.60); --feat-aura-2: rgba(252, 211, 77, 0.48);
+  --feat-accent: #D97706; --feat-tint: rgba(255, 251, 235, 0.54); --feat-border: rgba(252, 211, 77, 0.68);
+  --feat-shadow: rgba(217, 119, 6, 0.16); --feat-badge-bg: rgba(255, 251, 235, 0.94);
+  --feat-badge-border: rgba(252, 211, 77, 0.85); --feat-halo: rgba(217, 119, 6, 0.24);
+}
+[data-feature-tone="coral"] {
+  --feat-aura-1: rgba(253, 164, 175, 0.52); --feat-aura-2: rgba(254, 205, 211, 0.56);
+  --feat-accent: #E11D48; --feat-tint: rgba(255, 241, 242, 0.52); --feat-border: rgba(253, 164, 175, 0.65);
+  --feat-shadow: rgba(225, 29, 72, 0.14); --feat-badge-bg: rgba(255, 241, 242, 0.92);
+  --feat-badge-border: rgba(253, 164, 175, 0.85); --feat-halo: rgba(225, 29, 72, 0.22);
+}
+[data-feature-tone="mint"] {
+  --feat-aura-1: rgba(167, 243, 208, 0.56); --feat-aura-2: rgba(110, 231, 183, 0.44);
+  --feat-accent: #059669; --feat-tint: rgba(236, 253, 245, 0.52); --feat-border: rgba(110, 231, 183, 0.65);
+  --feat-shadow: rgba(5, 150, 105, 0.14); --feat-badge-bg: rgba(236, 253, 245, 0.92);
+  --feat-badge-border: rgba(110, 231, 183, 0.85); --feat-halo: rgba(5, 150, 105, 0.22);
+}
+[data-feature-tone="sky"] {
+  --feat-aura-1: rgba(186, 230, 253, 0.58); --feat-aura-2: rgba(125, 211, 252, 0.46);
+  --feat-accent: #0284C7; --feat-tint: rgba(240, 249, 255, 0.52); --feat-border: rgba(125, 211, 252, 0.65);
+  --feat-shadow: rgba(2, 132, 199, 0.14); --feat-badge-bg: rgba(240, 249, 255, 0.92);
+  --feat-badge-border: rgba(125, 211, 252, 0.85); --feat-halo: rgba(2, 132, 199, 0.22);
+}
+[data-feature-tone="lavender"] {
+  --feat-aura-1: rgba(221, 214, 254, 0.60); --feat-aura-2: rgba(196, 181, 253, 0.48);
+  --feat-accent: #7C3AED; --feat-tint: rgba(245, 243, 255, 0.54); --feat-border: rgba(196, 181, 253, 0.68);
+  --feat-shadow: rgba(124, 58, 237, 0.14); --feat-badge-bg: rgba(245, 243, 255, 0.92);
+  --feat-badge-border: rgba(196, 181, 253, 0.85); --feat-halo: rgba(124, 58, 237, 0.22);
+}
+
+/* Vidrio Esmerilado Pastel Gaussiano con 2 Auras Internas */
+.wg-feature-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--feat-border, rgba(226, 216, 203, 0.9));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 16px 34px -20px var(--feat-shadow, rgba(41, 37, 36, 0.16)), 0 6px 18px -12px rgba(41, 37, 36, 0.08);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+.wg-feature-card::before,
+.wg-feature-card::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(28px);
+}
+.wg-feature-card::before {
+  top: -42px; right: -32px; width: 170px; height: 170px;
+  background: radial-gradient(circle, var(--feat-aura-1, rgba(253, 186, 116, 0.45)) 0%, transparent 72%);
+}
+.wg-feature-card::after {
+  bottom: -44px; left: -30px; width: 160px; height: 160px;
+  background: radial-gradient(circle, var(--feat-aura-2, rgba(254, 215, 170, 0.42)) 0%, transparent 72%);
+}
+.wg-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--feat-badge-border, var(--feat-border));
+}
+.wg-feature-glass {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, var(--feat-tint, rgba(255, 252, 247, 0.56)) 100%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+.wg-feature-icon {
+  background: var(--feat-badge-bg, #FFF7ED);
+  border: 1px solid var(--feat-badge-border, #FDBA74);
+  color: var(--feat-accent, #EA580C);
+}
+
+/* Deck Stories Mobile (< 768px) */
+.wg-deck-bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.wg-deck-bar-btn { display: flex; align-items: center; width: 100%; padding: 6px 0; background: transparent; border: 0; cursor: pointer; }
+.wg-deck-bar-track { display: block; width: 100%; height: 3.5px; border-radius: 9999px; background: rgba(214, 203, 189, 0.72); overflow: hidden; }
+.wg-deck-bar-fill {
+  display: block; width: 100%; height: 100%; border-radius: 9999px;
+  background: var(--deck-active-accent, #EA580C);
+  transform-origin: left center; transform: scaleX(0);
+  transition: background-color 220ms ease; will-change: transform;
+}
+
+@keyframes wgDeckInNext { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes wgDeckInPrev { 0% { opacity: 0; transform: translateX(-14px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes wgWarmHalo {
+  0%, 100% { box-shadow: 0 0 0 0 var(--feat-halo, rgba(234, 88, 12, 0.22)), 0 8px 18px -12px var(--feat-shadow, rgba(234, 88, 12, 0.35)); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0), 0 12px 24px -10px var(--feat-shadow, rgba(234, 88, 12, 0.45)); }
+}
+
+@media (max-width: 767px) {
+  .wg-features-deck { display: block; position: relative; touch-action: pan-y; user-select: none; }
+  .wg-feature-card { display: none; }
+  .wg-feature-card.is-deck-active { display: block; min-height: 272px; }
+  .wg-feature-card.is-deck-active .wg-feature-glass { display: flex; flex-direction: column; justify-content: flex-start; min-height: 272px; }
+  .wg-features-deck[data-deck-dir="next"] .wg-feature-card.is-deck-active { animation: wgDeckInNext 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .wg-features-deck[data-deck-dir="prev"] .wg-feature-card.is-deck-active { animation: wgDeckInPrev 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .wg-feature-card.is-deck-active .wg-feature-icon { animation: wgWarmHalo 2.4s ease-in-out infinite; }
+}
+
+/* Planes Nivelados con 3 Identidades Cromáticas Armónicas */
+.wg-plan-card { overflow: hidden; transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
+.wg-plan-card:hover { transform: translateY(-2px); border-color: var(--plan-border, rgba(214, 203, 189, 0.95)); }
+.wg-plan-bar { width: 100%; height: 4px; background-color: var(--plan-accent, #EA580C); flex-shrink: 0; }
+.wg-plan-cta {
+  background-color: var(--plan-tint, #FFF7ED); color: var(--plan-ink, #9A3412); border: 1.5px solid var(--plan-accent, #EA580C);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+.wg-plan-cta:hover, .wg-plan-cta:focus-visible {
+  background-color: var(--plan-accent, #EA580C); color: #FFFFFF; transform: translateY(-1px);
+  box-shadow: 0 12px 26px -12px var(--plan-accent, rgba(234, 88, 12, 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wg-features-deck[data-deck-dir] .wg-feature-card.is-deck-active,
+  .wg-feature-card.is-deck-active .wg-feature-icon { animation: none; }
+}

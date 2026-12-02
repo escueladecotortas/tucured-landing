@@ -3,7 +3,7 @@
 
 window.AdminDemoGuard = (function () {
   const CHANNEL = 'tucured_turnero_sync';
-  const SEED_FRESH_KEY = 'tucu_demo_seed_v3_date';
+  const SEED_FRESH_KEY = 'tucu_demo_seed_v4_date';
   const RUBROS = ['peluqueria', 'estetica', 'deportes', 'salud', 'servicios'];
   const L3_BY_NORM = {
     peluqueria: 'barberia',
