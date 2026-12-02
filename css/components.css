@@ -1,5 +1,5 @@
 /* Archivo: css/components.css */
-/* Tucu Red — Componentes Warm Glass Blindados, CTAs Naranja/Verde, Hero Responsive y Marco 9:16 (< 170L) */
+/* Tucu Red — Componentes Warm Glass Blindados, CTAs Naranja/Verde, Hero 2 Filas y Marco 9:16 (< 130L) */
 
 .wg-nav-glass {
   background-color: rgba(250, 248, 245, 0.86) !important;
@@ -70,11 +70,6 @@
   box-shadow: 0 16px 30px -10px rgba(22, 163, 74, 0.55);
 }
 
-.wg-lumi-glow {
-  background: radial-gradient(circle at 50% 48%, rgba(251, 146, 60, 0.24) 0%, rgba(253, 186, 116, 0.16) 42%, rgba(250, 248, 245, 0) 74%);
-  filter: blur(8px);
-}
-
 .wg-float-card {
   background-color: rgba(255, 255, 255, 0.80) !important;
   backdrop-filter: blur(14px);
@@ -113,24 +108,15 @@
   overflow: hidden;
 }
 
-/* Flujo responsivo del Hero sin duplicar tarjetas en el DOM */
+/* Flujo responsivo del Hero: Lumi libre arriba en mobile, 2 columnas + franja inferior en desktop */
 .wg-hero-grid { display: flex; flex-direction: column; align-items: center; gap: 1.05rem; }
-.wg-hero-stage { order: 1; position: relative; width: 100%; display: flex; justify-content: center; align-items: center; }
+.wg-hero-stage { order: 1; position: relative; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .wg-hero-editorial { order: 2; width: 100%; }
 .wg-hero-floats { order: 3; width: 100%; }
 
 @media (min-width: 1024px) {
-  .wg-hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 2.5rem; align-items: center; }
+  .wg-hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); column-gap: 2.5rem; row-gap: 2.25rem; align-items: center; }
   .wg-hero-editorial { order: initial; grid-column: 1; grid-row: 1; }
-  .wg-hero-stage { order: initial; grid-column: 2; grid-row: 1; min-height: 430px; justify-content: flex-start; }
-  .wg-hero-floats {
-    order: initial; grid-column: 2; grid-row: 1;
-    position: relative; min-height: 430px;
-    pointer-events: none; z-index: 20;
-    display: block !important; margin-top: 0 !important;
-  }
-  .wg-hero-floats [data-hero-float-card] { position: absolute; pointer-events: auto; white-space: nowrap; }
-  .wg-hero-floats [data-hero-float-card="1"] { top: 8px; left: 0; }
-  .wg-hero-floats [data-hero-float-card="2"] { top: 50%; right: 0; transform: translateY(-50%); }
-  .wg-hero-floats [data-hero-float-card="3"] { bottom: 8px; left: 16px; }
+  .wg-hero-stage { order: initial; grid-column: 2; grid-row: 1; justify-content: center; align-items: center; }
+  .wg-hero-floats { order: initial; grid-column: 1 / -1; grid-row: 2; margin-top: 0.25rem; }
 }

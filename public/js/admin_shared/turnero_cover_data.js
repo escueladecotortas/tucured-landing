@@ -12,9 +12,11 @@ window.TucuCoverData = (function () {
 
   const T_DEF = { singular: 'turno', plural: 'turnos', nextLabel: 'Tu próximo turno', historyLabel: 'Mis turnos', ctaLabel: 'Reservar turno', docTitle: 'Comprobante de turno', cancelLabel: 'Cancelar turno', anotherLabel: 'Sacar otro turno', confirmedBadge: 'Turno confirmado', cancelledBadge: 'Turno cancelado' };
   const VOCAB = {
-    peluqueria: T_DEF, estetica: T_DEF, salud: T_DEF,
+    peluqueria: T_DEF,
+    estetica: T_DEF,
+    salud: { ...T_DEF, singular: 'consulta', plural: 'consultas', nextLabel: 'Tu próxima consulta', historyLabel: 'Mis consultas', ctaLabel: 'Reservar consulta', docTitle: 'Comprobante de consulta', cancelLabel: 'Cancelar consulta', anotherLabel: 'Sacar otra consulta', confirmedBadge: 'Consulta confirmada', cancelledBadge: 'Consulta cancelada' },
     deportes: { singular: 'reserva', plural: 'reservas', nextLabel: 'Tu próxima reserva', historyLabel: 'Mis reservas', ctaLabel: 'Reservar cancha', docTitle: 'Comprobante de reserva', cancelLabel: 'Cancelar reserva', anotherLabel: 'Hacer otra reserva', confirmedBadge: 'Reserva confirmada', cancelledBadge: 'Reserva cancelada' },
-    servicios: { singular: 'consulta', plural: 'consultas', nextLabel: 'Tu próxima consulta', historyLabel: 'Mis consultas', ctaLabel: 'Agendar consulta', docTitle: 'Comprobante de consulta', cancelLabel: 'Cancelar consulta', anotherLabel: 'Agendar otra consulta', confirmedBadge: 'Consulta confirmada', cancelledBadge: 'Consulta cancelada' }
+    servicios: T_DEF
   };
 
   const ACCENTS = {

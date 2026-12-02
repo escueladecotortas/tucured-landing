@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_shared/turnero_steps_ui.js
-// Paso 1 y Paso 2 en Plus Jakarta Sans limpia con logo protagonista (52-56px) y Obra Social exclusiva de salud (< 185L)
+// Paso 1 y Paso 2 con cabecera de 2 filas limpias, nombre completo sin recorte y Obra Social solo salud (< 155L)
 
 window.TucuStepsUI = (function () {
   const SVG = {
@@ -16,16 +16,16 @@ window.TucuStepsUI = (function () {
 
   function renderMiniHeader(c, stepNum) {
     const pct = stepNum === 1 ? '50%' : '100%';
-    const logoImg = c.logoUrl ? `<img id="turnero-header-logo" src="${esc(c.logoUrl)}" alt="Logo ${esc(c.bizName)}" onerror="this.remove()" class="w-[52px] h-[52px] sm:w-14 sm:h-14 rounded-xl object-contain bg-white shrink-0">` : '';
-    return `<header id="turnero-mini-header" class="space-y-2 pb-2.5 mb-3 border-b border-stone-200/70">
+    const logoImg = c.logoUrl ? `<img id="turnero-header-logo" src="${esc(c.logoUrl)}" alt="Logo ${esc(c.bizName)}" onerror="this.remove()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain bg-white border border-stone-200/60 p-0.5 shrink-0">` : '';
+    return `<header id="turnero-mini-header" class="space-y-2.5 pb-3 mb-3.5 border-b border-stone-200/70">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0 cursor-pointer"><span>&#8249;</span><span>Inicio</span></button>
-          ${logoImg}<span id="turnero-biz-name" class="text-sm sm:text-[15px] font-semibold text-stone-800 truncate">${esc(c.bizName)}</span>
-        </div>
-        <span id="turnero-step-indicator" class="text-[11px] font-bold uppercase tracking-wider tucu-primary-text tabular-nums shrink-0">PASO ${stepNum} DE 2</span>
+        <button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"><span>&#8249;</span><span>Inicio</span></button>
+        <span id="turnero-step-indicator" class="text-[11px] font-bold uppercase tracking-wider tucu-primary-text tabular-nums shrink-0 whitespace-nowrap ml-auto">PASO ${stepNum} DE 2</span>
       </div>
       <div class="w-full h-1 bg-stone-200/80 rounded-full overflow-hidden"><div id="turnero-progress-bar" class="h-full rounded-full transition-all duration-300" style="width:${pct};background-color:var(--tucu-primary)"></div></div>
+      <div class="flex items-center gap-3 min-w-0">
+        ${logoImg}<h2 id="turnero-biz-name" class="text-lg sm:text-xl font-bold text-stone-900 leading-tight break-words min-w-0">${esc(c.bizName)}</h2>
+      </div>
     </header>`;
   }
 

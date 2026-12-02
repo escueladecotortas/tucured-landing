@@ -1,5 +1,5 @@
 // Archivo: js/showcase_v11/showcase_v2_ui.js
-// Seccion 1 del Showroom V2 Warm Glass: App de Turnos (#showroom-cliente) con marco 9:16 (< 130L)
+// Seccion 1 del Showroom V2 Warm Glass: Lumi libre, App de Turnos (#showroom-cliente) e iframe vivo (< 95L)
 
 import { CLIENT_EXPERIENCE_BENEFITS } from './showcase_state.js';
 
@@ -13,52 +13,8 @@ export const SVG = {
 
 export const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function renderClientToggleMarkup(state) {
-  const on = Boolean(state.clientMultiStaff);
-  return `
-    <div class="flex justify-center">
-      <label for="chk-client-multistaff" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-full wg-glass-pill shadow-2xs text-xs sm:text-sm hover:border-[#FDBA74] cursor-pointer select-none transition-colors max-w-full">
-        <span class="relative inline-flex items-center shrink-0">
-          <input type="checkbox" id="chk-client-multistaff" ${on ? 'checked' : ''} class="sr-only peer">
-          <span class="w-10 h-5 rounded-full bg-[#E2D8CB] peer-checked:bg-[#EA580C] transition-colors block"></span>
-          <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow-xs transition-transform ${on ? 'translate-x-5' : ''}"></span>
-        </span>
-        <span class="font-semibold text-[#1C1917]">Activar selección de especialista o espacio <span class="text-[#78716C] font-medium">(función incluida en Plan Equipos)</span></span>
-      </label>
-    </div>`;
-}
-
-export function renderClientMobileCard(state) {
-  const r = state.getCurrentRubro();
-  return `
-    <div id="showroom-mobile-client-card" class="relative w-full rounded-3xl overflow-hidden shadow-lg aspect-[4/5] wg-mobile-cover-card max-h-[540px] bg-[#292524] text-white flex flex-col justify-between">
-      <img src="${esc(r.poster)}" alt="${esc(r.bizName)}" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" loading="eager">
-      <video id="showroom-mobile-video" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" autoplay muted loop playsinline preload="metadata" poster="${esc(r.poster)}">
-        <source src="${esc(r.video)}" type="video/mp4">
-      </video>
-      <div class="absolute inset-0 bg-gradient-to-t from-[#292524]/90 via-[#292524]/30 to-transparent pointer-events-none"></div>
-      <div class="relative z-10 p-4 flex items-center justify-start">
-        <span class="px-3 py-1 rounded-full bg-white/25 backdrop-blur-md border border-white/30 text-[11px] font-semibold text-white">${esc(r.shortLabel)}</span>
-      </div>
-      <div class="relative z-10 p-5 space-y-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="${esc(r.logo)}" alt="Logo ${esc(r.bizName)}" class="w-11 h-11 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm">
-          <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FDBA74]">PORTADA EN VIVO</p>
-            <h3 class="text-xl font-bold text-white leading-tight truncate">${esc(r.bizName)}</h3>
-            <p class="text-xs text-white/90 truncate">${esc(r.tagline)}</p>
-          </div>
-        </div>
-        <button type="button" id="btn-open-client-fullscreen" data-open-fullscreen="client" class="w-full py-3.5 px-4 rounded-2xl wg-cta-primary font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
-          ${SVG.expand}
-          <span>Probar en pantalla completa</span>
-        </button>
-      </div>
-    </div>`;
-}
-
 export function renderClientEditorialCard(state) {
-  const r = state.getCurrentRubro(), on = Boolean(state.clientMultiStaff);
+  const r = state.getCurrentRubro();
   return `
     <div id="showroom-client-editorial-card" class="rounded-3xl wg-glass-card p-6 sm:p-7 space-y-5">
       <div class="flex items-center gap-3 pb-4 border-b border-[#E2D8CB]">
@@ -66,7 +22,7 @@ export function renderClientEditorialCard(state) {
           <img src="${esc(r.logo)}" alt="Logo ${esc(r.bizName)}" class="w-11 h-11 rounded-xl object-contain bg-white border border-[#E2D8CB] p-1 shrink-0">
           <div class="min-w-0">
             <h3 class="font-headline font-bold text-base text-[#1C1917] truncate">${esc(r.bizName)}</h3>
-            <p class="text-xs text-[#57534E] truncate">${esc(r.shortLabel)} · ${on ? 'Con elección de especialista o espacio' : 'Agenda directa'}</p>
+            <p class="text-xs text-[#57534E] truncate">${esc(r.shortLabel)} · Agenda directa</p>
           </div>
         </div>
       </div>
@@ -99,23 +55,32 @@ export function renderClientSectionShell(state) {
             Seleccioná un rubro y recorré cómo reservan tus clientes desde el celular.
           </p>
         </div>
+        <div id="lumi-slot-client" class="wg-lumi-slot max-w-2xl mx-auto flex items-center justify-center gap-3.5 sm:gap-4 px-1">
+          <div id="lumi-visual-client" data-lumi-visual="client" class="wg-lumi-visual w-[72px] h-[72px] lg:w-[88px] lg:h-[88px] shrink-0" aria-hidden="true">
+            <img class="wg-lumi-media is-active" src="/assets/mascot/mascot_poster.webp" alt="" aria-hidden="true" />
+          </div>
+          <div class="min-w-0 text-left space-y-0.5">
+            <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">LUMI</span>
+            <p id="lumi-line-client" class="text-xs sm:text-sm font-medium text-[#292524] leading-snug">
+              Así entran desde tu enlace de Instagram y eligen corte y horario en 2 pasos.
+            </p>
+          </div>
+        </div>
         <div class="space-y-4">
           <div id="showroom-carousel-host"></div>
-          <div id="showroom-client-toggle-host">${renderClientToggleMarkup(state)}</div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-[390px_minmax(0,440px)] gap-8 lg:gap-10 items-center justify-center max-w-[900px] mx-auto">
-          <div class="flex flex-col items-center gap-3 w-full">
-            <div id="showroom-client-desktop-viewer" class="hidden lg:block wg-phone-frame-916 mx-auto relative">
+          <div class="flex flex-col items-center gap-3.5 w-full">
+            <div id="showroom-client-desktop-viewer" class="wg-showroom-client-frame mx-auto relative">
               <div id="showroom-client-desktop-loader" class="absolute inset-0 flex items-center justify-center bg-[#FAF8F5] z-10 pointer-events-none">
                 <div class="w-6 h-6 border-2 border-[#EA580C] border-t-transparent rounded-full animate-spin"></div>
               </div>
               <iframe id="showroom-client-iframe" src="about:blank" title="App de turnos en vivo" class="w-full h-full border-0 bg-white block"></iframe>
             </div>
-            <button type="button" data-open-fullscreen="client" class="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 rounded-full wg-cta-secondary text-xs font-bold cursor-pointer">
+            <button type="button" id="btn-open-client-fullscreen" data-open-fullscreen="client" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full wg-cta-secondary text-xs sm:text-sm font-bold cursor-pointer">
               ${SVG.expand}
-              <span>Ver en pantalla completa</span>
+              <span>Probar en pantalla completa</span>
             </button>
-            <div id="showroom-client-mobile-host" class="w-full lg:hidden">${renderClientMobileCard(state)}</div>
           </div>
           <div id="showroom-client-editorial-host" class="w-full">${renderClientEditorialCard(state)}</div>
         </div>

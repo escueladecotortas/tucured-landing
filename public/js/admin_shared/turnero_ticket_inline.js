@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_shared/turnero_ticket_inline.js
-// Comprobante compacto (< Inicio): datos arriba, bloque de seña + montos sobrios abajo y Obra Social solo salud (< 185L)
+// Comprobante compacto con cabecera de 2 filas limpias, grilla equilibrada y alias aislado por rubro (< 190L)
 
 window.TucuTicketInline = (function () {
   const SVG = {
@@ -9,27 +9,39 @@ window.TucuTicketInline = (function () {
     upload: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>',
     ok: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
   };
+  const LEGACY_DEMO_ALIASES = new Set(['peluqueria.central.mp', 'barberia.central.mp', 'estetica.central.mp', 'tucured.central.mp', 'aura.estetica.mp']);
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const cleanTok = (raw) => String(raw || '').replace(/^#/, '').trim().toUpperCase();
   const readJson = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
   const api = { lastCalendarAction: null };
   const isAppleDevice = (uaStr) => /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(String(uaStr || (typeof navigator !== 'undefined' ? navigator.userAgent : '')));
+  const isValidAlias = (raw) => { const s = String(raw || '').trim(); return Boolean(s && !LEGACY_DEMO_ALIASES.has(s.toLowerCase())); };
 
   function resolveBankData(level, rubro) {
     const norm = window.TucuTurneroCatalog?.normalizeRubro?.(rubro) || rubro || 'peluqueria';
     const meta = window.TucuTurneroCatalog?.RUBRO_META?.[norm] || {};
-    const rL3 = meta.l3 || norm, defaultAlias = meta.alias || 'brava.barberia.mp';
-    const payByR = readJson(`tucu_${level}_payment_cfg_${rL3}`) || readJson(`tucu_${level}_payment_cfg_${norm}`) || {};
-    const payDef = readJson(`tucu_${level}_payment_cfg`) || readJson('tucu_l1_cfg_ext') || {};
-    const pick = (lsKeys, cfgVals, fb) => {
-      for (const k of lsKeys) { const v = localStorage.getItem(k); if (v !== null) return v.trim(); }
-      for (const v of cfgVals) if (v !== undefined && v !== null) return String(v).trim();
+    const rL3 = meta.l3 || norm, defaultAlias = meta.alias || 'brava.barberia.mp', defaultCbu = meta.cbu || '0000003100012345678901';
+    const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams('');
+    const slug = (q.get('slug') || localStorage.getItem('tucu_l1_slug') || '').trim().toLowerCase();
+    const embed = q.get('embed') === '1' || q.get('embed') === 'true';
+    const isDemo = embed || !slug || slug.startsWith('demo-') || slug === 'mi-comercio';
+    const payByR = readJson(`tucu_${level}_payment_cfg_${norm}`) || readJson(`tucu_${level}_payment_cfg_${rL3}`) || {};
+    const sameGlobalRubro = !isDemo && (localStorage.getItem(`tucu_${level}_rubro`) || '') === norm;
+    const payDef = sameGlobalRubro ? (readJson(`tucu_${level}_payment_cfg`) || readJson('tucu_l1_cfg_ext') || {}) : {};
+    const pickAlias = (lsKeys, cfgVals, fb) => {
+      for (const k of lsKeys) { const v = localStorage.getItem(k); if (isValidAlias(v)) return v.trim(); }
+      for (const v of cfgVals) if (isValidAlias(v)) return String(v).trim();
       return fb;
     };
-    const alias = pick([`tucu_${level}_alias_${rL3}`, `tucu_${level}_alias_${norm}`, `tucu_${level}_alias`, 'tucu_l1_alias'], [payByR.alias, payDef.alias], defaultAlias);
-    const cbu = pick([`tucu_${level}_cbu_${rL3}`, `tucu_${level}_cbu_${norm}`, `tucu_${level}_cbu`, 'tucu_l1_cbu'], [payByR.cbu, payDef.cbu], '0000003100012345678901');
-    return { alias, cbu };
+    const pickCbu = (lsKeys, cfgVals, fb) => {
+      for (const k of lsKeys) { const v = localStorage.getItem(k); if (v && v.trim()) return v.trim(); }
+      for (const v of cfgVals) if (v !== undefined && v !== null && String(v).trim()) return String(v).trim();
+      return fb;
+    };
+    const aliasKeys = [`tucu_${level}_alias_${norm}`, `tucu_${level}_alias_${rL3}`, ...(sameGlobalRubro ? [`tucu_${level}_alias`, 'tucu_l1_alias'] : [])];
+    const cbuKeys = [`tucu_${level}_cbu_${norm}`, `tucu_${level}_cbu_${rL3}`, ...(sameGlobalRubro ? [`tucu_${level}_cbu`, 'tucu_l1_cbu'] : [])];
+    return { alias: pickAlias(aliasKeys, [payByR.alias, payDef.alias], defaultAlias), cbu: pickCbu(cbuKeys, [payByR.cbu, payDef.cbu], defaultCbu) };
   }
 
   function resolveCanon(b) {
@@ -133,12 +145,12 @@ window.TucuTicketInline = (function () {
     const bal = Math.max(0, price - (dep > 0 && (rec.depositPaid || canon === 'PENDING_DEPOSIT') ? dep : 0));
     const isActive = canon === 'PENDING_DEPOSIT' || canon === 'CONFIRMED', bank = resolveBankData(c.level, c.rubro);
     const srvName = rec.serviceName || rec.service || c.service?.name || 'Servicio reservado', dateTxt = fmtDateNatural(rec.dateStr || rec.date || c.selectedDate);
-    const logoImg = c.logoUrl ? `<img id="turnero-header-logo" src="${esc(c.logoUrl)}" alt="Logo ${esc(rec.bizName || c.bizName)}" onerror="this.remove()" class="w-[52px] h-[52px] sm:w-14 sm:h-14 rounded-xl object-contain bg-white shrink-0">` : '';
-    const badgeMap = { PENDING_DEPOSIT: ['bg-amber-50 text-amber-800 border-amber-200', `Pendiente de seña ${c.fmt(dep)}`], CANCELLED: ['bg-rose-50 text-rose-700 border-rose-200', v.cancelledBadge], COMPLETED: ['bg-stone-100 text-stone-700 border-stone-300', 'Finalizado'], CONFIRMED: ['bg-emerald-50 text-emerald-700 border-emerald-200', v.confirmedBadge] };
+    const logoImg = c.logoUrl ? `<img id="turnero-header-logo" src="${esc(c.logoUrl)}" alt="Logo ${esc(rec.bizName || c.bizName)}" onerror="this.remove()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain bg-white border border-stone-200/60 p-0.5 shrink-0">` : '';
+    const badgeMap = { PENDING_DEPOSIT: ['bg-amber-50 text-amber-800 border-amber-200', `Pendiente de seña · ${c.fmt(dep)}`], CANCELLED: ['bg-rose-50 text-rose-700 border-rose-200', v.cancelledBadge], COMPLETED: ['bg-stone-100 text-stone-700 border-stone-300', 'Finalizado'], CONFIRMED: ['bg-emerald-50 text-emerald-700 border-emerald-200', v.confirmedBadge] };
     const [bCls, bTxt] = badgeMap[canon] || badgeMap.CONFIRMED;
     const econGrid = dep > 0
-      ? `<div id="ticket-econ-grid" class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-200/80 tabular-nums"><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Total</span><strong class="text-sm font-semibold text-stone-900">${c.fmt(price)}</strong></div><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Seña</span><strong class="text-sm font-semibold tucu-primary-text">${c.fmt(dep)}</strong></div><div class="text-right"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Saldo en local</span><strong id="ticket-local-balance" class="text-sm font-semibold text-stone-900">${c.fmt(bal)}</strong></div></div>`
-      : `<div id="ticket-econ-grid" class="flex items-center justify-between pt-2 border-t border-stone-200/80 tabular-nums"><span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Total</span><strong id="ticket-local-balance" class="text-sm font-semibold text-stone-900">${c.fmt(price)}</strong></div>`;
+      ? `<div id="ticket-econ-grid" class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-200/80 tabular-nums"><div class="flex flex-col justify-between items-start"><span class="block text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider text-stone-500 leading-tight">Total</span><strong class="text-[13px] sm:text-sm font-bold text-stone-900 whitespace-nowrap mt-0.5">${c.fmt(price)}</strong></div><div class="flex flex-col justify-between items-center text-center"><span class="block text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider text-stone-500 leading-tight">Seña</span><strong class="text-[13px] sm:text-sm font-bold tucu-primary-text whitespace-nowrap mt-0.5">${c.fmt(dep)}</strong></div><div class="flex flex-col justify-between items-end text-right"><span class="block text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider text-stone-500 leading-tight">Saldo en local</span><strong id="ticket-local-balance" class="text-[13px] sm:text-sm font-bold text-stone-900 whitespace-nowrap mt-0.5">${c.fmt(bal)}</strong></div></div>`
+      : `<div id="ticket-econ-grid" class="flex items-center justify-between pt-2 border-t border-stone-200/80 tabular-nums"><span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Total</span><strong id="ticket-local-balance" class="text-sm font-bold text-stone-900">${c.fmt(price)}</strong></div>`;
     const transferBlock = canon === 'PENDING_DEPOSIT'
       ? renderBankSection(c, rec, bank, econGrid)
       : `<section id="ticket-econ-box" class="rounded-2xl bg-[#F4F0E8] border border-stone-200/80 px-3 py-2.5">${econGrid.replace('pt-2 border-t border-stone-200/80 ', '')}</section>`;
@@ -150,9 +162,14 @@ window.TucuTicketInline = (function () {
       : `<div class="text-center pt-0.5"><button type="button" id="btn-turnero-reset" onclick="TucuTurneroApp.resetFlow()" class="text-xs font-semibold tucu-primary-text hover:underline cursor-pointer">${esc(v.anotherLabel)}</button></div>`;
 
     return `<div id="turnero-ticket-view" class="space-y-2.5">
-      <header class="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70">
-        <div class="flex items-center gap-3 min-w-0"><button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] border border-stone-200 text-[11px] font-semibold text-stone-700 shrink-0 cursor-pointer">&#8249; Inicio</button>${logoImg}<div class="min-w-0"><span id="turnero-biz-name" class="block text-[11px] font-semibold text-stone-500 truncate">${esc(v.docTitle)} · ${esc(rec.bizName || c.bizName)}</span><span id="ticket-code-badge" class="text-base sm:text-lg font-bold text-stone-900 tabular-nums">#${code}</span></div></div>
-        <span id="ticket-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 tabular-nums ${bCls}">${esc(bTxt)}</span>
+      <header id="ticket-header" class="space-y-2 pb-2.5 border-b border-stone-200/70">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"><span>&#8249;</span><span>Inicio</span></button>
+          <span id="ticket-status-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 whitespace-nowrap tabular-nums ml-auto ${bCls}">${esc(bTxt)}</span>
+        </div>
+        <div class="flex items-center gap-3 min-w-0">
+          ${logoImg}<div class="min-w-0 flex-1"><span id="turnero-biz-name" class="block text-xs font-semibold text-stone-500 leading-snug">Comprobante · ${esc(rec.bizName || c.bizName)}</span><span id="ticket-code-badge" class="block text-lg sm:text-xl font-bold text-stone-900 tabular-nums whitespace-nowrap tracking-tight leading-tight">#${code}</span></div>
+        </div>
       </header>
       ${c.toastMsg ? `<div id="ticket-inline-toast" class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5">${SVG.ok}<span>${esc(c.toastMsg)}</span></div>` : ''}
       <section id="ticket-info-card" class="rounded-2xl bg-[#FAF8F5] border border-stone-200/80 p-3 space-y-2">

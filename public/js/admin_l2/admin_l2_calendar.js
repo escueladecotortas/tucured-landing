@@ -116,6 +116,8 @@
     global.AdminShell?.bindDateTimeGuards({ dateId: 'manual-book-date', timeId: 'manual-book-time', initialDate: localToday(0) });
     const mSel = document.getElementById('manual-book-method');
     if (mSel) mSel.innerHTML = eng().getEnabledMethods('l2').map(m => `<option value="${m.label}">${m.label}</option>`).join('');
+    const paxEl = document.getElementById('manual-book-pax');
+    if (paxEl) paxEl.value = '1';
     onManualServiceChange();
   }
 

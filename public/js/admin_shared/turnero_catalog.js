@@ -3,11 +3,11 @@
 
 window.TucuTurneroCatalog = (function () {
   const RUBRO_META = {
-    peluqueria: { label: 'Peluquería & Barbería', biz: 'Brava Barbería', alias: 'brava.barberia.mp', address: '25 de Mayo 480, S. M. de Tucumán', l3: 'barberia', defaultDesc: 'Atención profesional en salón con productos incluidos.' },
-    estetica: { label: 'Estética & Bienestar', biz: 'Siena Estética', alias: 'siena.estetica.mp', address: 'Av. Aconquija 1320, Yerba Buena', l3: 'peluqueria_estetica', defaultDesc: 'Sesión personalizada en gabinete equipado.' },
-    salud: { label: 'Salud & Consultorios', biz: 'Alba Centro Médico', alias: 'vital.salud.mp', address: 'San Martín 845, S. M. de Tucumán', l3: 'salud_consultorio', requireInsurance: true, defaultDesc: 'Atención médica programada sin demoras en sala.' },
-    servicios: { label: 'Servicios & Consultorios', biz: 'Vértice Estudio', alias: 'vertice.estudio.mp', address: 'Laprida 310, S. M. de Tucumán', l3: 'servicios', defaultDesc: 'Asesoramiento profesional o atención técnica programada.' },
-    deportes: { label: 'Deportes & Clubes', biz: 'Norte Pádel Club', alias: 'norte.padel.mp', address: 'Av. Perón 1850, Yerba Buena', l3: 'deportes_clubes', defaultDesc: 'Reserva de cancha o clase programada con profesor.' }
+    peluqueria: { label: 'Peluquería & Barbería', biz: 'Brava Barbería', alias: 'brava.barberia.mp', cbu: '0000003100011004801122', address: '25 de Mayo 480, S. M. de Tucumán', l3: 'barberia', defaultDesc: 'Atención profesional en salón con productos incluidos.' },
+    estetica: { label: 'Estética & Bienestar', biz: 'Siena Estética', alias: 'siena.estetica.mp', cbu: '0000003100012013203344', address: 'Av. Aconquija 1320, Yerba Buena', l3: 'peluqueria_estetica', defaultDesc: 'Sesión personalizada en gabinete equipado.' },
+    salud: { label: 'Salud & Consultorios', biz: 'Alba Centro Médico', alias: 'vital.salud.mp', cbu: '0000003100014008457788', address: 'San Martín 845, S. M. de Tucumán', l3: 'salud_consultorio', requireInsurance: true, defaultDesc: 'Atención médica programada sin demoras en sala.' },
+    servicios: { label: 'Servicios & Consultorios', biz: 'Vértice Estudio', alias: 'vertice.estudio.mp', cbu: '0000003100015003109900', address: 'Laprida 310, S. M. de Tucumán', l3: 'servicios', defaultDesc: 'Asesoramiento profesional o atención técnica programada.' },
+    deportes: { label: 'Deportes & Clubes', biz: 'Norte Pádel Club', alias: 'norte.padel.mp', cbu: '0000003100013018505566', address: 'Av. Perón 1850, Yerba Buena', l3: 'deportes_clubes', defaultDesc: 'Reserva de cancha o clase programada con profesor.' }
   };
 
   const LEGACY_DEMO_NAMES = new Set([

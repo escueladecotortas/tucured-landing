@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_shared/turnero_cover_ui.js
-// Portada Editorial V2: foto limpia sin logo arriba, título display, bajada 1 renglón, borde champagne y vocabulario por rubro (< 150L)
+// Portada Unificada V2: Hola con aire, Nombre + Slogan arriba, CTA + datos abajo, fix reingreso portada (< 150L)
 
 window.TucuCoverUI = (function () {
   const SVG = {
@@ -54,12 +54,12 @@ window.TucuCoverUI = (function () {
     const glassCls = 'bg-black/35 hover:bg-black/50 border border-white/25 backdrop-blur-md text-white transition-colors shadow-sm';
 
     const igBtn = igUrl ? (isDemoEmbed
-      ? `<button type="button" id="cover-btn-ig" data-demo-disabled="1" aria-label="Instagram" title="Enlace activo en tu app real" class="w-10 h-10 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.instagram}</button>`
-      : `<a id="cover-btn-ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.instagram}</a>`) : '';
+      ? `<button type="button" id="cover-btn-ig" data-demo-disabled="1" aria-label="Instagram" title="Enlace activo en tu app real" class="w-9 h-9 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.instagram}</button>`
+      : `<a id="cover-btn-ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-full ${glassCls} flex items-center justify-center">${SVG.instagram}</a>`) : '';
     const waBtn = waUrl ? (isDemoEmbed
-      ? `<button type="button" id="cover-btn-wa" data-demo-disabled="1" aria-label="WhatsApp" title="Enlace activo en tu app real" class="w-10 h-10 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.whatsapp}</button>`
-      : `<a id="cover-btn-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.whatsapp}</a>`) : '';
-    const demoNotice = isDemoEmbed ? '<span id="cover-demo-notice" role="status" aria-live="polite" class="hidden px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/95 shadow-sm self-center">Enlace activo en tu app real</span>' : '';
+      ? `<button type="button" id="cover-btn-wa" data-demo-disabled="1" aria-label="WhatsApp" title="Enlace activo en tu app real" class="w-9 h-9 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.whatsapp}</button>`
+      : `<a id="cover-btn-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-9 h-9 rounded-full ${glassCls} flex items-center justify-center">${SVG.whatsapp}</a>`) : '';
+    const demoNotice = isDemoEmbed ? '<span id="cover-demo-notice" role="status" aria-live="polite" class="hidden px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/95 shadow-sm self-center whitespace-nowrap">Enlace activo en tu app real</span>' : '';
     const mapsEl = isDemoEmbed
       ? `<p id="cover-maps-link" class="inline-flex items-start gap-1.5 max-w-full text-white/80">${SVG.pin}<span class="leading-snug break-words">${esc(config.address)}</span></p>`
       : `<a id="cover-maps-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-start gap-1.5 max-w-full hover:text-white transition-colors underline decoration-white/30 underline-offset-2">${SVG.pin}<span class="leading-snug break-words">${esc(config.address)}</span></a>`;
@@ -67,7 +67,11 @@ window.TucuCoverUI = (function () {
       ? `<video id="cover-bg-video" class="tucu-cover-video absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-0 transition-opacity duration-500" autoplay muted loop playsinline preload="metadata" poster="${esc(posterUrl)}"><source src="${esc(config.motion)}" type="video/mp4"></video>`
       : '';
     const greetHtml = prof?.nombre
-      ? `<div class="mb-2"><span id="cover-client-greeting" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-semibold text-white shadow-sm">Hola, ${esc(prof.nombre)}</span></div>`
+      ? `<span id="cover-client-greeting" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/25 text-xs font-semibold text-white shadow-sm whitespace-nowrap leading-none">Hola, ${esc(prof.nombre)}</span>`
+      : '';
+    const hasTopBar = Boolean(greetHtml || demoNotice || igBtn || waBtn);
+    const topBarHtml = hasTopBar
+      ? `<div class="flex items-center justify-between gap-3 min-h-[40px]"><div class="min-w-0 flex items-center">${greetHtml}</div><div class="flex items-center gap-2 shrink-0">${demoNotice}${igBtn}${waBtn}</div></div>`
       : '';
     const seedHtml = showSeedCard
       ? `<button type="button" id="btn-cover-active-ticket" style="border-color:rgba(212,175,55,0.45)" class="w-full py-3 px-4 rounded-2xl bg-black/45 hover:bg-black/60 border border-[rgba(212,175,55,0.45)] backdrop-blur-md text-xs text-white flex items-center justify-between gap-3 cursor-pointer transition-colors shadow-lg tabular-nums"><span class="min-w-0 text-left"><span style="color:#E8D499" class="block text-[10px] font-bold uppercase tracking-wider">${esc(v.nextLabel)}</span><span class="block text-xs sm:text-sm font-semibold text-white truncate mt-0.5">${esc(seedWhen)}</span></span><span class="shrink-0 font-bold inline-flex items-center gap-1 text-white"><span>Ver detalle</span><span aria-hidden="true">&#8594;</span></span></button>`
@@ -80,15 +84,17 @@ window.TucuCoverUI = (function () {
       <div class="relative w-full min-h-[100dvh] h-[100dvh] lg:h-screen lg:min-h-0 overflow-hidden flex flex-col justify-between bg-stone-950 text-white">
         <img id="cover-bg-img" src="${esc(posterUrl)}" alt="${esc(config.bizName)}" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" loading="eager" decoding="async">
         ${videoTag}
-        <div id="cover-scrim" class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15 pointer-events-none"></div>
-        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pt-5 sm:pt-7 lg:pt-8 flex items-start justify-end gap-2">${demoNotice}${igBtn}${waBtn}</div>
-        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pb-5 sm:pb-8 space-y-3.5">
-          ${greetHtml}
-          <div class="space-y-1.5">
-            <p id="cover-status-line" style="color:var(--tucu-accent-light,#FCD34D)" class="text-[11px] font-bold uppercase tracking-[0.22em] tabular-nums">${esc(config.status?.editorialText || 'RESERVAS ONLINE')}</p>
+        <div id="cover-scrim-top" class="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-black/70 via-black/25 to-transparent pointer-events-none"></div>
+        <div id="cover-scrim" class="absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none"></div>
+        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pt-4 sm:pt-6 lg:pt-8 space-y-2.5">
+          ${topBarHtml}
+          <div class="space-y-1">
             <h1 id="cover-biz-name" class="font-display-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.06] break-words">${esc(config.bizName)}</h1>
-            <p id="cover-tagline" class="text-[13px] sm:text-sm text-white/80 leading-snug sm:whitespace-nowrap sm:truncate max-w-full pt-0.5">${esc(config.tagline)}</p>
+            <p id="cover-tagline" class="text-[13px] sm:text-sm text-white/90 leading-snug line-clamp-2 max-w-full">${esc(config.tagline)}</p>
           </div>
+        </div>
+        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pb-4 sm:pb-7 space-y-2.5">
+          <p id="cover-status-line" style="color:var(--tucu-accent-light,#FCD34D)" class="text-[11px] font-bold uppercase tracking-[0.22em] tabular-nums">${esc(config.status?.editorialText || 'RESERVAS ONLINE')}</p>
           <button type="button" id="btn-cover-reservar" style="--cover-cta-bg:${esc(accent.bg)};--cover-cta-hover:${esc(accent.hover)};--cover-cta-text:${esc(accent.text)}" class="cover-cta-btn lg:hidden w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-xl cursor-pointer transition-all active:scale-[0.99]">${SVG.calendar}<span>${esc(v.ctaLabel)}</span></button>
           <div class="space-y-1.5 text-xs text-white/75 tabular-nums">
             ${mapsEl}
@@ -125,7 +131,11 @@ window.TucuCoverUI = (function () {
       if (leaving) return; leaving = true;
       containerEl.classList.add('is-leaving');
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      setTimeout(() => { if (typeof onEnterBooking === 'function') onEnterBooking(); }, reduced ? 0 : 200);
+      setTimeout(() => {
+        leaving = false;
+        containerEl.classList.remove('is-leaving');
+        if (typeof onEnterBooking === 'function') onEnterBooking();
+      }, reduced ? 0 : 200);
     });
     containerEl.querySelector('#btn-cover-active-ticket')?.addEventListener('click', () => opts.onOpenSeed?.(seed));
     containerEl.querySelector('#btn-cover-history')?.addEventListener('click', () => opts.onOpenHistory?.());

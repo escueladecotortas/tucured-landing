@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_shared/turnero_app.js
-// Orquestador Turnero V2 (L1/L2/L3): Vocabulario nativo, logos en card, fix Obra Social y layout compacto (< 195L)
+// Orquestador Turnero V2 (L1/L2/L3): reingreso seguro Portada->Paso 1, vocabulario nativo y layout compacto (< 198L)
 
 window.TucuTurneroApp = (function () {
   const cat = () => window.TucuTurneroCatalog, eng = () => window.AdminBookingEngine;
@@ -76,15 +76,18 @@ window.TucuTurneroApp = (function () {
     const coverEl = document.getElementById('turnero-cover-stage'), bookEl = document.getElementById('turnero-booking-stage');
     if (!coverEl || !bookEl) return;
     const full = mode === 'paused' || mode === 'skip', isCov = mode === 'cover';
+    if (isCov) coverEl.classList.remove('is-leaving');
     coverEl.className = full ? 'hidden' : (isCov ? 'w-full min-h-[100dvh] lg:block lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden' : 'hidden lg:block w-full lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden');
     bookEl.className = `${!full && isCov ? 'hidden lg:flex' : 'flex'} flex-col justify-between w-full min-h-[100dvh] ${full ? 'lg:col-span-2 ' : ''}lg:h-screen lg:overflow-y-auto text-stone-900`;
     bookEl.style.backgroundColor = 'var(--tucu-panel-bg, #F1EBE3)';
   }
 
-  function openInlineBookingRecord(record) {
-    if (!record) return;
-    Object.assign(state, { result: { code: String(record.token || record.id || 'TK-DEMO').replace(/^#/, '').toUpperCase(), record }, showCover: false, step: 3, toastMsg: '', receiptFileName: '', showCbu: false, reschedulingCode: '', reschedulingRecord: null }); render();
+  function enterBookingFromCover() {
+    if (state.step === 3 && state.result) Object.assign(state, { step: 1, result: null, toastMsg: '', receiptFileName: '', copiedKey: '', showCbu: false, reschedulingCode: '', reschedulingRecord: null });
+    state.showCover = false; render();
+    const b = document.getElementById('turnero-booking-stage'); if (b) b.scrollTop = 0; window.scrollTo?.(0, 0);
   }
+  function openInlineBookingRecord(record) { if (!record) return; Object.assign(state, { result: { code: String(record.token || record.id || 'TK-DEMO').replace(/^#/, '').toUpperCase(), record }, showCover: false, step: 3, toastMsg: '', receiptFileName: '', showCbu: false, reschedulingCode: '', reschedulingRecord: null }); render(); }
   function openInlineTicketByCode(code, demoRec) { openInlineBookingRecord(tk()?.findBooking?.(code, state.level) || demoRec); }
 
   function loadContext() {
@@ -126,7 +129,7 @@ window.TucuTurneroApp = (function () {
     const coverEl = document.getElementById('turnero-cover-stage'), cfgKey = `${state.rubro}|${state.level}|${bizName}|${state.coverConfig?.bg}|${state.coverConfig?.logo}|${state.coverConfig?.accent?.bg}|${activeSeed?.token || ''}|${activeSeed?.date || ''}|${activeSeed?.time || ''}|${prof?.nombre || ''}|${hist.length}`;
     if (!state.skipCover && coverEl && window.TucuCoverUI && state.coverConfig && state.coverKey !== cfgKey) {
       state.coverKey = cfgKey;
-      window.TucuCoverUI.mount(coverEl, state.coverConfig, () => { state.showCover = false; render(); }, {
+      window.TucuCoverUI.mount(coverEl, state.coverConfig, enterBookingFromCover, {
         activeSeed, clientProfile: prof, historyCount: hist.length, onOpenSeed: (s) => openInlineTicketByCode(s?.token),
         onOpenHistory: () => md()?.openHistoryModal?.({ bookings: hist, vocab, fmt, onSelectBooking: (bk) => openInlineTicketByCode(bk.token || bk.id, bk) }),
         onOpenLookup: () => lk()?.openLookupModal?.({ lvl: state.level, norm: state.rubro, accent: state.coverConfig?.accent?.bg, vocab, onFoundBooking: (bk) => openInlineTicketByCode(bk.token || bk.id, bk) })
@@ -171,10 +174,11 @@ window.TucuTurneroApp = (function () {
 
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { window.AdminDemoGuard?.bindTurneroSync?.(() => render()); render(); });
   return {
-    render, confirmFromStep2, openInlineTicketByCode, startReschedule,
+    render, confirmFromStep2, openInlineTicketByCode, startReschedule, enterBooking: enterBookingFromCover,
     openCancelModal: () => { const rec = state.result?.record; if (rec && !rec.isDemoSample) md()?.openCancelReasonModal?.({ booking: rec, vocab: state.coverConfig?.vocab, onConfirmCancel: (reason) => { tk().cancelBooking(state.level, state.rubro, rec, reason); Object.assign(state, { toastMsg: 'Cancelación confirmada y horario liberado', coverKey: '' }); render(); } }); },
     cancelReschedule: () => { Object.assign(state, { reschedulingCode: '', reschedulingRecord: null, step: 3 }); render(); },
-    enterBooking: () => { state.showCover = false; render(); }, backToCover: () => { state.showCover = true; render(); }, editClientProfile: () => { state.editingProfile = true; state.phoneUnlocked = false; render(); },
+    backToCover: () => { state.showCover = true; render(); const b = document.getElementById('turnero-booking-stage'); if (b) b.scrollTop = 0; window.scrollTo?.(0, 0); },
+    editClientProfile: () => { state.editingProfile = true; state.phoneUnlocked = false; render(); },
     unlockPhone: () => { Object.assign(state, { clientFirstName: document.getElementById('inp-client-first')?.value.trim() ?? state.clientFirstName, clientLastName: document.getElementById('inp-client-last')?.value.trim() ?? state.clientLastName, clientBirthday: document.getElementById('inp-client-birthday')?.value ?? state.clientBirthday, clientEmail: document.getElementById('inp-client-email')?.value ?? state.clientEmail, phoneUnlocked: true }); render(); document.getElementById('inp-client-phone')?.focus(); },
     toggleCbu: () => { state.showCbu = !state.showCbu; render(); }, pickService: (id) => { state.selectedServiceId = id; render(); },
     pickStaff: (id) => { state.selectedStaffId = id; state.selectedTime = getSlotState(state.selectedDate).available[0] || ''; render(); },

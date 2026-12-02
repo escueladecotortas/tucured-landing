@@ -1,5 +1,5 @@
 /* Archivo: css/showroom.css */
-/* Estilos minimos Showroom V2: proporciones mobile Warm Glass y tabular-nums (< 20L) */
+/* Marcos responsivos Warm Glass para iframes en vivo en Mobile y Desktop (< 65L) */
 
 .showroom-no-scrollbar {
   scrollbar-width: none;
@@ -10,10 +10,51 @@
   display: none;
 }
 
-.wg-mobile-cover-card {
-  aspect-ratio: 4 / 5 !important;
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.wg-showroom-client-frame {
+  width: 92%;
+  max-width: 348px;
+  height: 585px;
+  max-height: 76dvh;
+  border-radius: 2rem;
+  border: 5px solid rgba(226, 216, 203, 0.95);
+  background: #FFFFFF;
+  box-shadow: var(--wg-shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+
+.wg-showroom-admin-frame {
+  width: 94%;
+  max-width: 360px;
+  height: 560px;
+  max-height: 72dvh;
+  border-radius: 1.5rem;
+  border: 5px solid rgba(226, 216, 203, 0.95);
+  background: #FFFFFF;
+  box-shadow: var(--wg-shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .wg-showroom-client-frame {
+    width: 100%;
+    max-width: 390px;
+    aspect-ratio: 9 / 16;
+    height: auto;
+    max-height: none;
+    border-radius: 2.25rem;
+    border-width: 6px;
+  }
+
+  .wg-showroom-admin-frame {
+    width: 100%;
+    max-width: 550px;
+    height: 680px;
+    max-height: none;
+    border-radius: 2rem;
+    border-width: 6px;
+  }
 }

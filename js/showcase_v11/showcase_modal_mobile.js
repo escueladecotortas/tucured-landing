@@ -31,11 +31,11 @@ export const ShowcaseMobileModal = {
     root.className = 'fixed inset-0 z-50 h-[100dvh] w-full bg-[#FAF8F5] flex flex-col overflow-hidden';
 
     root.innerHTML = `
-      <header class="px-3 py-2.5 bg-[#FAF8F5]/95 backdrop-blur-xl text-[#1C1917] border-b border-[#E2D8CB] flex items-center justify-between gap-2 shrink-0">
+      <header style="padding-top:max(0.625rem,env(safe-area-inset-top));" class="px-3 py-2.5 bg-[#FAF8F5]/95 backdrop-blur-xl text-[#1C1917] border-b border-[#E2D8CB] flex items-center justify-between gap-2 shrink-0">
         <button type="button" id="btn-showroom-modal-close" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl wg-cta-secondary text-xs font-semibold cursor-pointer shrink-0">
           ${SVG_CLOSE}<span>Volver</span>
         </button>
-        <span id="showroom-modal-title" class="text-[11px] font-semibold text-[#57534E] truncate">${this._headerText(state)}</span>
+        <span id="showroom-modal-title" class="hidden sm:inline-block text-xs font-semibold text-[#57534E] truncate max-w-[40%]">${this._headerText(state)}</span>
         <div role="group" aria-label="Cambiar vista" class="inline-flex items-center p-0.5 rounded-xl bg-[#F1EBE3] border border-[#E2D8CB] gap-0.5 shrink-0">
           <button type="button" id="btn-modal-mode-client" data-modal-mode="client" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${!isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}">Turnero</button>
           <button type="button" id="btn-modal-mode-admin" data-modal-mode="admin" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}">${lvl}</button>

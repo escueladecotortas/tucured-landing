@@ -1,5 +1,5 @@
 // Archivo: js/components/pricing.js
-// Planes y Precios Warm Glass alineados a matriz real L1/L2/L3 con CTAs directos a /empezar.html (< 130L)
+// Planes y Precios Warm Glass alineados a matriz real L1/L2/L3 con CTAs directos a /empezar.html (< 145L)
 
 export const PRICING_PLANS = [
   {
@@ -31,7 +31,7 @@ export const PRICING_PLANS = [
     title: 'Plan 2',
     subtitle: 'Gestión',
     badge: 'Cartera & Ocupación',
-    themeClass: 'border-[#EA580C]/70 ring-2 ring-[#EA580C]/15 shadow-[0_24px_54px_-22px_rgba(234,88,12,0.28)] lg:-translate-y-2',
+    themeClass: 'border-[#EA580C]/70 ring-2 ring-[#EA580C]/15 shadow-[0_24px_54px_-22px_rgba(234,88,12,0.28)]',
     accentText: 'text-[#EA580C]',
     accentBadge: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]',
     hookPrice: '$4.999 ARS',
@@ -89,10 +89,21 @@ export function renderPricing(containerId = 'app-pricing') {
         </p>
       </div>
 
+      <div id="lumi-slot-pricing" class="wg-lumi-slot max-w-2xl mx-auto mb-10 flex items-center justify-center gap-3.5 sm:gap-4 px-1">
+        <div id="lumi-visual-pricing" data-lumi-visual="pricing" class="wg-lumi-visual w-[76px] h-[76px] lg:w-[96px] lg:h-[96px] shrink-0" aria-hidden="true">
+          <img class="wg-lumi-media is-active" src="/assets/mascot/mascot_poster.webp" alt="" aria-hidden="true" />
+        </div>
+        <div class="min-w-0 text-left space-y-0.5">
+          <span class="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">LUMI</span>
+          <p id="lumi-line-pricing" class="text-xs sm:text-sm font-medium text-[#292524] leading-snug">
+            Activá tu Mes Fundador a $4.999 y en el siguiente paso te acompaño a dejarla lista.
+          </p>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-7xl mx-auto">
         ${PRICING_PLANS.map(plan => `
           <div class="relative rounded-[2rem] wg-glass-card p-7 sm:p-9 border-2 transition-all duration-300 flex flex-col justify-between ${plan.themeClass}">
-            ${plan.featured ? '<span id="pricing-featured-badge" class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#EA580C] text-white text-[11px] font-extrabold tracking-wide shadow-md whitespace-nowrap">Más elegido</span>' : ''}
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div>
