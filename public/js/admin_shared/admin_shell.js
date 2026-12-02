@@ -115,7 +115,9 @@ window.AdminShell = (function () {
 
   async function probeWhatsAppStatus(opts = {}) {
     const el = document.getElementById(opts.badgeId || 'wa-status-pill'); if (!el) return 'none';
-    if (!opts.forceLive && (window.location.port === '5174' || window.location.protocol === 'file:')) { applyWaPill(el, 'demo', 'WhatsApp: Modo Demo'); return 'demo'; }
+    const qp = new URLSearchParams(window.location.search);
+    const isDemoHost = window.AdminDemoGuard?.isDemoEmbed?.() || qp.get('embed') === 'true' || qp.get('embed') === '1' || /^demo-/i.test(qp.get('slug') || '') || /^(www\.)?tucured\.ar$/i.test(window.location.hostname) || window.location.port === '5174' || window.location.protocol === 'file:';
+    if (!opts.forceLive && isDemoHost) { applyWaPill(el, 'demo', 'WhatsApp: Modo Demo'); return 'demo'; }
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500);
     try {
       const res = await fetch('/api/wa/status', { signal: ctl.signal }); clearTimeout(tm);
