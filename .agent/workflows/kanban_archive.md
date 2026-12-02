@@ -1,7 +1,7 @@
 // Archivo: .agent/workflows/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
-> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**126** bloques históricos consolidados; rotación automática Nexus OS).
+> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**129** bloques históricos consolidados; rotación automática Nexus OS).
 
 ## [DONE_ARCHIVE]
 
@@ -257,3 +257,6 @@
 - [x] **[TASK-113B]** Wizard `/empezar.html`: rediseño integral Warm Glass, Lumi v2 visible y blindada con `Failure-to-Gate`, 3 estilos de portada, Payment Brick Sandbox y renombre global a `Plan Turnos`. _(2026-11-26)_
 - [x] **[TASK-113C]** Pulido B Integral: 5 portadas temporales `.webp` (`<= 90 KB`), Acto 1 manual desde logo, especialidades dinámicas, moderación visual, banco curado P5 + IA separada, Estilo Visual en P10 con contraste automático, Modal interno T&C `v1.1`, 2 estados reales P11, WhatsApp link corto y `/activar.html?s=<slug>`. _(2026-11-27)_
 - [x] **[TASK-113D]** Micro-Pulido C: saludo directo P1, especialidad única en Salud/Servicios y máx. 3 en Peluquería/Estética/Deportes, persistencia `localStorage` de foto propia y logo con salvaguarda, preview proporcional P10 móvil + selector de 3 estilos en modal `"Ver mi turnero"`, y limpieza final P11. _(2026-11-27)_
+- [x] **[TASK-114C]** Portadas Demo 9:16 aisladas (`demo_covers/` + `showcase/`), blindaje `.wg-*` Mobile frente a Tailwind Preflight, 5 rubros `flex-wrap`, fix `probeWhatsAppStatus` en `admin_shell.js` (commits `3daf73c` + `3d4efcf`), deploy productivo `https://tucured.ar` (`6b0fb154131a31b0f0b7da1e`) y Smoke Test CDP en vivo `24/24 PASS`. *(02/12/2026, 02:57:21)*
+- [x] **[TASK-114B]** Turnero & Admin Demo: etiqueta `< Inicio`, rediseño del Ticket final, bloqueo de configuración sensible en `embed=1|true`, seeds y CRM 5 rubros × L1/L2/L3 (30/30 IDs únicos), re-hidratación diaria (`tucu_demo_seed_v3_date`) y sincronización reactiva de `Turnero Abierto / Pausado`. *(02/12/2026, 02:57:21)*
+- [x] **[TASK-114A]** Home Warm Glass: unificación visual (#FAF8F5 / #EA580C), Hero con Lumi y 3 float cards, Showrooms 9:16/tablet, 6 diferenciales, planes, FAQ y baja del bloque #funnel y gastronomía. *(02/12/2026, 02:57:21)*
