@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tucu Red — Infraestructura Digital & Turnero Interactivo para Comercios</title>
-  <meta name="description" content="La infraestructura digital que tu comercio necesita para impulsar sus ventas. Agendá turnos en 2 pasos, presentá catálogos interactivos y cobrá online sin comisiones." />
+  <title>Tucu Red — Tu propia app de turnos para negocios</title>
+  <meta name="description" content="Tu propia app de turnos lista para tus clientes. Reservan en 2 pasos desde Instagram o WhatsApp, con seña directa a tu Alias y puesta en marcha en el día." />
   <link rel="icon" type="image/svg+xml" href="/assets/tucu_red_logo.svg" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/assets/brand_kit_png/app_icon_192x192.png" />
@@ -16,10 +16,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <!-- Motor de Utilidades Tailwind + Arquitectura Modular CSS -->
+  <!-- Motor de Utilidades Tailwind + Arquitectura Modular CSS Warm Glass -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link rel="stylesheet" href="./css/styles.css" />
-  <link rel="stylesheet" href="./css/hero-anamorphic.css" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
   <link rel="stylesheet" href="./css/showroom.css" />
   <link rel="stylesheet" href="/css/empezar_mascot.css" />
 
@@ -29,18 +30,15 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
-    gtag('config', 'G-BBB4N4TG4S', {
-      cookie_domain: 'auto'
-    });
+    gtag('config', 'G-BBB4N4TG4S', { cookie_domain: 'auto' });
   </script>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600/15 selection:text-indigo-700">
+<body class="bg-[#FAF8F5] text-[#292524] antialiased selection:bg-[#EA580C]/15 selection:text-[#9A3412]">
 
-  <!-- Lienzo Atmosférico Aura Light -->
-  <div class="aura-ambient-canvas" aria-hidden="true">
-    <div class="aura-orb-violet"></div>
-    <div class="aura-orb-orange"></div>
+  <!-- Lienzo Atmosférico Warm Glass -->
+  <div class="wg-ambient-canvas" aria-hidden="true">
+    <div class="wg-orb-amber"></div>
+    <div class="wg-orb-sand"></div>
   </div>
 
   <!-- Puntos de Montaje Modulares (Vanilla ES6 < 200L) -->
@@ -52,7 +50,6 @@
     <div id="app-features"></div>
     <div id="app-pricing"></div>
     <div id="app-faq"></div>
-    <div id="app-funnel"></div>
   </main>
 
   <div id="app-footer" class="relative z-10"></div>

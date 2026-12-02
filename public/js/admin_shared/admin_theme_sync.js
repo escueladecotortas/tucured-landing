@@ -5,7 +5,6 @@
   const FALLBACK_THEMES = {
     peluqueria: { bg: '#B45309', hover: '#92400E', panelBg: '#F1EBE3', softBg: '#FFFBEB', softText: '#92400E', softBorder: '#FCD34D', accentLight: '#FCD34D', demoLogo: '/assets/logos/demo_peluqueria.webp' },
     estetica: { bg: '#8C6D46', hover: '#725736', panelBg: '#EFEAE1', softBg: 'rgba(140,109,70,0.10)', softText: '#6F5535', softBorder: 'rgba(140,109,70,0.40)', accentLight: '#E7D3B7', demoLogo: '/assets/logos/demo_estetica.webp' },
-    gastronomia: { bg: '#C85A3F', hover: '#A8462E', panelBg: '#F2EAE4', softBg: '#FFF7ED', softText: '#A8462E', softBorder: 'rgba(200,90,63,0.40)', accentLight: '#FDBA74', demoLogo: '/assets/logos/demo_gastronomia.webp' },
     deportes: { bg: '#15803D', hover: '#166534', panelBg: '#EAEFE9', softBg: '#ECFDF5', softText: '#065F46', softBorder: '#6EE7B7', accentLight: '#86EFAC', demoLogo: '/assets/logos/demo_deportes.webp' },
     salud: { bg: '#0F766E', hover: '#115E59', panelBg: '#EBF1F0', softBg: '#F0FDFA', softText: '#115E59', softBorder: '#5EEAD4', accentLight: '#99F6E4', demoLogo: '/assets/logos/demo_salud.webp' },
     servicios: { bg: '#4338CA', hover: '#3730A3', panelBg: '#ECEEF4', softBg: '#EEF2FF', softText: '#3730A3', softBorder: '#A5B4FC', accentLight: '#C7D2FE', demoLogo: '/assets/logos/demo_servicios.webp' }
@@ -15,7 +14,6 @@
     const s = String(raw || '').toLowerCase().trim().replace(/^demo-/, '');
     if (s === 'barberia' || s === 'peluqueria' || s.includes('barber') || (s.includes('peluq') && !s.includes('estet'))) return 'peluqueria';
     if (s === 'peluqueria_estetica' || s.includes('estet')) return 'estetica';
-    if (s === 'resto' || s === 'gastronomia' || s.includes('gastro')) return 'gastronomia';
     if (s === 'salud_consultorio' || s.includes('salud') || s.includes('medic')) return 'salud';
     if (s === 'deportes_clubes' || s.includes('deport') || s.includes('club')) return 'deportes';
     if (s.includes('servic') || s.includes('consultor')) return 'servicios';

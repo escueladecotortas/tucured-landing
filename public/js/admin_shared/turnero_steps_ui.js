@@ -20,7 +20,7 @@ window.TucuStepsUI = (function () {
     return `<header id="turnero-mini-header" class="space-y-2 pb-2.5 mb-3 border-b border-stone-200/70">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0 cursor-pointer"><span>&#8249;</span><span>Portada</span></button>
+          <button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-stone-700 inline-flex items-center gap-1 shrink-0 cursor-pointer"><span>&#8249;</span><span>Inicio</span></button>
           ${logoImg}<span id="turnero-biz-name" class="text-sm sm:text-[15px] font-semibold text-stone-800 truncate">${esc(c.bizName)}</span>
         </div>
         <span id="turnero-step-indicator" class="text-[11px] font-bold uppercase tracking-wider tucu-primary-text tabular-nums shrink-0">PASO ${stepNum} DE 2</span>
@@ -89,7 +89,7 @@ window.TucuStepsUI = (function () {
     const warnHtml = c.restrictedNotice ? `<div id="turnero-restricted-notice" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">${esc(c.restrictedNotice)}</div>` : '';
 
     const clientFieldsHtml = fastMode ? '' : `<section id="turnero-client-fields" class="space-y-2.5">
-      <div class="flex items-baseline justify-between gap-2"><h2 class="font-semibold text-[15px] text-stone-800">Tus datos</h2><span class="text-[11px] font-medium text-stone-500">Confirmación por WhatsApp</span></div>
+      <h2 class="font-semibold text-[15px] text-stone-800">Tus datos</h2>
       <div class="grid grid-cols-2 gap-2.5">
         <div><label for="inp-client-first" class="block text-xs font-semibold text-stone-700 mb-1">Nombre</label><input id="inp-client-first" type="text" required placeholder="Ej. Martín" value="${esc(c.clientFirstName)}" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-900 outline-none"></div>
         <div><label for="inp-client-last" class="block text-xs font-semibold text-stone-700 mb-1">Apellido</label><input id="inp-client-last" type="text" required placeholder="Ej. Rodríguez" value="${esc(c.clientLastName)}" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-900 outline-none"></div>

@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_shared/turnero_ticket_inline.js
-// Comprobante compacto sin scroll: Total|Seña|Saldo, logo protagonista (52-56px), alias demo por rubro y Obra Social solo salud (< 185L)
+// Comprobante compacto (< Inicio): datos arriba, bloque de seña + montos sobrios abajo y Obra Social solo salud (< 185L)
 
 window.TucuTicketInline = (function () {
   const SVG = {
@@ -116,14 +116,14 @@ window.TucuTicketInline = (function () {
     return isNaN(d.getTime()) ? String(iso) : `${days[d.getDay()]} ${d.getDate()} de ${months[d.getMonth()]}`;
   }
 
-  function renderBankSection(c, rec, bank) {
+  function renderBankSection(c, rec, bank, econGrid) {
     const aliasRow = bank.alias ? `<div id="ticket-alias-row" class="w-full flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200/70 px-3 py-1.5"><div class="min-w-0 flex-1"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">Alias para transferir la seña</span><p id="ticket-alias-val" class="text-xs sm:text-sm font-bold text-stone-900 break-all">${esc(bank.alias)}</p></div><button type="button" id="btn-copy-alias" onclick="TucuTurneroApp.copyBank('alias')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-stone-800 inline-flex items-center gap-1 shrink-0 cursor-pointer">${SVG.copy}<span>${c.copiedKey === 'alias' ? 'Copiado' : 'Copiar'}</span></button></div>` : '';
     const cbuRow = bank.cbu && (!bank.alias || c.showCbu) ? `<div id="ticket-cbu-row" class="w-full flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200/70 px-3 py-1.5"><div class="min-w-0 flex-1"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">CBU / CVU</span><p id="ticket-cbu-val" class="text-xs font-bold text-stone-900 tabular-nums break-all">${esc(bank.cbu)}</p></div><button type="button" id="btn-copy-cbu" onclick="TucuTurneroApp.copyBank('cbu')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-stone-200 text-[11px] font-semibold text-stone-800 inline-flex items-center gap-1 shrink-0 cursor-pointer">${SVG.copy}<span>${c.copiedKey === 'cbu' ? 'Copiado' : 'Copiar'}</span></button></div>` : '';
     const cbuToggle = bank.alias && bank.cbu ? `<div class="text-right"><button type="button" id="btn-toggle-cbu" onclick="TucuTurneroApp.toggleCbu()" class="text-[11px] font-semibold tucu-primary-text hover:underline underline-offset-4 cursor-pointer">${c.showCbu ? 'Ocultar CBU/CVU' : 'Ver CBU/CVU'}</button></div>` : '';
     const receiptArea = rec.depositReceiptReported
       ? `<div id="inline-receipt-reported" class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5">${SVG.ok}<span>Comprobante informado · En validación</span></span>${rec.depositReceiptName ? `<span class="text-[11px] opacity-80 truncate max-w-[120px]">${esc(rec.depositReceiptName)}</span>` : ''}</div>`
       : `<div class="space-y-1.5 pt-0.5"><label for="inp-inline-receipt" class="flex items-center gap-2.5 p-2 border border-dashed border-stone-300 hover:border-stone-400 rounded-xl bg-white cursor-pointer transition-colors"><input id="inp-inline-receipt" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" onchange="TucuTurneroApp.onReceiptChange(this)" class="hidden"><span class="tucu-primary-text">${SVG.upload}</span><span id="inline-receipt-label" class="min-w-0 flex-1 text-xs font-medium text-stone-700 truncate">${c.receiptFileName ? esc(c.receiptFileName) : 'Adjuntar comprobante (JPG, PNG o PDF)'}</span></label><button type="button" id="btn-inline-report-receipt" ${c.receiptFileName ? '' : 'disabled'} onclick="TucuTurneroApp.reportInlineReceipt()" class="tucu-btn-primary w-full py-2 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"><span>Informar transferencia</span><span aria-hidden="true">&#8594;</span></button></div>`;
-    return `<section id="ticket-deposit-box" class="rounded-2xl bg-[#F4F0E8] border border-stone-200/80 p-3 space-y-1.5"><div class="space-y-1">${aliasRow}${cbuToggle}${cbuRow}</div>${receiptArea}</section>`;
+    return `<section id="ticket-deposit-box" class="rounded-2xl bg-[#F4F0E8] border border-stone-200/80 p-3 space-y-2"><div class="space-y-1">${aliasRow}${cbuToggle}${cbuRow}</div>${econGrid}${receiptArea}</section>`;
   }
 
   function renderTicket(c) {
@@ -137,9 +137,11 @@ window.TucuTicketInline = (function () {
     const badgeMap = { PENDING_DEPOSIT: ['bg-amber-50 text-amber-800 border-amber-200', `Pendiente de seña ${c.fmt(dep)}`], CANCELLED: ['bg-rose-50 text-rose-700 border-rose-200', v.cancelledBadge], COMPLETED: ['bg-stone-100 text-stone-700 border-stone-300', 'Finalizado'], CONFIRMED: ['bg-emerald-50 text-emerald-700 border-emerald-200', v.confirmedBadge] };
     const [bCls, bTxt] = badgeMap[canon] || badgeMap.CONFIRMED;
     const econGrid = dep > 0
-      ? `<div id="ticket-econ-grid" class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-200/70 tabular-nums"><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">Total</span><strong class="text-sm font-bold text-stone-900">${c.fmt(price)}</strong></div><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">Seña</span><strong class="text-sm font-bold tucu-primary-text">${c.fmt(dep)}</strong></div><div class="text-right"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">Saldo en local</span><strong id="ticket-local-balance" class="text-sm font-bold text-stone-900">${c.fmt(bal)}</strong></div></div>`
-      : `<div id="ticket-econ-grid" class="flex items-center justify-between pt-2 border-t border-stone-200/70 tabular-nums"><span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Total</span><strong id="ticket-local-balance" class="text-sm font-bold text-stone-900">${c.fmt(price)}</strong></div>`;
-    const transferBlock = canon === 'PENDING_DEPOSIT' ? renderBankSection(c, rec, bank) : '';
+      ? `<div id="ticket-econ-grid" class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-200/80 tabular-nums"><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Total</span><strong class="text-sm font-semibold text-stone-900">${c.fmt(price)}</strong></div><div><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Seña</span><strong class="text-sm font-semibold tucu-primary-text">${c.fmt(dep)}</strong></div><div class="text-right"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-500">Saldo en local</span><strong id="ticket-local-balance" class="text-sm font-semibold text-stone-900">${c.fmt(bal)}</strong></div></div>`
+      : `<div id="ticket-econ-grid" class="flex items-center justify-between pt-2 border-t border-stone-200/80 tabular-nums"><span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Total</span><strong id="ticket-local-balance" class="text-sm font-semibold text-stone-900">${c.fmt(price)}</strong></div>`;
+    const transferBlock = canon === 'PENDING_DEPOSIT'
+      ? renderBankSection(c, rec, bank, econGrid)
+      : `<section id="ticket-econ-box" class="rounded-2xl bg-[#F4F0E8] border border-stone-200/80 px-3 py-2.5">${econGrid.replace('pt-2 border-t border-stone-200/80 ', '')}</section>`;
     const statusNotice = canon === 'CONFIRMED'
       ? `<div id="ticket-confirmed-notice" class="rounded-2xl bg-[#F4F0E8] border border-stone-200/80 p-2.5 text-xs text-stone-700"><p class="font-semibold text-stone-900 flex items-center gap-1.5"><span class="text-emerald-700">${SVG.ok}</span><span>${dep > 0 && rec.depositPaid ? `Seña acreditada (${c.fmt(dep)}) · ` : ''}Confirmación enviada a tu WhatsApp</span></p></div>`
       : (canon === 'CANCELLED' ? `<div id="inline-cancelled-banner" class="rounded-2xl bg-rose-50 border border-rose-200 p-2.5 text-xs font-semibold text-rose-800 text-center">Cancelación confirmada. El horario ya fue liberado.${rec.cancelReason ? ` Motivo: ${esc(rec.cancelReason)}.` : ''}</div>` : '');
@@ -149,11 +151,11 @@ window.TucuTicketInline = (function () {
 
     return `<div id="turnero-ticket-view" class="space-y-2.5">
       <header class="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70">
-        <div class="flex items-center gap-3 min-w-0"><button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] border border-stone-200 text-[11px] font-semibold text-stone-700 shrink-0 cursor-pointer">&#8249; Portada</button>${logoImg}<div class="min-w-0"><span id="turnero-biz-name" class="block text-[11px] font-semibold text-stone-500 truncate">${esc(v.docTitle)} · ${esc(rec.bizName || c.bizName)}</span><span id="ticket-code-badge" class="text-base sm:text-lg font-bold text-stone-900 tabular-nums">#${code}</span></div></div>
+        <div class="flex items-center gap-3 min-w-0"><button type="button" id="btn-back-cover" onclick="TucuTurneroApp.backToCover()" class="lg:hidden px-2 py-1 rounded-lg bg-[#FAF8F5] border border-stone-200 text-[11px] font-semibold text-stone-700 shrink-0 cursor-pointer">&#8249; Inicio</button>${logoImg}<div class="min-w-0"><span id="turnero-biz-name" class="block text-[11px] font-semibold text-stone-500 truncate">${esc(v.docTitle)} · ${esc(rec.bizName || c.bizName)}</span><span id="ticket-code-badge" class="text-base sm:text-lg font-bold text-stone-900 tabular-nums">#${code}</span></div></div>
         <span id="ticket-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border shrink-0 tabular-nums ${bCls}">${esc(bTxt)}</span>
       </header>
       ${c.toastMsg ? `<div id="ticket-inline-toast" class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5">${SVG.ok}<span>${esc(c.toastMsg)}</span></div>` : ''}
-      <section class="rounded-2xl bg-[#FAF8F5] border border-stone-200/80 p-3 space-y-2">
+      <section id="ticket-info-card" class="rounded-2xl bg-[#FAF8F5] border border-stone-200/80 p-3 space-y-2">
         <div><p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-400">Servicio</p><h2 class="text-base sm:text-lg font-semibold text-stone-900 leading-tight mt-0.5 break-words">${esc(srvName)}</h2></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
           <div class="flex items-start gap-2"><span class="tucu-primary-text mt-0.5">${SVG.cal}</span><div class="min-w-0"><span class="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">Fecha y hora</span><strong class="font-semibold text-stone-900 tabular-nums">${esc(dateTxt)} · ${esc(rec.time || c.selectedTime)} hs</strong></div></div>
@@ -162,7 +164,6 @@ window.TucuTicketInline = (function () {
           ${c.rubro === 'salud' && rec.coverage ? `<div><span class="text-stone-500">Obra Social:</span> <strong class="font-semibold text-stone-900">${esc(rec.coverage)}</strong></div>` : ''}
           ${rec.clientName || rec.client ? `<div class="sm:col-span-2 text-stone-600">Titular: <strong class="font-semibold text-stone-900">${esc(rec.clientName || rec.client)}</strong></div>` : ''}
         </div>
-        ${econGrid}
       </section>
       ${transferBlock}${statusNotice}${actionsRow}
     </div>`;

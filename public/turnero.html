@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bricolage+Grotesque:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('tucu-embed');</script>
+  <script>(function(){const e=new URLSearchParams(location.search).get('embed');if(e==='1'||e==='true')document.documentElement.classList.add('tucu-embed');})();</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', '-apple-system', 'sans-serif'] } } } };</script>
   <link rel="stylesheet" href="/css/admin_unified.css">
@@ -57,11 +57,13 @@
           <span id="turnero-brand-tagline" class="font-sans text-xs font-medium tracking-wide leading-none">Conectamos tu negocio</span>
         </a>
       </footer>
+      <script>if(document.documentElement.classList.contains('tucu-embed')){const a=document.getElementById('turnero-brand-link');if(a){const s=document.createElement('span');s.id=a.id;s.className='inline-flex items-center gap-2.5 px-3 py-1 rounded-full text-stone-600 select-none';s.innerHTML=a.innerHTML;a.replaceWith(s);}}</script>
     </div>
   </div>
 
   <script src="/js/admin_shared/admin_holidays.js"></script>
   <script src="/js/admin_shared/admin_shell.js"></script>
+  <script src="/js/admin_shared/admin_demo_guard.js"></script>
   <script src="/js/admin_shared/admin_contacts_parser.js"></script>
   <script src="/js/admin_shared/admin_contacts_store.js"></script>
   <script src="/js/admin_shared/admin_booking_engine.js"></script>

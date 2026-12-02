@@ -1,83 +1,81 @@
 // Archivo: js/showcase_v11/showcase_state.js
-// Estado reactivo y catalogo canonico de Showroom V2 (Turnero Unico + Turnos / Gestion / Equipos) (< 165L)
+// Estado reactivo y catalogo canonico Warm Glass de Showroom V2 (5 rubros + Turnos / Gestion / Equipos < 135L)
 
-export const RUBRO_ORDER = ['peluqueria', 'estetica', 'gastronomia', 'deportes', 'salud', 'servicios'];
+export const RUBRO_ORDER = ['peluqueria', 'estetica', 'deportes', 'salud', 'servicios'];
 
 export function normalizeShowroomRubro(raw) {
   const s = String(raw || '').toLowerCase().trim();
   if (s === 'estetica' || s === 'peluqueria_estetica' || s.includes('estet')) return 'estetica';
-  if (s === 'gastronomia' || s === 'resto' || s.includes('gastro')) return 'gastronomia';
   if (s === 'deportes' || s === 'deportes_clubes' || s.includes('deport') || s.includes('club')) return 'deportes';
   if (s === 'salud' || s === 'salud_consultorio' || s.includes('salud') || s.includes('medic')) return 'salud';
-  if (s === 'servicios' || s.includes('servic') || s.includes('consultor')) return 'servicios';
+  if (s === 'servicios' || s.includes('servic') || s.includes('consultor') || s.includes('estud')) return 'servicios';
   return 'peluqueria';
 }
 
-const mkRubro = (id, shortLabel, bizName, tagline, l3Key, accent, modeVerb, coverPath) => ({
+const mkRubro = (id, shortLabel, bizName, tagline, l3Key, accent, modeVerb) => ({
   id, shortLabel, bizName, tagline, l3Key, accent, modeVerb,
-  poster: `/assets/covers/${coverPath}.webp`, video: `/assets/covers/${coverPath}.mp4`, logo: `/assets/logos/demo_${id}.webp`
+  poster: `/assets/showcase/${id}.webp`, video: `/assets/demo_covers/${id}_demo.mp4`, logo: `/assets/logos/demo_${id}.webp`
 });
 
 export const RUBROS = {
-  peluqueria: mkRubro('peluqueria', 'Peluquería', 'Brava Barbería', 'Cortes y barba · Reservá tu silla en 20 segundos.', 'barberia', '#B45309', 'Reservar turno', 'peluqueria/salon_luminoso_02'),
-  estetica: mkRubro('estetica', 'Estética', 'Siena Estética', 'Facial, uñas y spa · Elegí tu horario sin esperar.', 'peluqueria_estetica', '#8C6D46', 'Reservar turno', 'estetica/brillo_natural_02'),
-  gastronomia: mkRubro('gastronomia', 'Gastronomía', 'Brama Café & Bistró', 'Café y cocina de autor · Reservá tu mesa al toque.', 'gastronomia', '#C85A3F', 'Reservar mesa', 'gastronomia/cafe_sol_02'),
-  deportes: mkRubro('deportes', 'Deportes', 'Norte Pádel Club', 'Canchas de blindex · Reservá tu cancha en 2 toques.', 'deportes_clubes', '#15803D', 'Reservar cancha', 'deportes/padel_sol_02'),
-  salud: mkRubro('salud', 'Salud', 'Alba Centro Médico', 'Atención programada · Turnos con tu obra social.', 'salud_consultorio', '#0F766E', 'Reservar turno', 'salud/clinica_luminosa_02'),
-  servicios: mkRubro('servicios', 'Servicios', 'Vértice Estudio', 'Asesoramiento integral · Agendá tu consulta hoy.', 'servicios', '#4338CA', 'Agendar consulta', 'servicios/estudio_moderno_02')
+  peluqueria: mkRubro('peluqueria', 'Peluquería', 'Brava Barbería', 'Cortes y barba · Reservá tu silla en 20 segundos.', 'barberia', '#B45309', 'Reservar turno'),
+  estetica: mkRubro('estetica', 'Estética', 'Siena Estética', 'Facial, uñas y spa · Elegí tu horario sin esperar.', 'peluqueria_estetica', '#8C6D46', 'Reservar turno'),
+  deportes: mkRubro('deportes', 'Deportes', 'Norte Pádel Club', 'Canchas de blindex · Reservá tu cancha en 2 toques.', 'deportes_clubes', '#15803D', 'Reservar cancha'),
+  salud: mkRubro('salud', 'Salud', 'Alba Centro Médico', 'Atención programada · Turnos con tu obra social.', 'salud_consultorio', '#0F766E', 'Reservar turno'),
+  servicios: mkRubro('servicios', 'Servicios', 'Vértice Estudio', 'Asesoramiento integral · Agendá tu consulta hoy.', 'servicios', '#EA580C', 'Agendar consulta')
 };
 
 export const CLIENT_EXPERIENCE_BENEFITS = [
-  'Portada Viva con foto o video, dirección del local y horarios reales.',
-  'Reserva web en 2 pasos desde el celular, sin contraseñas ni apps.',
-  'Comprobante online #TK con seña directa al Alias, .ics y reprogramación.',
-  'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes de asistir.'
+  'Portada con foto o video exclusivo de nuestra galería, o tus propias imágenes.',
+  'Reserva en 2 pasos desde el navegador, lista para usar en el momento.',
+  'Comprobante online con dirección, recordatorio en calendario y cambio de horario.',
+  'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes de la cita.'
 ];
 
 export const LEVELS = {
   l1: {
-    id: 'l1', shortLabel: 'Turnos', badge: 'Plan Turnos', regularPrice: '$14.900 ARS/mes',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-    summary: 'Ideal para profesionales y locales que ordenan su agenda online y señas sin intermediarios.',
+    id: 'l1', shortLabel: 'Turnos', badge: 'Plan Turnos', regularPrice: '$14.900 ARS / mes',
+    badgeClass: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]',
+    summary: 'Ideal para profesionales y locales que ordenan su agenda online y señas directas.',
     ownerBenefits: [
-      'Catálogo de servicios con duración, precio y seña configurable en segundos.',
-      'Agenda diaria clara para confirmar señas, cargar citas manuales o pausar web.',
-      'Horarios partidos Mañana / Tarde y Feriados Nacionales 2026 editables por mes.'
+      'Catálogo con duración libre, seña configurable por servicio e historial de precios.',
+      'Agenda en tiempo real para acreditar señas, cargar citas manuales o pausar la web.',
+      'Horarios partidos Mañana / Tarde y feriados nacionales automáticos cada año.'
     ],
     mobileMeta: {
       title: 'Admin · Turnos', badge: 'Agenda y Señas',
       kpis: [['Turnos hoy', '5'], ['Señas cobradas', '$18.000'], ['Asistencia', '92%']],
-      chips: ['Pausar agenda web', 'Feriados 2026', 'Carga manual'],
+      chips: ['Pausar agenda web', 'Feriados automáticos', 'Carga manual'],
       rows: [['15:00 hs', 'Martín Gómez', 'Confirmado'], ['16:30 hs', 'Sofía Núñez', 'Pendiente de seña']]
     }
   },
   l2: {
-    id: 'l2', shortLabel: 'Gestión', badge: 'Plan Gestión', regularPrice: '$24.900 ARS/mes',
-    badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-    summary: 'Pensado para comercios con alto volumen, recepción en mostrador y base de clientes.',
+    id: 'l2', shortLabel: 'Gestión', badge: 'Plan Gestión', regularPrice: '$24.900 ARS / mes',
+    badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
+    summary: 'Pensado para comercios con alto volumen diario, cartera de clientes y control de ocupación.',
     ownerBenefits: [
-      'Todo Turnos + base CRM con importación de contactos directa del celular.',
-      'Bloqueo preventivo de teléfonos restringidos, vacaciones y horarios cerrados.',
-      'Control de ocupación, selector de personas o lugares e historial de precios.'
+      'Todo Plan Turnos + cartera de clientes con ficha completa, cumpleaños e importación celular.',
+      'Control preventivo de teléfonos restringidos y archivo restaurable de clientes.',
+      'Programación de vacaciones, cierres puntuales e indicadores de ocupación.'
     ],
     mobileMeta: {
       title: 'Admin · Gestión', badge: 'CRM y Ocupación',
       kpis: [['Confirmados', '12'], ['Señas cobradas', '$64.000'], ['Ocupación', '84%']],
-      chips: ['CRM desde celular', 'Bloqueo preventivo', 'Vacaciones y cierres'],
+      chips: ['Cartera desde celular', 'Control preventivo', 'Vacaciones y cierres'],
       rows: [['10:00 hs', 'Lucas Quiroga', 'Confirmado'], ['11:30 hs', 'Valentina Paz', 'Seña a validar']]
     }
   },
   l3: {
-    id: 'l3', shortLabel: 'Equipos', badge: 'Plan Equipos', regularPrice: '$34.900 ARS/mes',
+    id: 'l3', shortLabel: 'Equipos', badge: 'Plan Equipos', regularPrice: '$34.900 ARS / mes',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    summary: 'Diseñado para equipos, centros médicos, clubes deportivos y locales con múltiples boxes.',
+    summary: 'Diseñado para equipos, centros médicos, clubes deportivos y locales con múltiples espacios.',
     ownerBenefits: [
-      'Todo Gestión + agendas independientes por profesional con turno partido.',
-      'Administración unificada de sillones, gabinetes, consultorios y canchas.',
-      'Confirmación y liberación automática de turnos 2 horas antes de la cita.'
+      'Todo Plan Gestión + agenda múltiple por integrante o espacio con horarios independientes.',
+      'Categorías de servicios, gestión de espacios de atención e historial de facturación por cliente.',
+      'Confirmación con liberación automática de turnos 2 hs antes de la cita.'
     ],
     mobileMeta: {
-      title: 'Admin · Equipos', badge: 'Equipos y Boxes',
+      title: 'Admin · Equipos', badge: 'Equipos y Espacios',
       kpis: [['Turnos en vista', '18'], ['Señas cobradas', '$112.000'], ['Confirmados', '16']],
       chips: ['Agendas por equipo', 'Salas y canchas', 'Confirmación 2 hs'],
       rows: [['10:00 hs', 'Especialista #1 · Box 1', 'Confirmado'], ['11:00 hs', 'Especialista #2 · Box 2', 'Pendiente de seña']]
@@ -113,6 +111,7 @@ export const ShowcaseState = {
   getClientDemoUrl() { return buildClientDemoUrl(this.currentRubro, this.clientMultiStaff ? 'l3' : 'l1'); },
   getAdminDemoUrl() { return buildAdminDemoUrl(this.currentRubro, this.currentLevel); },
   getDemoUrl(overrideMode) { return (overrideMode || this.viewMode) === 'admin' ? this.getAdminDemoUrl() : this.getClientDemoUrl(); },
+  getActivateEmpezarUrl() { return `/empezar.html?plan=${encodeURIComponent(this.currentLevel)}&rubro=${encodeURIComponent(normalizeShowroomRubro(this.currentRubro))}`; },
   setRubro(raw) {
     this.currentRubro = normalizeShowroomRubro(raw);
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('tucured:rubro-selected', { detail: { rubro: this.currentRubro } }));

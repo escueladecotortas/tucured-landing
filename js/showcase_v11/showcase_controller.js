@@ -1,5 +1,5 @@
 // Archivo: js/showcase_v11/showcase_controller.js
-// Orquestador reactivo Showroom V2 (Seccion 1 Turnero + Seccion 2 Paneles de Dueno) (< 145L)
+// Orquestador reactivo Showroom V2 (App de Turnos + Panel de Administracion 9:16) (< 120L)
 
 import { ShowcaseState, RUBRO_ORDER, RUBROS, preloadShowcaseAssets } from './showcase_state.js';
 import { ShowcaseCarousel } from './showcase_carousel.js';
@@ -54,10 +54,6 @@ export const ShowcaseController = {
 
       const openBtn = e.target.closest('[data-open-fullscreen]');
       if (openBtn) { this.openMobileModal(openBtn.getAttribute('data-open-fullscreen')); return; }
-
-      if (e.target.closest('#btn-showroom-activate')) {
-        window.activateFromShowroom?.(ShowcaseState.currentRubro, ShowcaseState.currentLevel);
-      }
     }, { signal });
 
     root.addEventListener('change', (e) => {

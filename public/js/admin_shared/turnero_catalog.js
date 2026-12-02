@@ -5,15 +5,14 @@ window.TucuTurneroCatalog = (function () {
   const RUBRO_META = {
     peluqueria: { label: 'Peluquería & Barbería', biz: 'Brava Barbería', alias: 'brava.barberia.mp', address: '25 de Mayo 480, S. M. de Tucumán', l3: 'barberia', defaultDesc: 'Atención profesional en salón con productos incluidos.' },
     estetica: { label: 'Estética & Bienestar', biz: 'Siena Estética', alias: 'siena.estetica.mp', address: 'Av. Aconquija 1320, Yerba Buena', l3: 'peluqueria_estetica', defaultDesc: 'Sesión personalizada en gabinete equipado.' },
-    gastronomia: { label: 'Gastronomía & Restó', biz: 'Brama Café & Bistró', alias: 'brama.cafe.mp', address: 'Crisóstomo Álvarez 615, S. M. de Tucumán', l3: 'gastronomia', defaultDesc: 'Mesa reservada o experiencia gastronómica confirmada.' },
-    salud: { label: 'Salud & Consultorios', biz: 'Alba Centro Médico', alias: 'alba.medico.mp', address: 'San Martín 845, S. M. de Tucumán', l3: 'salud_consultorio', requireInsurance: true, defaultDesc: 'Atención médica programada sin demoras en sala.' },
+    salud: { label: 'Salud & Consultorios', biz: 'Alba Centro Médico', alias: 'vital.salud.mp', address: 'San Martín 845, S. M. de Tucumán', l3: 'salud_consultorio', requireInsurance: true, defaultDesc: 'Atención médica programada sin demoras en sala.' },
     servicios: { label: 'Servicios & Consultorios', biz: 'Vértice Estudio', alias: 'vertice.estudio.mp', address: 'Laprida 310, S. M. de Tucumán', l3: 'servicios', defaultDesc: 'Asesoramiento profesional o atención técnica programada.' },
     deportes: { label: 'Deportes & Clubes', biz: 'Norte Pádel Club', alias: 'norte.padel.mp', address: 'Av. Perón 1850, Yerba Buena', l3: 'deportes_clubes', defaultDesc: 'Reserva de cancha o clase programada con profesor.' }
   };
 
   const LEGACY_DEMO_NAMES = new Set([
     'peluqueria & barberia central', 'peluqueria central', 'barberia central', 'aura estetica & spa',
-    'siena estetica & spa', 'lumina unas & estetica', 'bistro & parrilla el encuentro', 'la casona resto',
+    'siena estetica & spa', 'lumina unas & estetica',
     'complejo deportivo & padel norte', 'deportes club', 'consultorios medicos san martin',
     'centro medico especialidades', 'estudio juridico & contable norte', 'tucured central',
     'estudio multi-staff tucured', 'estudio central tucured', 'the barber club'
@@ -31,11 +30,6 @@ window.TucuTurneroCatalog = (function () {
       { id: 'srv-est-1', order: 1, name: 'Limpieza Facial Profunda', duration: 60, price: 18000, description: 'Higiene facial, exfoliación e hidratación.', isActive: true },
       { id: 'srv-est-2', order: 2, name: 'Esculpido de Cejas & Pestañas', duration: 45, price: 14000, description: 'Diseño de cejas, laminado y lifting.', isActive: true },
       { id: 'srv-est-3', order: 3, name: 'Masaje Descontracturante', duration: 50, price: 20000, description: 'Sesión terapéutica para liberar tensión.', isActive: true }
-    ],
-    gastronomia: [
-      { id: 'srv-gas-1', order: 1, name: 'Reserva Mesa 2 Personas', duration: 90, price: 10000, description: 'Mesa reservada en sector salón o galería.', isActive: true },
-      { id: 'srv-gas-2', order: 2, name: 'Mesa Salón Principal (4 pers.)', duration: 120, price: 16000, description: 'Ubicación preferencial para almuerzo o cena.', isActive: true },
-      { id: 'srv-gas-3', order: 3, name: 'Degustación Nocturna', duration: 120, price: 28000, description: 'Menú de pasos con maridaje sugerido.', isActive: true }
     ],
     salud: [
       { id: 'srv-sal-1', order: 1, name: 'Consulta Clínica General', duration: 30, price: 20000, description: 'Evaluación integral y seguimiento clínico.', isActive: true },
@@ -58,7 +52,6 @@ window.TucuTurneroCatalog = (function () {
     const r = String(raw || '').toLowerCase().trim();
     if (r === 'barberia' || r === 'peluqueria' || r.includes('barber') || r.includes('peluq')) return r.includes('estet') ? 'estetica' : 'peluqueria';
     if (r === 'peluqueria_estetica' || r.includes('estet')) return 'estetica';
-    if (r === 'resto' || r === 'gastronomia' || r.includes('gastro')) return 'gastronomia';
     if (r === 'salud_consultorio' || r.includes('salud') || r.includes('medic')) return 'salud';
     if (r === 'deportes_clubes' || r.includes('deport') || r.includes('club')) return 'deportes';
     if (r.includes('servic') || r.includes('consultor')) return 'servicios';
@@ -136,7 +129,7 @@ window.TucuTurneroCatalog = (function () {
       record = { id: code, token: `#${code}`, rubroId: norm, bizName: info.bizName, address: info.address, clientName, clientPhone, coverage: cov, service: service.name, duration: service.duration, price, depositAmount: dep, depositPaid: !needsDep, day: bkDate, dateStr: bkDate, time: bkTime, status: needsDep ? 'pendiente' : 'confirmado', prevStatus: null, originTurneroUrl, createdFromTurnero: true };
       pushKey(`tucu_l1_bookings_${norm}`, record); pushKey(`tucu_l1_bookings_${targetSlug}`, record);
     } else if (level === 'l2') {
-      record = { id: code, rubroId: norm, bizName: info.bizName, address: info.address, client: clientName, phone: clientPhone, coverage: cov, pax: norm === 'gastronomia' ? '2' : '1', service: service.name, duration: service.duration, date: bkDate, time: bkTime, price, depositAmount: dep, depositPaid: !needsDep, status: needsDep ? 'PENDING_DEPOSIT' : 'CONFIRMED', prevStatus: null, originTurneroUrl, createdAt: new Date().toISOString(), createdFromTurnero: true };
+      record = { id: code, rubroId: norm, bizName: info.bizName, address: info.address, client: clientName, phone: clientPhone, coverage: cov, pax: '1', service: service.name, duration: service.duration, date: bkDate, time: bkTime, price, depositAmount: dep, depositPaid: !needsDep, status: needsDep ? 'PENDING_DEPOSIT' : 'CONFIRMED', prevStatus: null, originTurneroUrl, createdAt: new Date().toISOString(), createdFromTurnero: true };
       pushKey(`tucu_l2_bookings_${norm}`, record); pushKey('tucu_l2_bookings', record);
     } else {
       record = { id: code, rubroId: meta.l3, bizName: info.bizName, address: info.address, staffId: staff?.id || 'st-1', staffName: staff?.name || 'Especialista', resourceId: resource?.id || 'res-1', resourceName: resource?.name || 'Box Principal', serviceId: service.id, serviceName: service.name, duration: service.duration, price, depositAmount: dep, depositPaid: !needsDep, date: bkDate, time: bkTime, client: clientName, phone: clientPhone, coverage: cov, status: needsDep ? 'PENDING_DEPOSIT' : 'CONFIRMED', prevStatus: null, originTurneroUrl, createdFromTurnero: true };

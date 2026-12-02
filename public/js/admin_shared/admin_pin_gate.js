@@ -16,6 +16,16 @@
     catch (_) { return false; }
   }
 
+  // Detecta modo demo embebido (?embed=true o ?embed=1) sin persistir sesión
+  function isEmbeddedDemo() {
+    try {
+      const embed = new URLSearchParams(global.location?.search || '').get('embed');
+      return embed === 'true' || embed === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
   function setAuthenticated(flag) {
     try {
       if (flag) {
@@ -135,7 +145,7 @@
 
   function init() {
     bindKeys();
-    if (isAuthenticated()) {
+    if (isEmbeddedDemo() || isAuthenticated()) {
       const m = document.getElementById(MODAL_ID);
       if (m) m.classList.add('hidden');
       document.body.style.overflow = '';

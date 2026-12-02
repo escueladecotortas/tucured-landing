@@ -11,6 +11,10 @@ window.TucuCoverUI = (function () {
   };
 
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const isEmbedParam = () => {
+    const e = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('embed') : '';
+    return e === '1' || e === 'true';
+  };
 
   function normalizeIgUrl(raw) {
     const s = String(raw || '').trim(); if (!s) return '';
@@ -38,24 +42,34 @@ window.TucuCoverUI = (function () {
     containerEl.classList.remove('is-leaving');
 
     const v = config.vocab || { singular: 'turno', plural: 'turnos', nextLabel: 'Tu próximo turno', historyLabel: 'Mis turnos', ctaLabel: 'Reservar turno' };
+    const isDemoEmbed = opts.isDemoEmbed !== undefined ? Boolean(opts.isDemoEmbed) : isEmbedParam();
     const igUrl = normalizeIgUrl(config.instagram), waUrl = normalizeWaUrl(config.whatsapp);
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(config.address || config.bizName)}`;
     const accent = config.accent || { bg: '#B45309', hover: '#92400E', text: '#FFFFFF' };
     const posterUrl = config.poster || config.bg, useMotion = canUseMotion(config);
     const seed = opts.activeSeed, prof = opts.clientProfile || window.TucuTicketLookup?.getClientProfile?.() || null;
     const hasSeedState = Boolean(seed || prof?.nombre);
-    const seedWhen = seed ? `${String(seed.date || '').slice(5).replace('-', '/')} · ${seed.time || ''} hs` : '';
+    const showSeedCard = Boolean(seed && !isDemoEmbed);
+    const seedWhen = showSeedCard ? `${String(seed.date || '').slice(5).replace('-', '/')} · ${seed.time || ''} hs` : '';
     const glassCls = 'bg-black/35 hover:bg-black/50 border border-white/25 backdrop-blur-md text-white transition-colors shadow-sm';
 
-    const igBtn = igUrl ? `<a id="cover-btn-ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.instagram}</a>` : '';
-    const waBtn = waUrl ? `<a id="cover-btn-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.whatsapp}</a>` : '';
+    const igBtn = igUrl ? (isDemoEmbed
+      ? `<button type="button" id="cover-btn-ig" data-demo-disabled="1" aria-label="Instagram" title="Enlace activo en tu app real" class="w-10 h-10 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.instagram}</button>`
+      : `<a id="cover-btn-ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.instagram}</a>`) : '';
+    const waBtn = waUrl ? (isDemoEmbed
+      ? `<button type="button" id="cover-btn-wa" data-demo-disabled="1" aria-label="WhatsApp" title="Enlace activo en tu app real" class="w-10 h-10 rounded-full ${glassCls} opacity-80 flex items-center justify-center cursor-pointer">${SVG.whatsapp}</button>`
+      : `<a id="cover-btn-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-full ${glassCls} flex items-center justify-center">${SVG.whatsapp}</a>`) : '';
+    const demoNotice = isDemoEmbed ? '<span id="cover-demo-notice" role="status" aria-live="polite" class="hidden px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[11px] font-medium text-white/95 shadow-sm self-center">Enlace activo en tu app real</span>' : '';
+    const mapsEl = isDemoEmbed
+      ? `<p id="cover-maps-link" class="inline-flex items-start gap-1.5 max-w-full text-white/80">${SVG.pin}<span class="leading-snug break-words">${esc(config.address)}</span></p>`
+      : `<a id="cover-maps-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-start gap-1.5 max-w-full hover:text-white transition-colors underline decoration-white/30 underline-offset-2">${SVG.pin}<span class="leading-snug break-words">${esc(config.address)}</span></a>`;
     const videoTag = useMotion
       ? `<video id="cover-bg-video" class="tucu-cover-video absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-0 transition-opacity duration-500" autoplay muted loop playsinline preload="metadata" poster="${esc(posterUrl)}"><source src="${esc(config.motion)}" type="video/mp4"></video>`
       : '';
     const greetHtml = prof?.nombre
       ? `<div class="mb-2"><span id="cover-client-greeting" class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-semibold text-white shadow-sm">Hola, ${esc(prof.nombre)}</span></div>`
       : '';
-    const seedHtml = seed
+    const seedHtml = showSeedCard
       ? `<button type="button" id="btn-cover-active-ticket" style="border-color:rgba(212,175,55,0.45)" class="w-full py-3 px-4 rounded-2xl bg-black/45 hover:bg-black/60 border border-[rgba(212,175,55,0.45)] backdrop-blur-md text-xs text-white flex items-center justify-between gap-3 cursor-pointer transition-colors shadow-lg tabular-nums"><span class="min-w-0 text-left"><span style="color:#E8D499" class="block text-[10px] font-bold uppercase tracking-wider">${esc(v.nextLabel)}</span><span class="block text-xs sm:text-sm font-semibold text-white truncate mt-0.5">${esc(seedWhen)}</span></span><span class="shrink-0 font-bold inline-flex items-center gap-1 text-white"><span>Ver detalle</span><span aria-hidden="true">&#8594;</span></span></button>`
       : '';
     const bottomActionHtml = hasSeedState
@@ -67,7 +81,7 @@ window.TucuCoverUI = (function () {
         <img id="cover-bg-img" src="${esc(posterUrl)}" alt="${esc(config.bizName)}" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" loading="eager" decoding="async">
         ${videoTag}
         <div id="cover-scrim" class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15 pointer-events-none"></div>
-        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pt-5 sm:pt-7 lg:pt-8 flex items-start justify-end gap-2">${igBtn}${waBtn}</div>
+        <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pt-5 sm:pt-7 lg:pt-8 flex items-start justify-end gap-2">${demoNotice}${igBtn}${waBtn}</div>
         <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pb-5 sm:pb-8 space-y-3.5">
           ${greetHtml}
           <div class="space-y-1.5">
@@ -77,7 +91,7 @@ window.TucuCoverUI = (function () {
           </div>
           <button type="button" id="btn-cover-reservar" style="--cover-cta-bg:${esc(accent.bg)};--cover-cta-hover:${esc(accent.hover)};--cover-cta-text:${esc(accent.text)}" class="cover-cta-btn lg:hidden w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-xl cursor-pointer transition-all active:scale-[0.99]">${SVG.calendar}<span>${esc(v.ctaLabel)}</span></button>
           <div class="space-y-1.5 text-xs text-white/75 tabular-nums">
-            <a id="cover-maps-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-start gap-1.5 max-w-full hover:text-white transition-colors underline decoration-white/30 underline-offset-2">${SVG.pin}<span class="leading-snug break-words">${esc(config.address)}</span></a>
+            ${mapsEl}
             <p id="cover-schedule-label" class="flex items-center gap-1.5 text-white/70">${SVG.clock}<span class="leading-snug">${esc(config.scheduleLabel)}</span></p>
           </div>
           ${seedHtml}
@@ -92,6 +106,18 @@ window.TucuCoverUI = (function () {
       videoEl.addEventListener('error', () => videoEl.remove(), { once: true });
       videoEl.play?.().catch(() => {});
     }
+
+    const demoNoticeEl = containerEl.querySelector('#cover-demo-notice');
+    let demoTimer = null;
+    containerEl.querySelectorAll('[data-demo-disabled="1"]').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        if (!demoNoticeEl) return;
+        demoNoticeEl.classList.remove('hidden');
+        if (demoTimer) clearTimeout(demoTimer);
+        demoTimer = setTimeout(() => demoNoticeEl.classList.add('hidden'), 2200);
+      });
+    });
 
     const ctaBtn = containerEl.querySelector('#btn-cover-reservar');
     let leaving = false;

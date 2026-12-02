@@ -29,7 +29,12 @@
   }
 
   function loadAll(lvl, rubro) {
-    const stored = readJson(getKey(lvl, rubro), []);
+    const k = getKey(lvl, rubro);
+    let stored = readJson(k, null);
+    if (stored === null && (lvl === 'l2' || lvl === 'l3') && global.AdminDemoContacts?.getContactsSeed) {
+      stored = global.AdminDemoContacts.getContactsSeed(rubro);
+      writeJson(k, stored);
+    }
     const legacyDel = new Set(readJson(getDelKey(lvl, rubro), []));
     const map = new Map();
     const put = (raw, fromBooking = false) => {

@@ -1,5 +1,5 @@
 // Archivo: js/showcase_v11/showcase_modal_mobile.js
-// Pop-up inmersivo 100dvh en movil para probar Turnero Unico o Panel de Dueno elegido (< 115L)
+// Pop-up inmersivo Warm Glass 100dvh para probar App de Turnos o Panel de Administracion (< 95L)
 
 const SVG_CLOSE = '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
 
@@ -28,22 +28,22 @@ export const ShowcaseMobileModal = {
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', 'Prueba interactiva en pantalla completa');
     root.style.zIndex = '90';
-    root.className = 'fixed inset-0 z-50 h-[100dvh] w-full bg-stone-950 flex flex-col overflow-hidden';
+    root.className = 'fixed inset-0 z-50 h-[100dvh] w-full bg-[#FAF8F5] flex flex-col overflow-hidden';
 
     root.innerHTML = `
-      <header class="px-3 py-2.5 bg-stone-950 text-white border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
-        <button type="button" id="btn-showroom-modal-close" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer transition-colors shrink-0">
+      <header class="px-3 py-2.5 bg-[#FAF8F5]/95 backdrop-blur-xl text-[#1C1917] border-b border-[#E2D8CB] flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btn-showroom-modal-close" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl wg-cta-secondary text-xs font-semibold cursor-pointer shrink-0">
           ${SVG_CLOSE}<span>Volver</span>
         </button>
-        <span id="showroom-modal-title" class="text-[11px] font-semibold text-white/80 truncate">${this._headerText(state)}</span>
-        <div role="group" aria-label="Cambiar vista" class="inline-flex items-center p-0.5 rounded-xl bg-stone-800 border border-white/10 gap-0.5 shrink-0">
-          <button type="button" id="btn-modal-mode-client" data-modal-mode="client" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${!isAdmin ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-300 hover:text-white'}">Turnero</button>
-          <button type="button" id="btn-modal-mode-admin" data-modal-mode="admin" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${isAdmin ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-300 hover:text-white'}">${lvl}</button>
+        <span id="showroom-modal-title" class="text-[11px] font-semibold text-[#57534E] truncate">${this._headerText(state)}</span>
+        <div role="group" aria-label="Cambiar vista" class="inline-flex items-center p-0.5 rounded-xl bg-[#F1EBE3] border border-[#E2D8CB] gap-0.5 shrink-0">
+          <button type="button" id="btn-modal-mode-client" data-modal-mode="client" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${!isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}">Turnero</button>
+          <button type="button" id="btn-modal-mode-admin" data-modal-mode="admin" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}">${lvl}</button>
         </div>
       </header>
       <div class="relative flex-1 bg-white overflow-hidden">
-        <div id="showroom-modal-loader" class="absolute inset-0 flex items-center justify-center bg-white z-10 pointer-events-none transition-opacity duration-200">
-          <div class="w-6 h-6 border-2 border-stone-900 border-t-transparent rounded-full animate-spin"></div>
+        <div id="showroom-modal-loader" class="absolute inset-0 flex items-center justify-center bg-[#FAF8F5] z-10 pointer-events-none transition-opacity duration-200">
+          <div class="w-6 h-6 border-2 border-[#EA580C] border-t-transparent rounded-full animate-spin"></div>
         </div>
         <iframe id="showroom-mobile-iframe" src="${url}" title="Demo interactiva Tucu Red" class="w-full h-full border-0 bg-white block"></iframe>
       </div>`;
@@ -70,8 +70,8 @@ export const ShowcaseMobileModal = {
     const isAdmin = state.viewMode === 'admin', lvl = state.getCurrentLevel().shortLabel;
     const titleEl = root.querySelector('#showroom-modal-title'); if (titleEl) titleEl.textContent = this._headerText(state);
     const cBtn = root.querySelector('#btn-modal-mode-client'), aBtn = root.querySelector('#btn-modal-mode-admin');
-    if (cBtn) cBtn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${!isAdmin ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-300 hover:text-white'}`;
-    if (aBtn) { aBtn.textContent = lvl; aBtn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${isAdmin ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-300 hover:text-white'}`; }
+    if (cBtn) cBtn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${!isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}`;
+    if (aBtn) { aBtn.textContent = lvl; aBtn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${isAdmin ? 'wg-tab-active' : 'text-[#57534E] hover:text-[#1C1917]'}`; }
 
     const nextUrl = state.getDemoUrl(), iframe = root.querySelector('#showroom-mobile-iframe'), loader = root.querySelector('#showroom-modal-loader');
     if (iframe && nextUrl !== this._lastUrl) {

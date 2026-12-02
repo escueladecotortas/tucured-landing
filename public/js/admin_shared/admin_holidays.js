@@ -1,10 +1,10 @@
 // Archivo: public/js/admin_shared/admin_holidays.js
-// Módulo Único de Feriados Nacionales 2026 por Mes sin Checkbox Maestro (L1/L2/L3 < 180L)
+// Módulo Único de Feriados Nacionales por Mes sin Checkbox Maestro (L1/L2/L3 < 180L)
 (function (root) {
   const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const ALIAS_GROUPS = [
     ['barberia', 'peluqueria'], ['peluqueria_estetica', 'estetica'], ['salud_consultorio', 'salud'],
-    ['deportes_clubes', 'deportes'], ['gastronomia', 'resto'], ['servicios']
+    ['deportes_clubes', 'deportes'], ['servicios']
   ];
   const memoryCache = {}, renderCbs = {};
   const getYear = () => new Date().getFullYear();

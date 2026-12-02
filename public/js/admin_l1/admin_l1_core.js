@@ -97,9 +97,11 @@
   }
 
   function toggleTurneroActive() {
-    const next = !(localStorage.getItem('tucu_l1_is_active') !== 'false');
-    localStorage.setItem('tucu_l1_is_active', next ? 'true' : 'false');
-    localStorage.setItem('tucu_turnero_open', next ? 'true' : 'false');
+    const r = localStorage.getItem('tucu_l1_rubro') || getConfig().slug;
+    const cur = global.AdminDemoGuard ? global.AdminDemoGuard.isTurneroOpen('l1', r) : (localStorage.getItem('tucu_l1_is_active') !== 'false');
+    const next = !cur;
+    if (global.AdminDemoGuard) global.AdminDemoGuard.setTurneroOpen(r, next);
+    else { localStorage.setItem('tucu_l1_is_active', String(next)); localStorage.setItem('tucu_turnero_open', String(next)); }
     renderTurneroSwitch();
     const slug = getConfig().slug;
     if (slug && !slug.startsWith('demo') && window.location.port !== '5174') {
@@ -108,7 +110,8 @@
   }
 
   function renderTurneroSwitch() {
-    const isActive = localStorage.getItem('tucu_l1_is_active') !== 'false';
+    const r = localStorage.getItem('tucu_l1_rubro') || 'peluqueria';
+    const isActive = global.AdminDemoGuard ? global.AdminDemoGuard.isTurneroOpen('l1', r) : (localStorage.getItem('tucu_l1_is_active') !== 'false');
     const btn = document.getElementById('btnTurneroSwitch'), knob = document.getElementById('reception-knob');
     const badge = document.getElementById('turneroStatusBadge'), dot = document.getElementById('turneroStatusDot'), txt = document.getElementById('turneroStatusText');
     global.AdminShell?.syncReceptionPill?.(isActive);
@@ -132,11 +135,13 @@
 
   function init() {
     initTheme();
+    global.AdminDemoGuard?.ensureDemoSeedsFresh?.();
     views.forEach(v => {
       document.getElementById(`main-view-btn-${v}`)?.addEventListener('click', () => switchView(v));
       document.getElementById(`mob-nav-${v}`)?.addEventListener('click', () => switchView(v));
     });
     renderTurneroSwitch();
+    global.AdminDemoGuard?.bindTurneroSync?.(() => renderTurneroSwitch());
     injectClientBrand();
     global.AdminManualViewer?.mount?.({ containerId: 'l1-manual-mount', level: 'l1' });
     if (global.adminL1Agenda?.init) global.adminL1Agenda.init();

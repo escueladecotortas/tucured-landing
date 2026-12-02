@@ -1,125 +1,136 @@
 /* Archivo: css/components.css */
-/**
- * 🧩 Tucu Red Web V2 - Componentes Visuales (Aura Light + Consola Showroom v11)
- * Superficies glassmorphic, botones de acción y adaptación cromática del Showroom.
- */
+/* Tucu Red — Componentes Warm Glass Blindados, CTAs Naranja/Verde, Hero Responsive y Marco 9:16 (< 170L) */
 
-/* Superficie Cristalina Aura Light */
-.glass-optic {
-  background: rgba(255, 255, 255, 0.84);
+.wg-nav-glass {
+  background-color: rgba(250, 248, 245, 0.86) !important;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--wg-border, rgba(226, 216, 203, 0.9));
 }
 
-/* Botón Primario de Conversión (Naranja Enérgico) */
-.btn-aura-cta {
-  background: linear-gradient(135deg, var(--aura-cta-primary) 0%, var(--aura-cta-hover) 100%);
-  color: #ffffff;
-  box-shadow: 0 12px 28px -6px var(--aura-cta-glow);
-  transition: all 0.25s ease;
+.wg-glass-card {
+  background-color: var(--wg-card, rgba(255, 252, 247, 0.84)) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--wg-border, rgba(226, 216, 203, 0.9));
+  box-shadow: var(--wg-shadow-md);
 }
 
-.btn-aura-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 36px -6px rgba(249, 115, 22, 0.42);
+.wg-glass-pill, button.wg-glass-pill {
+  background-color: rgba(255, 252, 247, 0.84) !important;
+  background-image: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--wg-border, rgba(226, 216, 203, 0.9));
+  color: var(--wg-ink-body, #292524);
 }
 
-/* Tarjetas Editoriales de Casos Reales */
-.case-editorial-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  box-shadow: var(--aura-shadow-md);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+.wg-cta-primary, button.wg-cta-primary, a.wg-cta-primary {
+  background-color: #EA580C !important;
+  background-image: linear-gradient(135deg, #EA580C 0%, #F97316 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(194, 65, 12, 0.35) !important;
+  box-shadow: 0 12px 28px -10px rgba(234, 88, 12, 0.50);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+.wg-cta-primary:hover, button.wg-cta-primary:hover, a.wg-cta-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px -10px rgba(234, 88, 12, 0.62);
 }
 
-.case-editorial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--aura-shadow-xl);
+.wg-cta-secondary, button.wg-cta-secondary, a.wg-cta-secondary {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  background-image: none !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1C1917 !important;
+  border: 1px solid rgba(226, 216, 203, 0.95) !important;
+  box-shadow: 0 8px 20px -14px rgba(41, 37, 36, 0.14);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
-
-/* Adaptación de Clases de Showcase v11 dentro del Pod Interactivo */
-.showroom-stage-dark {
-  background: radial-gradient(circle at 50% 0%, #1e2436 0%, #0d1017 100%);
-  color: var(--sh-text);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--aura-shadow-xl);
-}
-
-.showroom-stage-dark .bg-background {
-  background-color: var(--sh-bg) !important;
-}
-
-.showroom-stage-dark .bg-surface-container-lowest {
-  background-color: var(--sh-surface-lowest) !important;
-}
-
-.showroom-stage-dark .bg-surface-container-low,
-.showroom-stage-dark .bg-surface-container-low\/80 {
-  background-color: rgba(21, 25, 35, 0.88) !important;
-}
-
-.showroom-stage-dark .bg-surface-container,
-.showroom-stage-dark .bg-surface-container\/80 {
-  background-color: var(--sh-surface) !important;
-}
-
-.showroom-stage-dark .bg-surface-container-high {
-  background-color: var(--sh-surface-high) !important;
-}
-
-.showroom-stage-dark .text-on-surface {
-  color: var(--sh-text) !important;
-}
-
-.showroom-stage-dark .text-on-surface-variant {
-  color: var(--sh-text-muted) !important;
-}
-
-.showroom-stage-dark .text-primary {
-  color: #fbbf24 !important;
-}
-
-.showroom-stage-dark .text-secondary {
-  color: #34d399 !important;
-}
-
-.showroom-stage-dark .bg-gold-gradient {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35) !important;
-}
-
-.showroom-stage-dark .rim-light {
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
-}
-
-/* Estados de selección en el Embudo de 3 Pasos */
-.funnel-option-active {
-  border-color: #4f46e5 !important;
-  background-color: rgba(99, 102, 241, 0.08) !important;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25), 0 4px 12px rgba(99, 102, 241, 0.12) !important;
+.wg-cta-secondary:hover, button.wg-cta-secondary:hover, a.wg-cta-secondary:hover {
+  background-color: rgba(255, 247, 237, 0.95) !important;
+  border-color: #FDBA74 !important;
+  color: #C2410C !important;
   transform: translateY(-1px);
 }
 
-.funnel-step-completed {
-  background-color: #10b981 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+.wg-cta-whatsapp, button.wg-cta-whatsapp, a.wg-cta-whatsapp {
+  background-color: #16A34A !important;
+  background-image: linear-gradient(135deg, #16A34A 0%, #15803D 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(21, 128, 61, 0.35) !important;
+  box-shadow: 0 12px 26px -10px rgba(22, 163, 74, 0.45);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+.wg-cta-whatsapp:hover, button.wg-cta-whatsapp:hover, a.wg-cta-whatsapp:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px -10px rgba(22, 163, 74, 0.55);
 }
 
-.funnel-step-active {
-  background-color: #4f46e5 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+.wg-lumi-glow {
+  background: radial-gradient(circle at 50% 48%, rgba(251, 146, 60, 0.24) 0%, rgba(253, 186, 116, 0.16) 42%, rgba(250, 248, 245, 0) 74%);
+  filter: blur(8px);
 }
 
-/* Eliminación de flecha nativa e inyección de plugin forms en selectores custom */
-select.tucu-clean-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: none !important;
+.wg-float-card {
+  background-color: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 216, 203, 0.92) !important;
+  box-shadow: 0 12px 28px -14px rgba(41, 37, 36, 0.18);
 }
 
+.wg-tab-active, button.wg-tab-active {
+  background-color: #EA580C !important;
+  background-image: linear-gradient(135deg, #EA580C 0%, #F97316 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(194, 65, 12, 0.35) !important;
+  box-shadow: 0 8px 20px -10px rgba(234, 88, 12, 0.55);
+}
 
+/* Marco proporcional 9:16 y Tablet Warm Glass para Showrooms Desktop */
+.wg-phone-frame-916 {
+  width: 100%;
+  max-width: 390px;
+  aspect-ratio: 9 / 16;
+  border-radius: 2.25rem;
+  border: 6px solid rgba(226, 216, 203, 0.95);
+  background: #FFFFFF;
+  box-shadow: var(--wg-shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+.wg-tablet-frame {
+  width: 100%;
+  max-width: 550px;
+  height: 680px;
+  border-radius: 2rem;
+  border: 6px solid rgba(226, 216, 203, 0.95);
+  background: #FFFFFF;
+  box-shadow: var(--wg-shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+
+/* Flujo responsivo del Hero sin duplicar tarjetas en el DOM */
+.wg-hero-grid { display: flex; flex-direction: column; align-items: center; gap: 1.05rem; }
+.wg-hero-stage { order: 1; position: relative; width: 100%; display: flex; justify-content: center; align-items: center; }
+.wg-hero-editorial { order: 2; width: 100%; }
+.wg-hero-floats { order: 3; width: 100%; }
+
+@media (min-width: 1024px) {
+  .wg-hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 2.5rem; align-items: center; }
+  .wg-hero-editorial { order: initial; grid-column: 1; grid-row: 1; }
+  .wg-hero-stage { order: initial; grid-column: 2; grid-row: 1; min-height: 430px; justify-content: flex-start; }
+  .wg-hero-floats {
+    order: initial; grid-column: 2; grid-row: 1;
+    position: relative; min-height: 430px;
+    pointer-events: none; z-index: 20;
+    display: block !important; margin-top: 0 !important;
+  }
+  .wg-hero-floats [data-hero-float-card] { position: absolute; pointer-events: auto; white-space: nowrap; }
+  .wg-hero-floats [data-hero-float-card="1"] { top: 8px; left: 0; }
+  .wg-hero-floats [data-hero-float-card="2"] { top: 50%; right: 0; transform: translateY(-50%); }
+  .wg-hero-floats [data-hero-float-card="3"] { bottom: 8px; left: 16px; }
+}

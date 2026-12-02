@@ -1,8 +1,5 @@
 /* Archivo: css/layout.css */
-/**
- * 📐 Tucu Red Web V2 - Arquitectura de Layout Fluido & Micro-Efectos
- * Hardware clipping en GPU, Aura Light ambiental y transiciones optimizadas.
- */
+/* Tucu Red — Layout Fluido Warm Glass & Orbes Atmosféricos Cálidos */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -11,16 +8,19 @@
 html {
   scroll-behavior: smooth;
   font-family: var(--font-sans);
-  background-color: var(--aura-bg-canvas);
-  color: var(--aura-text-main);
+  background-color: #FAF8F5;
+  color: var(--wg-ink-body);
 }
 
-body {
+html body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--aura-bg-canvas);
-  color: var(--aura-text-main);
-  overflow-x: hidden;
+  background-color: #FAF8F5 !important;
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(251, 146, 60, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 14%, rgba(241, 235, 227, 0.95), transparent 44%);
+  color: var(--wg-ink-body, #292524);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -28,8 +28,8 @@ h1, h2, h3, h4, .font-headline, .font-display {
   font-family: var(--font-display);
 }
 
-/* Luces Atmosféricas de Fondo */
-.aura-ambient-canvas {
+/* Lienzo Atmosférico Cálido */
+.wg-ambient-canvas {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -37,29 +37,28 @@ h1, h2, h3, h4, .font-headline, .font-display {
   overflow: hidden;
 }
 
-.aura-orb-violet {
+.wg-orb-amber {
   position: absolute;
   top: -12%;
   right: -6%;
-  width: 640px;
-  height: 640px;
+  width: 620px;
+  height: 620px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.09) 0%, rgba(99, 102, 241, 0) 70%);
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.08) 0%, rgba(234, 88, 12, 0) 70%);
   filter: blur(80px);
 }
 
-.aura-orb-orange {
+.wg-orb-sand {
   position: absolute;
   top: 38%;
   left: -10%;
   width: 540px;
   height: 540px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.07) 0%, rgba(249, 115, 22, 0) 70%);
+  background: radial-gradient(circle, rgba(217, 119, 6, 0.07) 0%, rgba(217, 119, 6, 0) 70%);
   filter: blur(80px);
 }
 
-/* Transición de Entrada */
 @keyframes fadeSlideUp {
   0% { opacity: 0; transform: translateY(14px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -69,38 +68,6 @@ h1, h2, h3, h4, .font-headline, .font-display {
   animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-/* Trazo SVG Dinámico de Facturación */
-.rev-spline-path {
-  stroke-dasharray: 300;
-  stroke-dashoffset: 300;
-  transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.rev-spline-drawn {
-  stroke-dashoffset: 0;
-}
-
-/* Pulsos de Feedback en Smartphone (Slot 17:00 & Escudo) */
-.slot-pulse-emerald {
-  border-color: #10B981 !important;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 8px 20px -4px rgba(16, 185, 129, 0.3) !important;
-  background-color: #ECFDF5 !important;
-}
-
-@keyframes shieldPulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(99, 102, 241, 0)); }
-  50% { transform: scale(1.12); filter: drop-shadow(0 0 16px rgba(99, 102, 241, 0.8)); }
-}
-
-.shield-glow-active {
-  animation: shieldPulse 1.2s ease-in-out infinite;
-}
-
-/* Utilidades de Scroll */
 .no-scrollbar::-webkit-scrollbar,
 .hide-scrollbar::-webkit-scrollbar {
   display: none;

@@ -37,15 +37,15 @@
     },
     {
       id: 'l1-horarios',
-      title: '3. Horarios Partidos & Feriados Nacionales 2026',
-      intro: 'Organiza tu jornada semanal continua o con corte de siesta y administra los feriados nacionales 2026 agrupados por mes.',
+      title: '3. Horarios Partidos & Feriados Nacionales',
+      intro: 'Organiza tu jornada semanal continua o con corte de siesta y administra los feriados nacionales agrupados por mes.',
       subsections: [
         {
           subtitle: 'Jornada laboral, clonado y excepción de feriados',
           steps: [
             'En Configuración -> Horarios de Atención activa cada día laboral y marca Horario partido para definir franja Mañana y franja Tarde.',
             'Configura el día Lunes y presiona Clonar Lun a Vie para replicar tu esquema semanal en un solo paso.',
-            'Revisa los Feriados Nacionales 2026 agrupados por mes y usa el interruptor individual de cada fecha si necesitás abrir atención en un feriado puntual.'
+            'Revisa los Feriados Nacionales agrupados por mes y usa el interruptor individual de cada fecha si necesitás abrir atención en un feriado puntual.'
           ]
         }
       ]
@@ -53,7 +53,7 @@
     {
       id: 'l1-identidad-wa',
       title: '4. Identidad, Dirección del Local, Ticket & WhatsApp QR',
-      intro: 'Personaliza los datos de tu negocio visibles en el Ticket Online (/t/TK-XXXX), tus cobros directos y los recordatorios automáticos.',
+      intro: 'Personaliza los datos de tu negocio visibles en el Ticket Online (comprobante online), tus cobros directos y los recordatorios automáticos.',
       subsections: [
         {
           subtitle: 'Dirección, Alias/CBU y vinculación desde el celular',

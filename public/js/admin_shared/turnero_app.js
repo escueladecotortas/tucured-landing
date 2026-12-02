@@ -25,7 +25,7 @@ window.TucuTurneroApp = (function () {
     const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
     for (let i = 0; all.length < 12 && i < 20; i++) {
       const d = new Date(); d.setDate(d.getDate() + i);
-      if (d.getDay() === 0 && state.rubro !== 'gastronomia') continue;
+      if (d.getDay() === 0) continue;
       const mName = cap(d.toLocaleDateString('es-AR', { month: 'long' }));
       all.push({ iso: localIso(i), label: i === 0 ? 'Hoy' : names[d.getDay()], num: d.getDate(), monthYear: `${mName} ${d.getFullYear()}`, fullLabel: `${fullNames[d.getDay()]} ${d.getDate()} de ${mName}` });
     }
@@ -120,9 +120,8 @@ window.TucuTurneroApp = (function () {
     const daysInfo = loadContext(), info = cat().resolveBizInfo(state), bizName = state.coverConfig?.bizName || info.bizName, address = state.coverConfig?.address || info.address;
     const vocab = state.coverConfig?.vocab || { singular: 'turno', plural: 'turnos', nextLabel: 'Tu próximo turno', historyLabel: 'Mis turnos', ctaLabel: 'Reservar turno', docTitle: 'Comprobante de turno', cancelLabel: 'Cancelar turno', anotherLabel: 'Sacar otro turno' };
     applyThemeVars(state.coverConfig);
-    const l2F = state.level === 'l2' ? localStorage.getItem(`tucu_l2_turnero_active_${state.rubro}`) : null, rL3 = cat().RUBRO_META[state.rubro]?.l3 || state.rubro;
-    const l3F = state.level === 'l3' ? (localStorage.getItem(`tucu_l3_turnero_active_${rL3}`) ?? localStorage.getItem(`tucu_l3_turnero_active_${state.rubro}`)) : null;
-    if (l2F !== null ? l2F === 'false' : (l3F !== null ? l3F === 'false' : localStorage.getItem('tucu_turnero_open') === 'false')) { syncLayout('paused'); root.innerHTML = ui().renderPaused(); return; }
+    const isOpen = window.AdminDemoGuard ? window.AdminDemoGuard.isTurneroOpen(state.level, state.rubro) : (localStorage.getItem('tucu_turnero_open') !== 'false');
+    if (!isOpen) { syncLayout('paused'); root.innerHTML = ui().renderPaused(); return; }
     const activeSeed = lk()?.getActiveSeed?.(state.level, state.rubro) || null, prof = lk()?.getClientProfile?.() || null, hist = lk()?.getClientHistory?.(state.level, state.rubro) || [];
     const coverEl = document.getElementById('turnero-cover-stage'), cfgKey = `${state.rubro}|${state.level}|${bizName}|${state.coverConfig?.bg}|${state.coverConfig?.logo}|${state.coverConfig?.accent?.bg}|${activeSeed?.token || ''}|${activeSeed?.date || ''}|${activeSeed?.time || ''}|${prof?.nombre || ''}|${hist.length}`;
     if (!state.skipCover && coverEl && window.TucuCoverUI && state.coverConfig && state.coverKey !== cfgKey) {
@@ -170,7 +169,7 @@ window.TucuTurneroApp = (function () {
     Object.assign(state, { reschedulingCode: state.result.code, reschedulingRecord: rec, selectedServiceId: srv?.id || state.selectedServiceId, selectedStaffId: stf?.id || state.selectedStaffId, step: 1, toastMsg: '' }); render();
   }
 
-  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', render);
+  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { window.AdminDemoGuard?.bindTurneroSync?.(() => render()); render(); });
   return {
     render, confirmFromStep2, openInlineTicketByCode, startReschedule,
     openCancelModal: () => { const rec = state.result?.record; if (rec && !rec.isDemoSample) md()?.openCancelReasonModal?.({ booking: rec, vocab: state.coverConfig?.vocab, onConfirmCancel: (reason) => { tk().cancelBooking(state.level, state.rubro, rec, reason); Object.assign(state, { toastMsg: 'Cancelación confirmada y horario liberado', coverKey: '' }); render(); } }); },

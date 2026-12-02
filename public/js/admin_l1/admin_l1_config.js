@@ -1,12 +1,12 @@
 // Archivo: public/js/admin_l1/admin_l1_config.js
-// Configuración L1: 3 Pestañas Unificadas, Horarios Compartidos, Feriados 2026 & WhatsApp QR (< 140L)
+// Configuración L1: 3 Pestañas Unificadas, Horarios Compartidos, Feriados & WhatsApp QR (< 165L)
 
 (function (global) {
   let scheduleCtrl = null;
   let schedule = global.TucuWeeklySchedule?.loadSchedule?.('tucu_schedule') || {};
   let configData = {
     requireDeposit: true, depositType: 'percentage', depositValue: 50,
-    alias: 'brava.barberia.mp', cbu: '0000003100012345678901', waNumber: '5493815551234',
+    alias: '', cbu: '0000003100011004801122', waNumber: '5493815551234',
     reminders: { h24: true, h2: true }, coords: '',
     template: 'Hola {{cliente}}, tu turno en {{comercio}} quedó agendado para el {{fecha}} a las {{hora}} hs.'
   };
@@ -52,35 +52,48 @@
 
   function populateInputs() {
     const v = (id) => document.getElementById(id), r = localStorage.getItem('tucu_l1_rubro') || 'peluqueria';
-    const meta = global.AdminDemoSeed?.getRubroMeta?.(r);
-    if (v('cfg-biz-name')) v('cfg-biz-name').value = localStorage.getItem(`tucu_l1_biz_name_${r}`) || localStorage.getItem('tucu_l1_biz_name') || meta?.bizName || 'Brava Barbería';
-    if (v('cfg-biz-address')) v('cfg-biz-address').value = localStorage.getItem(`tucu_l1_address_${r}`) || localStorage.getItem('tucu_l1_address') || meta?.address || '25 de Mayo 480, S. M. de Tucumán';
-    if (v('cfg-biz-coords')) v('cfg-biz-coords').value = localStorage.getItem(`tucu_l1_coords_${r}`) || localStorage.getItem('tucu_l1_coords') || configData.coords || '';
+    const meta = global.AdminDemoSeed?.getRubroMeta?.(r), isDemo = Boolean(global.AdminDemoGuard?.isDemoEmbed?.());
+    const pick = (kR, kGlob, cfgVal, metaVal) => localStorage.getItem(kR) || (!isDemo ? (localStorage.getItem(kGlob) || cfgVal) : '') || metaVal || '';
+    if (v('cfg-biz-name')) v('cfg-biz-name').value = pick(`tucu_l1_biz_name_${r}`, 'tucu_l1_biz_name', '', meta?.bizName || 'Brava Barbería');
+    if (v('cfg-biz-address')) v('cfg-biz-address').value = pick(`tucu_l1_address_${r}`, 'tucu_l1_address', '', meta?.address);
+    if (v('cfg-biz-coords')) v('cfg-biz-coords').value = pick(`tucu_l1_coords_${r}`, 'tucu_l1_coords', configData.coords, meta?.coords);
     if (v('cfg-deposit-toggle')) v('cfg-deposit-toggle').checked = configData.requireDeposit !== false;
     if (v('cfg-deposit-type')) v('cfg-deposit-type').value = configData.depositType || 'percentage';
     if (v('cfg-deposit-value')) v('cfg-deposit-value').value = configData.depositValue || 50;
-    if (v('inputAlias')) v('inputAlias').value = localStorage.getItem(`tucu_l1_alias_${r}`) || localStorage.getItem('tucu_l1_alias') || meta?.alias || configData.alias;
-    if (v('inputCbu')) v('inputCbu').value = localStorage.getItem(`tucu_l1_cbu_${r}`) || localStorage.getItem('tucu_l1_cbu') || configData.cbu;
+    if (v('inputAlias')) v('inputAlias').value = pick(`tucu_l1_alias_${r}`, 'tucu_l1_alias', configData.alias, meta?.alias);
+    if (v('inputCbu')) v('inputCbu').value = pick(`tucu_l1_cbu_${r}`, 'tucu_l1_cbu', configData.cbu, meta?.cbu);
     if (v('chk-remind-24h')) v('chk-remind-24h').checked = configData.reminders?.h24 !== false;
     if (v('chk-remind-2h')) v('chk-remind-2h').checked = configData.reminders?.h2 !== false;
+    global.AdminDemoGuard?.lockSensitiveFields?.(['cfg-biz-name', 'cfg-biz-address', 'cfg-biz-coords', 'inputAlias', 'inputCbu'], ['l1-identity-card-head', 'l1-bank-card-head']);
     updatePreview(); renderHolidays();
   }
 
   function saveConfig(toastMsg) {
     const v = (id) => document.getElementById(id), r = localStorage.getItem('tucu_l1_rubro') || 'peluqueria';
     const meta = global.AdminDemoSeed?.getRubroMeta?.(r), prevExt = global.AdminBookingEngine ? global.AdminBookingEngine.getConfig('l1') : {};
-    const waTpls = global.AdminWaTemplates?.saveTemplates?.('l1') || {};
+    const waTpls = global.AdminWaTemplates?.saveTemplates?.('l1') || {}, isLockedDemo = Boolean(global.AdminDemoGuard?.isDemoEmbed?.());
     schedule = scheduleCtrl?.getSchedule?.() || schedule;
-    const bizName = v('cfg-biz-name')?.value.trim() || meta?.bizName || 'Brava Barbería';
-    const address = v('cfg-biz-address')?.value.trim() || meta?.address || '25 de Mayo 480, S. M. de Tucumán';
-    const coords = v('cfg-biz-coords')?.value.trim() || '';
+    const bizName = isLockedDemo
+      ? (localStorage.getItem(`tucu_l1_biz_name_${r}`) || meta?.bizName || 'Brava Barbería')
+      : (v('cfg-biz-name')?.value.trim() || meta?.bizName || 'Brava Barbería');
+    const address = isLockedDemo
+      ? (localStorage.getItem(`tucu_l1_address_${r}`) || meta?.address || '')
+      : (v('cfg-biz-address')?.value.trim() || meta?.address || '');
+    const coords = isLockedDemo
+      ? (localStorage.getItem(`tucu_l1_coords_${r}`) || meta?.coords || '')
+      : (v('cfg-biz-coords')?.value.trim() || '');
+    const alias = isLockedDemo
+      ? (localStorage.getItem(`tucu_l1_alias_${r}`) || meta?.alias || '')
+      : (v('inputAlias')?.value.trim() || meta?.alias || '');
+    const cbu = isLockedDemo
+      ? (localStorage.getItem(`tucu_l1_cbu_${r}`) || meta?.cbu || configData.cbu)
+      : (v('inputCbu')?.value.trim().replace(/\D/g, '') || meta?.cbu || configData.cbu);
     configData = {
       ...prevExt, bizName, address, coords,
       requireDeposit: v('cfg-deposit-toggle')?.checked ?? true,
       depositType: v('cfg-deposit-type')?.value || 'percentage',
       depositValue: Math.max(0, parseInt(v('cfg-deposit-value')?.value, 10) || 0),
-      alias: v('inputAlias')?.value.trim() || meta?.alias || configData.alias,
-      cbu: v('inputCbu')?.value.trim().replace(/\D/g, '') || configData.cbu,
+      alias, cbu,
       waNumber: global.AdminWaTemplates?.DEMO_WA_NUMBER || '5493815551234',
       reminders: { h24: v('chk-remind-24h')?.checked ?? true, h2: v('chk-remind-2h')?.checked ?? true },
       template: waTpls.t1a || configData.template, schedule
@@ -89,12 +102,14 @@
     if (global.AdminBookingEngine) global.AdminBookingEngine.saveConfig('l1', configData);
     else localStorage.setItem('tucu_l1_cfg_ext', JSON.stringify(configData));
     if (global.adminL1Pricing?.renderPricing) global.adminL1Pricing.renderPricing();
-    localStorage.setItem('tucu_l1_biz_name', bizName); localStorage.setItem(`tucu_l1_biz_name_${r}`, bizName);
-    localStorage.setItem('tucu_l1_address', address); localStorage.setItem(`tucu_l1_address_${r}`, address);
-    localStorage.setItem('tucu_l1_coords', coords); localStorage.setItem(`tucu_l1_coords_${r}`, coords);
-    if (v('brand-title')) v('brand-title').textContent = bizName;
-    localStorage.setItem('tucu_l1_alias', configData.alias); localStorage.setItem(`tucu_l1_alias_${r}`, configData.alias);
-    localStorage.setItem('tucu_l1_cbu', configData.cbu); localStorage.setItem(`tucu_l1_cbu_${r}`, configData.cbu);
+    if (!isLockedDemo) {
+      localStorage.setItem('tucu_l1_biz_name', bizName); localStorage.setItem(`tucu_l1_biz_name_${r}`, bizName);
+      localStorage.setItem('tucu_l1_address', address); localStorage.setItem(`tucu_l1_address_${r}`, address);
+      localStorage.setItem('tucu_l1_coords', coords); localStorage.setItem(`tucu_l1_coords_${r}`, coords);
+      if (v('brand-title')) v('brand-title').textContent = bizName;
+      localStorage.setItem('tucu_l1_alias', configData.alias); localStorage.setItem(`tucu_l1_alias_${r}`, configData.alias);
+      localStorage.setItem('tucu_l1_cbu', configData.cbu); localStorage.setItem(`tucu_l1_cbu_${r}`, configData.cbu);
+    }
     const slug = localStorage.getItem('tucu_l1_slug') || 'demo-peluqueria';
     if (slug && !slug.startsWith('demo') && window.location.port !== '5174') {
       fetch(`/api/portal/${slug}/config`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(configData) }).catch(() => {});
@@ -108,8 +123,9 @@
   }
 
   function copyAlias() {
-    const a = document.getElementById('inputAlias')?.value || configData.alias;
-    if (navigator.clipboard) navigator.clipboard.writeText(a).catch(() => {});
+    const r = localStorage.getItem('tucu_l1_rubro') || 'peluqueria', meta = global.AdminDemoSeed?.getRubroMeta?.(r);
+    const a = document.getElementById('inputAlias')?.value || meta?.alias || configData.alias;
+    if (navigator.clipboard && a) navigator.clipboard.writeText(a).catch(() => {});
     showSaveToast('Alias copiado al portapapeles');
   }
 

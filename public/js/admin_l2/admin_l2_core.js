@@ -48,8 +48,8 @@
   }
 
   function renderTurneroSwitch() {
-    const r = activeRubro(), flag = localStorage.getItem(`tucu_l2_turnero_active_${r}`);
-    const isActive = flag !== null ? flag !== 'false' : localStorage.getItem('tucu_turnero_open') !== 'false';
+    const r = activeRubro();
+    const isActive = global.AdminDemoGuard ? global.AdminDemoGuard.isTurneroOpen('l2', r) : (localStorage.getItem('tucu_turnero_open') !== 'false');
     const btn = document.getElementById('btnTurneroSwitchL2'), knob = document.getElementById('l2-reception-knob');
     const badge = document.getElementById('turneroStatusBadgeL2'), dot = document.getElementById('turneroStatusDotL2'), txt = document.getElementById('turneroStatusTextL2');
     global.AdminShell?.syncReceptionPill?.(isActive);
@@ -62,13 +62,11 @@
   }
 
   function toggleTurneroActive() {
-    const r = activeRubro(), cur = localStorage.getItem(`tucu_l2_turnero_active_${r}`);
-    const next = (cur !== null ? cur !== 'false' : localStorage.getItem('tucu_turnero_open') !== 'false') ? false : true;
-    try {
-      localStorage.setItem(`tucu_l2_turnero_active_${r}`, String(next));
-      localStorage.setItem('tucu_l2_is_active', String(next));
-      localStorage.setItem('tucu_turnero_open', String(next));
-    } catch (_) {}
+    const r = activeRubro();
+    const cur = global.AdminDemoGuard ? global.AdminDemoGuard.isTurneroOpen('l2', r) : (localStorage.getItem('tucu_turnero_open') !== 'false');
+    const next = !cur;
+    if (global.AdminDemoGuard) global.AdminDemoGuard.setTurneroOpen(r, next);
+    else { try { localStorage.setItem(`tucu_l2_turnero_active_${r}`, String(next)); localStorage.setItem('tucu_l2_is_active', String(next)); localStorage.setItem('tucu_turnero_open', String(next)); } catch (_) {} }
     renderTurneroSwitch();
     showToast(next ? 'Recepción Web activada' : 'Recepción Web en pausa');
   }
@@ -81,12 +79,10 @@
     const meta = seedMod?.getRubroMeta(rubro);
     const biz = localStorage.getItem(`tucu_l2_biz_name_${rubro}`) || meta?.bizName || 'Siena Estética';
     const addr = localStorage.getItem(`tucu_l2_address_${rubro}`) || meta?.address || 'Av. Aconquija 1320, Yerba Buena';
-    const actFlag = localStorage.getItem(`tucu_l2_turnero_active_${rubro}`);
     const planTitle = global.AdminFeatures?.getPlanMeta?.('l2')?.title || 'Admin · Gestión';
     global.AdminThemeSync?.apply?.(rubro, 'l2');
     try {
       localStorage.setItem('tucu_l2_rubro', rubro); localStorage.setItem('tucu_l2_biz_name', biz); localStorage.setItem('tucu_l2_address', addr);
-      if (actFlag !== null) localStorage.setItem('tucu_turnero_open', actFlag);
     } catch (_) {}
     const setT = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
     document.querySelectorAll('[data-admin-brand-initials]').forEach((el) => { el.textContent = meta?.initials || 'SE'; });
@@ -100,6 +96,7 @@
 
   function init() {
     initTheme();
+    global.AdminDemoGuard?.ensureDemoSeedsFresh?.();
     applyRubroIdentity();
     views.forEach(v => {
       document.getElementById('main-view-btn-' + v)?.addEventListener('click', () => switchMainView(v));
@@ -112,6 +109,7 @@
     if (global.adminL2Config?.init) global.adminL2Config.init();
     if (global.adminL2BaileysModal?.init) global.adminL2BaileysModal.init();
     global.AdminManualViewer?.mount?.({ containerId: 'l2-manual-mount', level: 'l2' });
+    global.AdminDemoGuard?.bindTurneroSync?.(() => renderTurneroSwitch());
   }
 
   if (typeof document !== 'undefined') {

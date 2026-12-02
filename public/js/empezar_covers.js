@@ -3,6 +3,7 @@
 
 window.TucuEmpezarCovers = (function () {
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
+  const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios']);
   const TEMP_FILES = {
     peluqueria: '/assets/covers/temp/temp_peluqueria.webp',
     estetica: '/assets/covers/temp/temp_estetica.webp',
@@ -43,11 +44,11 @@ window.TucuEmpezarCovers = (function () {
 
   const isTaken = (cover) => Boolean(cover && ((cover.status && cover.status !== 'available') || takenSet.has(cover.id)));
   const getCoverById = (id) => (!id || String(id).startsWith('temp_') || id === 'custom') ? null : (catalog.find((c) => c.id === id) || null);
-  const getDefaultCoverForRubro = (rubro) => catalog.find((c) => c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => c.rubro !== 'gastronomia' && !isTaken(c)) || null;
+  const getDefaultCoverForRubro = (rubro) => catalog.find((c) => c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c)) || null;
 
   function getOrderedCovers(rubro, specialties = []) {
     const specs = (Array.isArray(specialties) ? specialties : []).map((x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-    const free = catalog.filter((c) => c.rubro !== 'gastronomia' && !isTaken(c));
+    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c));
     const score = (c) => {
       let n = c.rubro === rubro ? 100 : 0;
       const tags = (Array.isArray(c.tags) ? c.tags : []).map((t) => String(t).toLowerCase());

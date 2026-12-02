@@ -1,10 +1,2 @@
 /* Archivo: css/styles.css */
-/**
- * 🎯 Tucu Red Web V2 - Hoja de Estilos Principal (Punto de Entrada Modular)
- */
-
-@import './tokens.css';
-@import './layout.css';
-@import './components.css';
-@import './hero-anamorphic.css';
-@import './showroom.css';
+/* Tucu Red — Manifiesto de Estilos Warm Glass (los 4 módulos se enlazan directo en index.html sin @import encadenados) */

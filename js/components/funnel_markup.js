@@ -18,9 +18,15 @@ export function getFunnelMarkup() {
               </video>
             </div>
             <div class="space-y-1.5">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[11px] font-bold uppercase tracking-wider">
-                <span>Estudio Guiado TucuRed</span>
-              </span>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-[11px] font-bold uppercase tracking-wider">
+                  <span>Estudio Guiado TucuRed</span>
+                </span>
+                <div id="funnel-selection-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold" role="status" aria-live="polite">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-600 shrink-0"></span>
+                  <span id="funnel-selection-text"></span>
+                </div>
+              </div>
               <h2 class="font-headline font-extrabold text-2xl sm:text-3xl text-stone-900 tracking-tight leading-tight">
                 Armá tu App de turnos en 2 minutos y mirala cobrar vida paso a paso
               </h2>

@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_l2/admin_l2_schedule.js
-// Cronograma L2: Módulo Compartido Horarios Semanales, Feriados 2026 & Vacaciones (< 75 líneas)
+// Cronograma L2: Módulo Compartido Horarios Semanales, Feriados & Vacaciones (< 75 líneas)
 
 (function (global) {
   const vacKey = () => `tucu_l2_vacations_${localStorage.getItem('tucu_l2_rubro') || 'estetica'}`;

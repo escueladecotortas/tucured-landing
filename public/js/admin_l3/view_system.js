@@ -28,29 +28,30 @@ window.AdminL3System = (function () {
     const services = (state.services || []).filter(s => (window.AdminShell ? window.AdminShell.isServiceAvailable(s) : !s.deletedAt && s.active !== false));
     const curYear = window.AdminHolidays ? window.AdminHolidays.getCurrentYear() : new Date().getFullYear();
     const today = window.AdminShell ? window.AdminShell.localTodayStr() : '', nr = normR(state.rubro);
+    const isDemo = Boolean(window.AdminDemoGuard?.isDemoEmbed?.());
     const payCfg = window.AdminL3Core.getStorage(`tucu_l3_pay_cfg_${state.rubro}`, window.AdminL3Core.getStorage(`tucu_l3_pay_cfg_${nr}`, {}));
     const engCfg = window.AdminBookingEngine?.getConfig?.('l3') || {}, seedMeta = window.AdminDemoSeed?.getRubroMeta?.(nr);
-    const aliasVal = payCfg.alias || localStorage.getItem(`tucu_l3_alias_${state.rubro}`) || engCfg.alias || seedMeta?.alias || 'brava.barberia.mp';
-    const cbuVal = payCfg.cbu || localStorage.getItem(`tucu_l3_cbu_${state.rubro}`) || engCfg.cbu || '0000003100012345678901';
+    const aliasVal = payCfg.alias || localStorage.getItem(`tucu_l3_alias_${state.rubro}`) || (!isDemo ? engCfg.alias : '') || seedMeta?.alias || '';
+    const cbuVal = payCfg.cbu || localStorage.getItem(`tucu_l3_cbu_${state.rubro}`) || (!isDemo ? engCfg.cbu : '') || seedMeta?.cbu || '0000003100012345678901';
     const rem24 = payCfg.reminders?.h24 ?? engCfg.reminders?.h24 ?? true, rem2 = payCfg.rem2h ?? payCfg.reminders?.h2 ?? engCfg.reminders?.h2 ?? true;
     const p = state.presets[state.rubro] || {};
-    const bizName = localStorage.getItem(`tucu_l3_biz_name_${state.rubro}`) || localStorage.getItem('tucu_l3_biz_name') || p.name || 'Brava Barbería';
-    const bizAddr = localStorage.getItem(`tucu_l3_address_${state.rubro}`) || localStorage.getItem('tucu_l3_address') || p.address || '25 de Mayo 480, S. M. de Tucumán';
-    const bizCoords = localStorage.getItem(`tucu_l3_coords_${state.rubro}`) || localStorage.getItem(`tucu_l3_coords_${nr}`) || localStorage.getItem('tucu_l3_coords') || cfg.coords || '';
+    const bizName = localStorage.getItem(`tucu_l3_biz_name_${state.rubro}`) || (!isDemo ? localStorage.getItem('tucu_l3_biz_name') : '') || p.name || seedMeta?.bizName || '';
+    const bizAddr = localStorage.getItem(`tucu_l3_address_${state.rubro}`) || (!isDemo ? localStorage.getItem('tucu_l3_address') : '') || p.address || seedMeta?.address || '';
+    const bizCoords = localStorage.getItem(`tucu_l3_coords_${state.rubro}`) || localStorage.getItem(`tucu_l3_coords_${nr}`) || (!isDemo ? localStorage.getItem('tucu_l3_coords') : '') || cfg.coords || seedMeta?.coords || '';
     const isTab = (t) => activeConfigTab === t, tabCls = (t) => `config-tab-btn tucu-chip${isTab(t) ? ' is-active' : ''}`;
 
     container.innerHTML = `<div class="space-y-5">
       <div id="config-tabs-bar" class="tucu-quick-strip gap-2 border-b border-[#D5CEC2] dark:border-stone-800 pb-3" role="tablist"><button type="button" id="tab-btn-identidad" data-config-tab="identidad" role="tab" aria-selected="${isTab('identidad')}" onclick="AdminL3System.switchConfigTab('identidad')" class="${tabCls('identidad')}"><span>Negocio &amp; Pagos</span></button><button type="button" id="tab-btn-agenda" data-config-tab="agenda" role="tab" aria-selected="${isTab('agenda')}" onclick="AdminL3System.switchConfigTab('agenda')" class="${tabCls('agenda')}"><span>Horarios &amp; Feriados</span></button><button type="button" id="tab-btn-wa" data-config-tab="wa" role="tab" aria-selected="${isTab('wa')}" onclick="AdminL3System.switchConfigTab('wa')" class="${tabCls('wa')}"><span>WhatsApp &amp; Mensajes</span></button></div>
       <div id="config-content-identidad" class="space-y-5${isTab('identidad') ? '' : ' hidden'}">
         <div class="admin-card tucu-card space-y-4">
-          <div class="pb-3 border-b border-stone-200 dark:border-stone-800"><h3 class="font-bold text-sm text-stone-900 dark:text-stone-100 font-title">Identidad & Parámetros del Comercio</h3><p class="text-xs text-stone-500">Nombre, dirección, coordenadas y reglas visibles en comprobantes online y WhatsApp.</p></div>
+          <div id="l3-identity-card-head" class="pb-3 border-b border-stone-200 dark:border-stone-800"><h3 class="font-bold text-sm text-stone-900 dark:text-stone-100 font-title">Identidad & Parámetros del Comercio</h3><p class="text-xs text-stone-500">Nombre, dirección, coordenadas y reglas visibles en comprobantes online y WhatsApp.</p></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-3"><div><label for="cfg-biz-name" class="block text-stone-500 text-xs mb-1 font-semibold">Nombre del Comercio:</label><input type="text" id="cfg-biz-name" value="${bizName}" class="tucu-input w-full"></div><div class="grid grid-cols-2 gap-2"><div><label for="cfg-days" class="block text-stone-500 text-xs mb-1 font-semibold">Días Máx. Anticipación:</label><input type="number" id="cfg-days" value="${cfg.maxAdvanceDays || 14}" class="tucu-input w-full tabular-nums"></div><div><label for="cfg-maxuser" class="block text-stone-500 text-xs mb-1 font-semibold">Límite por Cliente:</label><input type="number" id="cfg-maxuser" value="${cfg.maxActivePerUser || 2}" class="tucu-input w-full tabular-nums"></div></div></div>
             <div class="space-y-3"><div><label for="cfg-biz-address" class="block text-stone-500 text-xs mb-1 font-semibold">Dirección del Local:</label><input type="text" id="cfg-biz-address" value="${bizAddr}" class="tucu-input w-full"></div><div><label for="cfg-biz-coords" class="block text-stone-500 text-xs mb-1 font-semibold">Coordenadas (Lat, Lng):</label><input type="text" id="cfg-biz-coords" value="${bizCoords}" placeholder="-26.8241, -65.2226" class="tucu-input w-full tabular-nums"></div></div>
           </div>
           <button type="button" onclick="AdminL3System.saveConfig()" class="tucu-btn w-full admin-glass-primary">Guardar Identidad y Parámetros</button>
         </div>
-        <div class="admin-card tucu-card space-y-4"><div class="pb-3 border-b border-stone-200 dark:border-stone-800"><h3 class="font-bold text-sm text-stone-900 dark:text-stone-100 font-title">Señas & Medios de Pago Activos</h3><p class="text-xs text-stone-500">Alias/CBU por rubro, porcentaje o monto fijo de seña y medios habilitados.</p></div>
+        <div class="admin-card tucu-card space-y-4"><div id="l3-bank-card-head" class="pb-3 border-b border-stone-200 dark:border-stone-800"><h3 class="font-bold text-sm text-stone-900 dark:text-stone-100 font-title">Señas & Medios de Pago Activos</h3><p class="text-xs text-stone-500">Alias/CBU por rubro, porcentaje o monto fijo de seña y medios habilitados.</p></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label for="l3-input-alias" class="block text-stone-500 text-xs mb-1 font-semibold">Alias Transferencia (MP / Banco):</label><div class="flex gap-1.5"><input type="text" id="l3-input-alias" value="${aliasVal}" class="tucu-input flex-1 min-w-0 tabular-nums"><button type="button" id="btn-l3-copy-alias" onclick="AdminL3System.copyAlias()" class="tucu-btn admin-glass-btn shrink-0">Copiar</button></div></div><div><label for="l3-input-cbu" class="block text-stone-500 text-xs mb-1 font-semibold">CBU / CVU (22 dígitos):</label><input type="text" id="l3-input-cbu" maxlength="22" value="${cbuVal}" class="tucu-input w-full tabular-nums"></div></div>
           <div id="l3-payment-config-mount"></div>
         </div>
@@ -83,33 +84,50 @@ window.AdminL3System = (function () {
       const el = document.getElementById(id);
       if (el) { el.addEventListener('input', () => { persistIdentity(); syncPayKeys(); window.AdminWaTemplates?.renderPreview?.(waOpts()); }); el.addEventListener('change', () => { persistIdentity(); syncPayKeys(); window.AdminWaTemplates?.renderPreview?.(waOpts()); }); }
     });
+    window.AdminDemoGuard?.lockSensitiveFields?.(['cfg-biz-name', 'cfg-biz-address', 'cfg-biz-coords', 'l3-input-alias', 'l3-input-cbu'], ['l3-identity-card-head', 'l3-bank-card-head']);
   }
 
   function persistIdentity() {
     const st = window.AdminL3Core.state, p = st.presets[st.rubro] || {}, nr = normR(st.rubro);
-    const biz = document.getElementById('cfg-biz-name')?.value?.trim() || p.name || 'Brava Barbería';
-    const addr = document.getElementById('cfg-biz-address')?.value?.trim() || p.address || '25 de Mayo 480, S. M. de Tucumán';
-    const coords = document.getElementById('cfg-biz-coords')?.value?.trim() || '';
-    try { localStorage.setItem('tucu_l3_biz_name', biz); localStorage.setItem(`tucu_l3_biz_name_${st.rubro}`, biz); localStorage.setItem('tucu_l3_address', addr); localStorage.setItem(`tucu_l3_address_${st.rubro}`, addr); localStorage.setItem('tucu_l3_coords', coords); localStorage.setItem(`tucu_l3_coords_${st.rubro}`, coords); localStorage.setItem(`tucu_l3_coords_${nr}`, coords); } catch (_) {}
+    const isLockedDemo = Boolean(window.AdminDemoGuard?.isDemoEmbed?.()), seedMeta = window.AdminDemoSeed?.getRubroMeta?.(nr);
+    const biz = isLockedDemo ? (localStorage.getItem(`tucu_l3_biz_name_${st.rubro}`) || p.name || seedMeta?.bizName || '') : (document.getElementById('cfg-biz-name')?.value?.trim() || p.name || '');
+    const addr = isLockedDemo ? (localStorage.getItem(`tucu_l3_address_${st.rubro}`) || p.address || seedMeta?.address || '') : (document.getElementById('cfg-biz-address')?.value?.trim() || p.address || '');
+    const coords = isLockedDemo ? (localStorage.getItem(`tucu_l3_coords_${st.rubro}`) || seedMeta?.coords || '') : (document.getElementById('cfg-biz-coords')?.value?.trim() || '');
+    if (!isLockedDemo) {
+      try { localStorage.setItem('tucu_l3_biz_name', biz); localStorage.setItem(`tucu_l3_biz_name_${st.rubro}`, biz); localStorage.setItem('tucu_l3_address', addr); localStorage.setItem(`tucu_l3_address_${st.rubro}`, addr); localStorage.setItem('tucu_l3_coords', coords); localStorage.setItem(`tucu_l3_coords_${st.rubro}`, coords); localStorage.setItem(`tucu_l3_coords_${nr}`, coords); } catch (_) {}
+      const bt = document.getElementById('l3-brand-title'); if (bt) bt.innerText = biz;
+    }
     const config = { ...(st.config || {}), maxAdvanceDays: parseInt(document.getElementById('cfg-days')?.value, 10) || 14, maxActivePerUser: parseInt(document.getElementById('cfg-maxuser')?.value, 10) || 2, coords };
     window.AdminL3Core.setStorage(`tucu_l3_config_${st.rubro}`, config); st.config = config;
-    const bt = document.getElementById('l3-brand-title'); if (bt) bt.innerText = biz;
     return { biz, addr, coords };
   }
 
   function syncPayKeys() {
-    const st = window.AdminL3Core.state, nr = normR(st.rubro);
-    const alias = document.getElementById('l3-input-alias')?.value?.trim() || 'brava.barberia.mp';
-    const cbu = (document.getElementById('l3-input-cbu')?.value || '').replace(/\D/g, '').slice(0, 22) || '0000003100012345678901';
+    const st = window.AdminL3Core.state, nr = normR(st.rubro), seedMeta = window.AdminDemoSeed?.getRubroMeta?.(nr);
+    const isLockedDemo = Boolean(window.AdminDemoGuard?.isDemoEmbed?.());
+    const curPay = window.AdminL3Core.getStorage(`tucu_l3_pay_cfg_${st.rubro}`, {});
+    const alias = isLockedDemo ? (curPay.alias || localStorage.getItem(`tucu_l3_alias_${st.rubro}`) || seedMeta?.alias || '') : (document.getElementById('l3-input-alias')?.value?.trim() || seedMeta?.alias || '');
+    const cbu = isLockedDemo ? (curPay.cbu || localStorage.getItem(`tucu_l3_cbu_${st.rubro}`) || seedMeta?.cbu || '0000003100012345678901') : ((document.getElementById('l3-input-cbu')?.value || '').replace(/\D/g, '').slice(0, 22) || seedMeta?.cbu || '0000003100012345678901');
     const reminders = { h24: document.getElementById('l3-rem-24h')?.checked !== false, h2: document.getElementById('l3-rem-2h')?.checked !== false };
-    const payCfg = { alias, cbu, rem2h: reminders.h2, reminders };
-    try { window.AdminL3Core.setStorage(`tucu_l3_pay_cfg_${st.rubro}`, payCfg); window.AdminL3Core.setStorage(`tucu_l3_pay_cfg_${nr}`, payCfg); localStorage.setItem(`tucu_l3_alias_${st.rubro}`, alias); localStorage.setItem(`tucu_l3_alias_${nr}`, alias); localStorage.setItem('tucu_l3_alias', alias); localStorage.setItem(`tucu_l3_cbu_${st.rubro}`, cbu); localStorage.setItem(`tucu_l3_cbu_${nr}`, cbu); localStorage.setItem('tucu_l3_cbu', cbu); window.AdminBookingEngine?.saveConfig?.('l3', { ...(window.AdminBookingEngine?.getConfig?.('l3') || {}), alias, cbu, reminders }); window.AdminL3Telemetry?.renderAutoConfirmBadge?.(); } catch (_) {}
+    const payCfg = isLockedDemo ? { ...curPay, rem2h: reminders.h2, reminders } : { alias, cbu, rem2h: reminders.h2, reminders };
+    try {
+      window.AdminL3Core.setStorage(`tucu_l3_pay_cfg_${st.rubro}`, payCfg); window.AdminL3Core.setStorage(`tucu_l3_pay_cfg_${nr}`, payCfg);
+      if (!isLockedDemo) {
+        localStorage.setItem(`tucu_l3_alias_${st.rubro}`, alias); localStorage.setItem(`tucu_l3_alias_${nr}`, alias); localStorage.setItem('tucu_l3_alias', alias);
+        localStorage.setItem(`tucu_l3_cbu_${st.rubro}`, cbu); localStorage.setItem(`tucu_l3_cbu_${nr}`, cbu); localStorage.setItem('tucu_l3_cbu', cbu);
+        window.AdminBookingEngine?.saveConfig?.('l3', { ...(window.AdminBookingEngine?.getConfig?.('l3') || {}), alias, cbu, reminders });
+      } else {
+        window.AdminBookingEngine?.saveConfig?.('l3', { ...(window.AdminBookingEngine?.getConfig?.('l3') || {}), reminders });
+      }
+      window.AdminL3Telemetry?.renderAutoConfirmBadge?.();
+    } catch (_) {}
     return payCfg;
   }
 
   function copyAlias() {
-    const val = document.getElementById('l3-input-alias')?.value?.trim() || 'brava.barberia.mp';
-    if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+    const st = window.AdminL3Core.state, seedMeta = window.AdminDemoSeed?.getRubroMeta?.(normR(st.rubro));
+    const val = document.getElementById('l3-input-alias')?.value?.trim() || seedMeta?.alias || '';
+    if (navigator.clipboard && val) navigator.clipboard.writeText(val).catch(() => {});
     window.AdminL3Core.showToast('Alias copiado al portapapeles');
   }
 

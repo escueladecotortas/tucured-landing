@@ -144,7 +144,7 @@
       <div class="flex flex-wrap gap-1.5">${chips}</div>
       ${panel('1a', 'Plantilla 1A — Reserva con Seña', 'Pendiente Seña', 'cfg-msg-confirm1a', 'cfg-preview-1a', tpl.t1a, 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300')}
       ${panel('1b', 'Plantilla 1B — Reserva Directa sin Seña', 'Confirmado', 'cfg-msg-confirm1b', 'cfg-preview-1b', tpl.t1b, 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300')}
-      ${panel('2', 'Plantilla 2 — Recordatorio Previo (24 hs / 2 hs antes)', 'Cron Automático', 'cfg-msg-reminder', 'cfg-preview-2', tpl.t2, 'bg-stone-100 text-stone-700 border-stone-300 dark:bg-stone-800 dark:text-stone-300')}
+      ${panel('2', 'Plantilla 2 — Recordatorio Previo (24 hs / 2 hs antes)', 'Envío Automático', 'cfg-msg-reminder', 'cfg-preview-2', tpl.t2, 'bg-stone-100 text-stone-700 border-stone-300 dark:bg-stone-800 dark:text-stone-300')}
     </div>`;
 
     box.querySelectorAll('[data-watab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.watab)));

@@ -28,7 +28,7 @@
           subtitle: 'Directorio único e importación multicanal',
           steps: [
             'En Clientes y Contactos visualiza tu base filtrando por Activos, Restringidos o Archivados, y registra Email y Fecha de Cumpleaños en cada ficha.',
-            'Importa clientes directamente desde Contactos del Celular o mediante carga masiva de archivos .vcf / .csv sin generar duplicados.',
+            'Importa clientes directamente desde Contactos del Celular o mediante carga masiva de una lista de contactos sin generar duplicados.',
             'Usa Bloquear / Desbloquear en cualquier fila para impedir reservas online de teléfonos restringidos y utiliza Restaurar desde Archivados para recuperar fichas en 1 clic.'
           ]
         }
@@ -51,14 +51,14 @@
     },
     {
       id: 'l2-horarios',
-      title: '4. Horarios, Feriados 2026 por Mes, Vacaciones y Bloqueos',
-      intro: 'Organiza turnos corridos o partidos, administra feriados nacionales 2026 mes por mes y gestiona cierres o slots bloqueados.',
+      title: '4. Horarios, Feriados por Mes, Vacaciones y Bloqueos',
+      intro: 'Organiza turnos corridos o partidos, administra feriados nacionales mes por mes y gestiona cierres o slots bloqueados.',
       subsections: [
         {
           subtitle: 'Grilla semanal, feriados y slots manuales',
           steps: [
             'En Configuración -> Horarios configura días hábiles o jornada partida (Mañana / Tarde) y usa Copiar Lun a Vie para acelerar la carga.',
-            'En Feriados Nacionales 2026 por Mes alterna cada feriado individualmente entre Bloqueado y Abierto según la atención de tu local.',
+            'En Feriados Nacionales por Mes alterna cada feriado individualmente entre Bloqueado y Abierto según la atención de tu local.',
             'Registra períodos en Cierres Especiales / Vacaciones y administra tus Slots Bloqueados Manualmente dentro de la misma pestaña Horarios.'
           ]
         }

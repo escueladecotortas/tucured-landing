@@ -1,5 +1,5 @@
 /* Archivo: css/showroom.css */
-/* Estilos minimos Showroom V2: carrusel sin scrollbar, fades laterales y tabular-nums (< 65L) */
+/* Estilos minimos Showroom V2: proporciones mobile Warm Glass y tabular-nums (< 20L) */
 
 .showroom-no-scrollbar {
   scrollbar-width: none;
@@ -10,12 +10,8 @@
   display: none;
 }
 
-.showroom-carousel-fade-left {
-  background: linear-gradient(90deg, #f8fafc 0%, rgba(248, 250, 252, 0) 100%);
-}
-
-.showroom-carousel-fade-right {
-  background: linear-gradient(270deg, #f8fafc 0%, rgba(248, 250, 252, 0) 100%);
+.wg-mobile-cover-card {
+  aspect-ratio: 4 / 5 !important;
 }
 
 .tabular-nums {

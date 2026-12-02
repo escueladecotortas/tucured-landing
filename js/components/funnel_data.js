@@ -26,7 +26,6 @@ export const TUCUMAN_CITIES = [
 export const EXPANDED_RUBROS = [
   { id: 'peluqueria', label: 'Peluquería y Barbería', icon: 'content_cut' },
   { id: 'estetica', label: 'Estética y Spa', icon: 'spa' },
-  { id: 'gastronomia', label: 'Gastronomía', icon: 'restaurant' },
   { id: 'deportes', label: 'Deportes y Canchas', icon: 'sports_tennis' },
   { id: 'salud', label: 'Salud y Consultorios', icon: 'medical_services' },
   { id: 'servicios', label: 'Servicios Profesionales', icon: 'work' }

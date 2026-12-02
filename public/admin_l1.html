@@ -5,7 +5,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title id="html-page-title">Admin · Turnos — Tucu Red</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <script>(function(){const t=localStorage.getItem('tucu_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');const p=new URLSearchParams(window.location.search);if(p.get('embed')==='true'||window.self!==window.top)document.documentElement.classList.add('is-embedded');})();</script>
+  <script>(function(){const t=localStorage.getItem('tucu_theme')||'light';if(t==='dark')document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');const p=new URLSearchParams(window.location.search),em=p.get('embed');if(em==='true'||em==='1'||window.self!==window.top)document.documentElement.classList.add('is-embedded');})();</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{brand:{accent:'var(--tucu-primary, #B45309)'}}}}};</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,7 +91,7 @@
           <button id="btn-quick-new-booking" type="button" onclick="adminL1Agenda.openNewBookingModal()" class="tucu-btn admin-glass-primary shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg><span>Nueva Cita</span></button>
         </div>
         <div class="flex items-center gap-2">
-          <div class="relative flex-1 min-w-0"><input id="inputSearchBooking" type="text" placeholder="Buscar cliente, servicio o teléfono..." class="tucu-input w-full pl-8 pr-3"><svg class="w-3.5 h-3.5 absolute left-2.5 top-3 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
+          <div class="relative flex-1 min-w-0"><input id="inputSearchBooking" type="text" placeholder="Buscar cliente o teléfono..." class="tucu-input w-full pl-8 pr-3"><svg class="w-3.5 h-3.5 absolute left-2.5 top-3 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
           <button id="btn-toggle-filters" type="button" aria-expanded="false" aria-controls="admin-filters-drawer" class="tucu-btn admin-glass-btn shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg><span data-filters-label>Filtros</span></button>
         </div>
         <div class="tucu-quick-strip"><button type="button" data-tfilter="hoy" class="tucu-chip is-active">Hoy</button><button type="button" data-tfilter="semana" class="tucu-chip">Semana</button><button type="button" data-tfilter="mes" class="tucu-chip">Mes</button></div>
@@ -125,7 +125,7 @@
       <div id="config-tabs-bar" class="tucu-quick-strip gap-2 border-b border-[#D5CEC2] dark:border-stone-800 pb-3" role="tablist"><button type="button" id="tab-btn-identidad" data-config-tab="identidad" role="tab" aria-selected="true" class="config-tab-btn tucu-chip is-active"><span>Negocio &amp; Pagos</span></button><button type="button" id="tab-btn-agenda" data-config-tab="agenda" role="tab" aria-selected="false" class="config-tab-btn tucu-chip"><span>Horarios &amp; Feriados</span></button><button type="button" id="tab-btn-wa" data-config-tab="wa" role="tab" aria-selected="false" class="config-tab-btn tucu-chip"><span>WhatsApp &amp; Mensajes</span></button></div>
       <div id="config-content-identidad" class="space-y-5">
         <div class="admin-card tucu-card space-y-3">
-          <div><h3 class="text-sm font-bold text-stone-900 dark:text-stone-100 font-title">Identidad & Ubicación</h3><p class="text-xs text-stone-500">Datos visibles en tu comprobante online y mensajes de WhatsApp</p></div>
+          <div id="l1-identity-card-head"><h3 class="text-sm font-bold text-stone-900 dark:text-stone-100 font-title">Identidad & Ubicación</h3><p class="text-xs text-stone-500">Datos visibles en tu comprobante online y mensajes de WhatsApp</p></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label for="cfg-biz-name" class="block text-[10px] text-stone-400 uppercase mb-1">Nombre del Comercio</label><input id="cfg-biz-name" type="text" placeholder="Ej. Brava Barbería" class="tucu-input w-full"></div>
             <div class="space-y-3">
@@ -135,7 +135,7 @@
           </div>
         </div>
         <div class="admin-card tucu-card space-y-4">
-          <div><h3 class="text-sm font-bold text-stone-900 dark:text-stone-100 font-title">Señas & Datos Bancarios</h3><p class="text-xs text-stone-500">Condición de reserva y alias de cobro</p></div>
+          <div id="l1-bank-card-head"><h3 class="text-sm font-bold text-stone-900 dark:text-stone-100 font-title">Señas & Datos Bancarios</h3><p class="text-xs text-stone-500">Condición de reserva y alias de cobro</p></div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <label class="flex items-center gap-2 p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 cursor-pointer"><input id="cfg-deposit-toggle" type="checkbox" class="w-4 h-4 rounded tucu-accent-input"><span class="text-xs font-semibold text-stone-900 dark:text-stone-100">Exigir Seña Web</span></label>
             <div><label class="block text-[10px] text-stone-400 uppercase mb-1">Tipo de Seña</label><select id="cfg-deposit-type" class="tucu-input w-full"><option value="percentage">% Porcentaje</option><option value="fixed">$ Monto Fijo</option></select></div>
@@ -177,6 +177,6 @@
   </div>
   <div id="dynamicModalRoot"></div>
   <div id="saveToast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-2xl border border-[#D5CEC2] dark:border-stone-800 bg-white dark:bg-[#181B22] text-xs font-semibold tucu-primary-text shadow-2xl flex items-center gap-2"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Cambios guardados</span></div>
-  <script src="/js/admin_shared/admin_weekly_schedule.js"></script><script src="/js/admin_shared/admin_holidays.js"></script><script src="/js/admin_shared/admin_shell.js"></script><script src="/js/admin_shared/admin_pin_gate.js"></script><script src="/js/admin_shared/admin_wa_templates.js"></script><script src="/js/admin_shared/admin_booking_engine.js"></script><script src="/js/admin_shared/admin_demo_seed.js"></script><script src="/js/admin_shared/admin_manual_data_l1.js"></script><script src="/js/admin_shared/admin_manual_viewer.js"></script><script src="/js/admin_l1/admin_l1_auth.js"></script><script src="/js/admin_l1/admin_l1_pricing.js"></script><script src="/js/admin_l1/admin_l1_config.js"></script><script src="/js/admin_l1/admin_l1_agenda.js"></script><script src="/js/admin_l1/admin_l1_core.js"></script>
+  <script src="/js/admin_shared/admin_weekly_schedule.js"></script><script src="/js/admin_shared/admin_holidays.js"></script><script src="/js/admin_shared/admin_shell.js"></script><script src="/js/admin_shared/admin_demo_guard.js"></script><script src="/js/admin_shared/admin_pin_gate.js"></script><script src="/js/admin_shared/admin_wa_templates.js"></script><script src="/js/admin_shared/admin_booking_engine.js"></script><script src="/js/admin_shared/admin_demo_catalog.js"></script><script src="/js/admin_shared/admin_demo_seed.js"></script><script src="/js/admin_shared/admin_manual_data_l1.js"></script><script src="/js/admin_shared/admin_manual_viewer.js"></script><script src="/js/admin_l1/admin_l1_auth.js"></script><script src="/js/admin_l1/admin_l1_pricing.js"></script><script src="/js/admin_l1/admin_l1_config.js"></script><script src="/js/admin_l1/admin_l1_agenda.js"></script><script src="/js/admin_l1/admin_l1_core.js"></script>
 </body>
 </html>

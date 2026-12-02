@@ -103,7 +103,7 @@
 
   async function importFromDevice(lvl) {
     const inst = instances[lvl]; if (!inst) return;
-    if (!parser()?.isDevicePickerSupported?.()) return inst.onToast('Selector nativo disponible en Android/Chrome; usá .vcf o .csv en Desktop', 'error');
+    if (!parser()?.isDevicePickerSupported?.()) return inst.onToast('Selector nativo disponible en Android/Chrome; subí un archivo de contactos en Desktop', 'error');
     try { const list = await parser().pickDeviceContacts(); if (list?.length) processBatch(lvl, list); }
     catch (e) { inst.onToast('No se pudieron importar contactos: ' + (e.message || 'cancelado'), 'error'); }
   }
@@ -129,7 +129,7 @@
         <div><h4 class="text-sm font-bold text-stone-900 dark:text-stone-100 font-title">Clientes y Contactos <span id="contacts-count-${lvl}" class="ml-1.5 text-[11px] tabular-nums text-stone-500">0 clientes</span></h4><p class="text-[11px] text-stone-500">Gestioná tu base de clientes, datos de contacto y promociones.</p></div>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btn-contacts-device-${lvl}" onclick="AdminContactsManager.importFromDevice('${lvl}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${pickerOk ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' : 'admin-glass-btn text-stone-600'}">Importar desde Contactos del Celular</button>
-          <label class="px-3 py-1.5 rounded-xl admin-glass-btn text-xs font-semibold cursor-pointer"><span>Subir .vcf / .csv</span><input type="file" id="inp-contacts-file-${lvl}" accept=".vcf,.csv,text/vcard,text/csv" class="hidden"></label>
+          <label class="px-3 py-1.5 rounded-xl admin-glass-btn text-xs font-semibold cursor-pointer"><span>Subir archivo de contactos</span><input type="file" id="inp-contacts-file-${lvl}" accept=".vcf,.csv,text/vcard,text/csv" class="hidden"></label>
           <button type="button" id="btn-contacts-new-${lvl}" onclick="AdminContactsManager.openForm('${lvl}')" class="px-3 py-1.5 rounded-xl admin-glass-primary text-xs font-bold">Nuevo Contacto</button>
         </div>
       </div>

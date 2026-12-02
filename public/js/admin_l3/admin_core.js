@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_l3/admin_core.js
-// Orquestador Principal L3 (Admin · Equipos): Paleta Heredada, 6 Rubros & Recepción Web (< 180L)
+// Orquestador Principal L3 (Admin · Equipos): Paleta Heredada, 5 Rubros & Recepción Web (< 155L)
 
 window.AdminL3Core = (function () {
   const mk = (d, s = 'w-3.5 h-3.5 shrink-0') => `<svg class="${s}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${d}</svg>`;
@@ -21,40 +21,9 @@ window.AdminL3Core = (function () {
     grid: mk('<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>')
   };
 
-  const RUBRO_ALIASES = { peluqueria: 'barberia', barberia: 'barberia', estetica: 'peluqueria_estetica', peluqueria_estetica: 'peluqueria_estetica', salud: 'salud_consultorio', salud_consultorio: 'salud_consultorio', deportes: 'deportes_clubes', deportes_clubes: 'deportes_clubes', resto: 'gastronomia', gastronomia: 'gastronomia', servicios: 'servicios' };
-  const NORM_RUBRO = { barberia: 'peluqueria', peluqueria_estetica: 'estetica', salud_consultorio: 'salud', deportes_clubes: 'deportes', gastronomia: 'gastronomia', servicios: 'servicios' };
-  const DEFAULT_PRESETS = {
-    barberia: { id: 'barberia', name: 'Brava Barbería', code: 'BB', address: '25 de Mayo 480, S. M. de Tucumán',
-      labels: { staffSingular: 'Profesional', staffPlural: 'Personal', resourceSingular: 'Sillón / Box', resourcePlural: 'Recursos', serviceSingular: 'Servicio', servicePlural: 'Servicios' },
-      staff: [{ id: 'st-1', name: 'Mateo Silva', role: 'Master Barber', photo: 'MS', phone: '3815111111', email: 'mateo@nexus.ar', active: true, serviceIds: ['srv-1', 'srv-2'] }, { id: 'st-2', name: 'Lucas Gómez', role: 'Fade & Estilo', photo: 'LG', phone: '3815222222', email: 'lucas@nexus.ar', active: true, serviceIds: ['srv-1'] }, { id: 'st-3', name: 'Juan Bianchi', role: 'Color & Spa', photo: 'JB', phone: '3815333333', email: 'juan@nexus.ar', active: true, serviceIds: ['srv-3'] }],
-      resources: [{ id: 'res-1', name: 'Sillón Principal #1', type: 'Sillón', icon: 'S1', active: true }, { id: 'res-2', name: 'Sillón Secundario #2', type: 'Sillón', icon: 'S2', active: true }, { id: 'res-3', name: 'Box VIP Lavado & Spa', type: 'Box', icon: 'BX', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Corte Clásico', duration: 30, price: 8000, resourceType: 'Sillón', icon: 'CC', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Corte Degradé / Fade', duration: 45, price: 10000, resourceType: 'Sillón', icon: 'CF', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Barba Toalla Caliente', duration: 30, price: 6000, resourceType: 'Box', icon: 'BT', requireDeposit: true }] },
-    peluqueria_estetica: { id: 'peluqueria_estetica', name: 'Siena Estética', code: 'SE', address: 'Av. Aconquija 1320, Yerba Buena',
-      labels: { staffSingular: 'Especialista', staffPlural: 'Especialistas', resourceSingular: 'Gabinete / Box', resourcePlural: 'Gabinetes & Boxes', serviceSingular: 'Tratamiento', servicePlural: 'Tratamientos' },
-      staff: [{ id: 'st-1', name: 'Valeria Rossi', role: 'Cosmiatra Senior', photo: 'VR', phone: '3815444444', email: 'valeria@nexus.ar', active: true, serviceIds: ['srv-1', 'srv-2'] }, { id: 'st-2', name: 'Micaela Flores', role: 'Cejas & Masajes', photo: 'MF', phone: '3815555555', email: 'mica@nexus.ar', active: true, serviceIds: ['srv-2', 'srv-3'] }],
-      resources: [{ id: 'res-1', name: 'Gabinete Facial A', type: 'Gabinete', icon: 'GA', active: true }, { id: 'res-2', name: 'Gabinete Corporal B', type: 'Gabinete', icon: 'GB', active: true }, { id: 'res-3', name: 'Box Mirada & Spa', type: 'Box', icon: 'BM', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Limpieza Facial Profunda', duration: 60, price: 18000, resourceType: 'Gabinete', icon: 'LF', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Esculpido de Cejas & Pestañas', duration: 45, price: 14000, resourceType: 'Box', icon: 'EC', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Masaje Descontracturante', duration: 50, price: 20000, resourceType: 'Gabinete', icon: 'MD', requireDeposit: true }] },
-    salud_consultorio: { id: 'salud_consultorio', name: 'Alba Centro Médico', code: 'AC', address: 'San Martín 845, S. M. de Tucumán',
-      labels: { staffSingular: 'Profesional', staffPlural: 'Profesionales Médicos', resourceSingular: 'Consultorio', resourcePlural: 'Consultorios Físicos', serviceSingular: 'Consulta', servicePlural: 'Consultas & Prácticas' },
-      staff: [{ id: 'st-1', name: 'Dra. Sofía Mendoza', role: 'Médica Clínica', photo: 'SM', phone: '3815666666', email: 'dra.mendoza@nexus.ar', active: true, serviceIds: ['srv-1'] }, { id: 'st-2', name: 'Dr. Alejandro Rossi', role: 'Odontología & Kine', photo: 'AR', phone: '3815777777', email: 'dr.rossi@nexus.ar', active: true, serviceIds: ['srv-2', 'srv-3'] }],
-      resources: [{ id: 'res-1', name: 'Consultorio 101 - Clínica', type: 'Consultorio', icon: 'C1', active: true }, { id: 'res-2', name: 'Consultorio 102 - Odontología', type: 'Consultorio', icon: 'C2', active: true }, { id: 'res-3', name: 'Box Kinesiología', type: 'Box', icon: 'BK', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Consulta Clínica General', duration: 30, price: 20000, resourceType: 'Consultorio', icon: 'CG', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Control Odontológico', duration: 30, price: 18000, resourceType: 'Consultorio', icon: 'CO', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Sesión Kinesiología', duration: 45, price: 16000, resourceType: 'Box', icon: 'SK', requireDeposit: true }] },
-    deportes_clubes: { id: 'deportes_clubes', name: 'Norte Pádel Club', code: 'NP', address: 'Av. Perón 1850, Yerba Buena',
-      labels: { staffSingular: 'Profesor / Cancha', staffPlural: 'Staff & Canchas', resourceSingular: 'Cancha', resourcePlural: 'Canchas & Espacios', serviceSingular: 'Turno / Clase', servicePlural: 'Turnos & Clases' },
-      staff: [{ id: 'st-1', name: 'Prof. Carlos Vega', role: 'Instructor Pádel', photo: 'CV', phone: '3815888888', email: 'vega@nexus.ar', active: true, serviceIds: ['srv-1', 'srv-3'] }, { id: 'st-2', name: 'Prof. Ignacio Ruiz', role: 'Coordinador Turnos', photo: 'IR', phone: '3815999999', email: 'ruiz@nexus.ar', active: true, serviceIds: ['srv-1', 'srv-2'] }],
-      resources: [{ id: 'res-1', name: 'Cancha Pádel Cristal #1', type: 'Cancha', icon: 'P1', active: true }, { id: 'res-2', name: 'Cancha Fútbol 5 Sintético', type: 'Cancha', icon: 'F5', active: true }, { id: 'res-3', name: 'Salón Funcional #3', type: 'Salón', icon: 'SF', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Alquiler Cancha Pádel Cristal', duration: 90, price: 24000, resourceType: 'Cancha', icon: 'PC', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Cancha Fútbol 5 Sintético', duration: 60, price: 32000, resourceType: 'Cancha', icon: 'F5', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Clase Grupal Funcional', duration: 60, price: 14000, resourceType: 'Salón', icon: 'CF', requireDeposit: true }] },
-    gastronomia: { id: 'gastronomia', name: 'Brama Café & Bistró', code: 'BC', address: 'Crisóstomo Álvarez 615, S. M. de Tucumán',
-      labels: { staffSingular: 'Anfitrión', staffPlural: 'Equipo de Salón', resourceSingular: 'Mesa / Sector', resourcePlural: 'Mesas & Sectores', serviceSingular: 'Experiencia', servicePlural: 'Mesas & Menús' },
-      staff: [{ id: 'st-1', name: 'Julián Pereyra', role: 'Maître Salón', photo: 'JP', phone: '3815123123', email: 'salon@nexus.ar', active: true }, { id: 'st-2', name: 'Camila Soraire', role: 'Anfitriona Galería', photo: 'CS', phone: '3815321321', email: 'galeria@nexus.ar', active: true }],
-      resources: [{ id: 'res-1', name: 'Mesa Salón #1', type: 'Salón', icon: 'M1', active: true }, { id: 'res-2', name: 'Galería Norte #2', type: 'Galería', icon: 'M2', active: true }, { id: 'res-3', name: 'Mesa VIP Cava #3', type: 'VIP', icon: 'M3', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Reserva Mesa 2 Personas', duration: 90, price: 10000, resourceType: 'Salón', icon: 'M2', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Mesa Salón Principal (4 pers.)', duration: 120, price: 16000, resourceType: 'Salón', icon: 'M4', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Degustación Nocturna', duration: 120, price: 28000, resourceType: 'VIP', icon: 'DN', requireDeposit: true }] },
-    servicios: { id: 'servicios', name: 'Vértice Estudio', code: 'VE', address: 'Laprida 310, S. M. de Tucumán',
-      labels: { staffSingular: 'Consultor', staffPlural: 'Profesionales', resourceSingular: 'Sala / Oficina', resourcePlural: 'Salas & Oficinas', serviceSingular: 'Servicio', servicePlural: 'Servicios' },
-      staff: [{ id: 'st-1', name: 'Cr. Mariano Luján', role: 'Impositivo Senior', photo: 'ML', phone: '3815789789', email: 'estudio@nexus.ar', active: true }, { id: 'st-2', name: 'Dra. Paula Paz', role: 'Derecho Corporativo', photo: 'PP', phone: '3815987987', email: 'legal@nexus.ar', active: true }],
-      resources: [{ id: 'res-1', name: 'Oficina Central #1', type: 'Oficina', icon: 'O1', active: true }, { id: 'res-2', name: 'Sala Reuniones #2', type: 'Sala', icon: 'O2', active: true }, { id: 'res-3', name: 'Box Virtual / Meet', type: 'Box', icon: 'BV', active: true }],
-      services: [{ id: 'srv-1', order: 1, name: 'Asesoría Inicial 45 min', duration: 45, price: 22000, resourceType: 'Oficina', icon: 'AI', requireDeposit: true }, { id: 'srv-2', order: 2, name: 'Gestión Impositiva Mensual', duration: 60, price: 26000, resourceType: 'Sala', icon: 'GI', requireDeposit: true }, { id: 'srv-3', order: 3, name: 'Auditoría Documental', duration: 60, price: 30000, resourceType: 'Sala', icon: 'AD', requireDeposit: true }] }
-  };
+  const RUBRO_ALIASES = { peluqueria: 'barberia', barberia: 'barberia', estetica: 'peluqueria_estetica', peluqueria_estetica: 'peluqueria_estetica', salud: 'salud_consultorio', salud_consultorio: 'salud_consultorio', deportes: 'deportes_clubes', deportes_clubes: 'deportes_clubes', servicios: 'servicios' };
+  const NORM_RUBRO = { barberia: 'peluqueria', peluqueria_estetica: 'estetica', salud_consultorio: 'salud', deportes_clubes: 'deportes', servicios: 'servicios' };
+  const DEFAULT_PRESETS = window.AdminDemoCatalog?.L3_PRESETS || {};
 
   const todayStr = (window.AdminShell ? window.AdminShell.localTodayStr() : new Date().toISOString().split('T')[0]);
   const state = {
@@ -81,6 +50,7 @@ window.AdminL3Core = (function () {
 
   function isTurneroActive() {
     const r = state.rubro, nr = NORM_RUBRO[r] || r;
+    if (window.AdminDemoGuard) return window.AdminDemoGuard.isTurneroOpen('l3', nr);
     const v = localStorage.getItem(`tucu_l3_turnero_active_${r}`) ?? localStorage.getItem(`tucu_l3_turnero_active_${nr}`);
     return v === null ? localStorage.getItem('tucu_turnero_open') !== 'false' : v !== 'false';
   }
@@ -96,7 +66,8 @@ window.AdminL3Core = (function () {
   }
   function toggleTurneroActive() {
     const next = !isTurneroActive(), r = state.rubro, nr = NORM_RUBRO[r] || r;
-    try { localStorage.setItem(`tucu_l3_turnero_active_${r}`, String(next)); localStorage.setItem(`tucu_l3_turnero_active_${nr}`, String(next)); localStorage.setItem('tucu_turnero_open', String(next)); } catch (_) {}
+    if (window.AdminDemoGuard) window.AdminDemoGuard.setTurneroOpen(nr, next);
+    else { try { localStorage.setItem(`tucu_l3_turnero_active_${r}`, String(next)); localStorage.setItem(`tucu_l3_turnero_active_${nr}`, String(next)); localStorage.setItem('tucu_turnero_open', String(next)); } catch (_) {} }
     renderTurneroSwitch();
     showToast(next ? 'Recepción web abierta' : 'Recepción web pausada');
   }
@@ -106,14 +77,17 @@ window.AdminL3Core = (function () {
   function initTheme() { const d = (localStorage.getItem('tucu_theme') || 'light') === 'dark'; document.documentElement.classList.toggle('dark', d); updateThemeIcons(d); }
 
   function syncRubroData() {
-    const p = state.presets[state.rubro] || DEFAULT_PRESETS.barberia, nr = NORM_RUBRO[state.rubro] || state.rubro;
+    const presets = window.AdminDemoCatalog?.L3_PRESETS || DEFAULT_PRESETS;
+    state.presets = presets;
+    const p = presets[state.rubro] || presets.barberia || {}, nr = NORM_RUBRO[state.rubro] || state.rubro;
     window.AdminThemeSync?.apply?.(nr, 'l3');
     state.staff = getStorage(`tucu_l3_staff_${state.rubro}`, p.staff || []);
     state.resources = getStorage(`tucu_l3_resources_${state.rubro}`, p.resources || []);
     state.services = [...getStorage(`tucu_l3_services_${state.rubro}`, p.services || [])].sort((a, b) => (Number(a.order) || 99) - (Number(b.order) || 99));
     state.holidays = getStorage('tucu_l3_holidays', []);
     state.blocks = getStorage(`tucu_l3_blocks_${state.rubro}`, []);
-    state.categories = getStorage(`tucu_l3_categories_${state.rubro}`, []);
+    const storedCats = getStorage(`tucu_l3_categories_${state.rubro}`, null);
+    state.categories = Array.isArray(storedCats) && storedCats.length ? storedCats : (p.categories || []);
     state.config = getStorage(`tucu_l3_config_${state.rubro}`, { slotIntervalMinutes: 30, maxAdvanceDays: 14, maxActivePerUser: 2 });
     const eng = window.AdminBookingEngine, seed = window.AdminDemoSeed;
     const rawBks = getStorage('tucu_l3_bookings', []), partBks = getStorage(`tucu_l3_bookings_${state.rubro}`, []);
@@ -122,7 +96,8 @@ window.AdminL3Core = (function () {
     state.bookings = eng ? list.map(b => eng.hydrateBooking(b, 'l3', b.price || 12000)) : list;
     state.telemetry = getStorage('tucu_l3_telemetry', state.telemetry);
     setStorage(`tucu_l3_staff_${state.rubro}`, state.staff); setStorage(`tucu_l3_resources_${state.rubro}`, state.resources);
-    setStorage(`tucu_l3_services_${state.rubro}`, state.services); setStorage('tucu_l3_bookings', state.bookings);
+    setStorage(`tucu_l3_services_${state.rubro}`, state.services); setStorage(`tucu_l3_categories_${state.rubro}`, state.categories);
+    setStorage('tucu_l3_bookings', state.bookings);
     setStorage(`tucu_l3_bookings_${state.rubro}`, state.bookings.filter(b => b.rubroId === state.rubro));
     const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
     const biz = localStorage.getItem(`tucu_l3_biz_name_${state.rubro}`) || p.name, addr = localStorage.getItem(`tucu_l3_address_${state.rubro}`) || p.address || '';
@@ -143,6 +118,7 @@ window.AdminL3Core = (function () {
     const others = (state.bookings || []).filter(b => b.rubroId && b.rubroId !== state.rubro);
     const fresh = window.AdminDemoSeed ? window.AdminDemoSeed.getL3Seed(window.AdminBookingEngine?.getConfig('l3'), state.rubro) : [];
     state.bookings = [...others, ...fresh]; setStorage('tucu_l3_bookings', state.bookings);
+    setStorage(`tucu_l3_bookings_${state.rubro}`, fresh);
     showToast('Base de práctica L3 restaurada'); renderActiveView();
   }
   function renderActiveView() {
@@ -165,12 +141,16 @@ window.AdminL3Core = (function () {
 
   async function init() {
     initTheme();
+    window.AdminDemoGuard?.ensureDemoSeedsFresh?.();
+    const presets = window.AdminDemoCatalog?.L3_PRESETS || DEFAULT_PRESETS;
+    state.presets = presets;
     const qParams = new URLSearchParams(window.location.search);
     const qRubro = qParams.get('rubro') || localStorage.getItem('tucu_l3_rubro') || 'barberia', qDate = qParams.get('date');
     const mappedRubro = RUBRO_ALIASES[String(qRubro).toLowerCase()] || qRubro;
-    if (mappedRubro && DEFAULT_PRESETS[mappedRubro]) state.rubro = mappedRubro;
+    if (mappedRubro && presets[mappedRubro]) state.rubro = mappedRubro;
     if (qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate)) state.selectedDate = qDate;
     document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', (e) => switchTab(e.currentTarget.dataset.tab)));
+    window.AdminDemoGuard?.bindTurneroSync?.(() => renderTurneroSwitch());
     syncRubroData(); renderActiveView();
   }
 

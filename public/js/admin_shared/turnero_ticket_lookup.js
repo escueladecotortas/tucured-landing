@@ -9,7 +9,7 @@ window.TucuTicketResendAdapter = window.TucuTicketResendAdapter || {
 window.TucuTicketLookup = (function () {
   const MODAL_ID = 'tucu-lookup-modal';
   const PROFILE_KEY = 'tucu_client_profile_v1';
-  const L3_MAP = { peluqueria: 'barberia', estetica: 'peluqueria_estetica', salud: 'salud_consultorio', deportes: 'deportes_clubes', gastronomia: 'gastronomia', servicios: 'servicios' };
+  const L3_MAP = { peluqueria: 'barberia', estetica: 'peluqueria_estetica', salud: 'salud_consultorio', deportes: 'deportes_clubes', servicios: 'servicios' };
   const INACTIVE_ST = new Set(['CANCELLED', 'CANCELADO', 'COMPLETED', 'FINALIZADO', 'NO_SHOW', 'AUSENTE']);
   const cleanTok = (raw) => String(raw || '').replace(/^#/, '').trim().toUpperCase();
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

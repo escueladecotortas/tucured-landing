@@ -9,7 +9,6 @@ window.TucuActivarData = (function () {
   const RUBROS = [
     { id: 'peluqueria', label: 'Peluquería y Barbería' },
     { id: 'estetica', label: 'Estética y Spa' },
-    { id: 'gastronomia', label: 'Gastronomía' },
     { id: 'deportes', label: 'Deportes y Canchas' },
     { id: 'salud', label: 'Salud y Consultorios' },
     { id: 'servicios', label: 'Servicios Profesionales' }
@@ -20,7 +19,6 @@ window.TucuActivarData = (function () {
     estetica: { singular: 'Gabinete / Box', plural: 'Gabinetes / Boxes', placeholder: 'Ej: Gabinete 1, Box Depilación', needsCapacity: false },
     salud: { singular: 'Consultorio', plural: 'Consultorios', placeholder: 'Ej: Consultorio 1, Consultorio 2', needsCapacity: false },
     deportes: { singular: 'Cancha / Espacio', plural: 'Canchas / Espacios', placeholder: 'Ej: Cancha 1, Cancha 2', needsCapacity: true, capLabel: 'Jugadores o personas por turno' },
-    gastronomia: { singular: 'Mesa / Sector', plural: 'Mesas / Sectores', placeholder: 'Ej: Salón Principal, Patio', needsCapacity: true, capLabel: 'Comensales máximos por reserva' },
     servicios: { singular: 'Box / Puesto', plural: 'Boxes / Puestos', placeholder: 'Ej: Puesto 1, Taller', needsCapacity: false }
   };
 
@@ -38,7 +36,6 @@ window.TucuActivarData = (function () {
     const s = String(raw || '').toLowerCase().trim();
     if (s.includes('peluq') || s.includes('barber')) return 'peluqueria';
     if (s.includes('estet')) return 'estetica';
-    if (s.includes('gastro') || s === 'resto') return 'gastronomia';
     if (s.includes('deport') || s.includes('club')) return 'deportes';
     if (s.includes('salud') || s.includes('medic')) return 'salud';
     if (s.includes('servic') || s.includes('estud')) return 'servicios';

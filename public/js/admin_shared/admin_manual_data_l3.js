@@ -52,13 +52,13 @@
     {
       id: 'l3-contactos',
       title: '4. Contactos & CRM: Celular, Cumpleaños, Bloqueo y Restauración',
-      intro: 'Unifica tus clientes con importación desde el celular o .vcf/.csv, Email, fecha de cumpleaños, bloqueo preventivo y papelera restaurable.',
+      intro: 'Unifica tus clientes con importación desde el celular o archivo de contactos, Email, fecha de cumpleaños, bloqueo preventivo y papelera restaurable.',
       subsections: [
         {
           subtitle: 'Directorio unificado sin etiquetas artificiales',
           steps: [
             'En Clientes y Contactos filtra por Activos, Restringidos o Archivados y completa Email y Fecha de Cumpleaños en cada ficha.',
-            'Importa contactos directamente desde la agenda de tu celular o mediante archivos .vcf / .csv sin duplicar teléfonos.',
+            'Importa contactos directamente desde la agenda de tu celular o mediante una lista de contactos sin duplicar teléfonos.',
             'Usa Bloquear / Desbloquear para restringir reservas web cuando corresponda y recupera clientes archivados en 1 clic con Restaurar.'
           ]
         }
@@ -66,7 +66,7 @@
     },
     {
       id: 'l3-sistema',
-      title: '5. Confirmación Automática (2 hs antes), Feriados 2026 & WhatsApp QR',
+      title: '5. Confirmación Automática (2 hs antes), Feriados & WhatsApp QR',
       intro: 'Evita huecos muertos con confirmación y liberación automática 2 hs antes, administra feriados por mes, bloqueos, dirección y cobros.',
       subsections: [
         {
@@ -74,7 +74,7 @@
           steps: [
             'En Confirmación 2hs gestiona la Confirmación y Liberación Automática con su Switch Maestro superior (sincronizado con Configuración) para activarla o pausarla.',
             'Esta herramienta complementa los recordatorios de WhatsApp revisando respuestas antes del turno y liberando automáticamente los horarios no confirmados.',
-            'En Configuración completa Dirección del Local (visible en ticket y mensajes), Alias/CBU, Feriados Nacionales 2026 por mes, bloqueos manuales y vinculación WhatsApp QR.'
+            'En Configuración completa Dirección del Local (visible en ticket y mensajes), Alias/CBU, Feriados Nacionales por mes, bloqueos manuales y vinculación WhatsApp QR.'
           ]
         }
       ]

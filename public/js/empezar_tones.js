@@ -23,12 +23,6 @@ window.TucuEmpezarTones = (function () {
       agil: 'Tu próximo turno de estética confirmado online al instante y sin demoras.',
       profesional: 'Tratamientos estéticos personalizados con seguimiento y horarios puntuales.'
     },
-    gastronomia: {
-      cercano: 'Mesa lista para compartir sabores ricos, buena charla y momentos de disfrute.',
-      boutique: 'Cocina de autor, café de especialidad y tu mesa reservada para vivirla.',
-      agil: 'Elegí día, horario y asegurá tu mesa al instante desde el celular.',
-      profesional: 'Reservas organizadas por salón y horario para recibirte siempre a punto.'
-    },
     deportes: {
       cercano: 'Sumate a jugar con tus amigos en canchas cuidadas y el mejor ambiente.',
       boutique: 'Canchas iluminadas de primer nivel y todo listo desde que llegás.',
