@@ -120,6 +120,10 @@
     const qp = new URLSearchParams(window.location.search), slug = (qp.get('s') || qp.get('slug') || '').trim();
     const remote = slug ? await D().fetchRemoteActivation(slug) : null;
     const pre = D().resolvePrefillData(window.location.search, remote);
+    const seedSlug = String(slug || pre.slug || '').trim().toLowerCase();
+    if (seedSlug.length >= 3) {
+      try { localStorage.setItem('tucu_client_seed_v1', JSON.stringify({ slug: seedSlug, comercio: (pre.comercio || '').trim(), updatedAt: new Date().toISOString() })); } catch {}
+    }
     state = {
       ...pre, step: 1, showPin: true, useOtherWhatsapp: !pre.inheritedWhatsapp, altWhatsapp: '',
       submitting: false, submitted: false, error: '',

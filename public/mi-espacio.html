@@ -1,0 +1,49 @@
+<!-- Archivo: public/mi-espacio.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Mi Espacio — TucuRed</title>
+  <meta name="description" content="Seguí el estado de tu reserva, configuración y acceso directo a tu Turnero y Panel de Administración TucuRed." />
+  <link rel="icon" type="image/svg+xml" href="/assets/tucu_red_logo.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/empezar_mascot.css" />
+  <link rel="stylesheet" href="/css/mi_espacio.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="wg-shell min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
+  <header class="sticky top-0 z-30 border-b border-[#E2D8CB] bg-[#FAF8F5]/92 backdrop-blur-md">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
+      <a href="/?ver=web" aria-label="TucuRed — Inicio" class="flex items-center gap-2 shrink-0">
+        <img src="/assets/tucu_red_logo.svg" alt="TucuRed" class="h-8 sm:h-9 w-auto object-contain" />
+      </a>
+      <span class="wg-pill px-3 py-1 rounded-full text-[11px] font-extrabold text-stone-800">Mi Espacio</span>
+      <a id="me-back-web" href="/?ver=web" class="text-xs font-semibold text-stone-600 hover:text-stone-900 inline-flex items-center gap-1 shrink-0">
+        <span>← Ver tucured.ar</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-2xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1">
+    <section id="miespacio-mount" class="wg-card rounded-3xl p-5 sm:p-7"></section>
+  </main>
+
+  <footer class="py-5 px-4 text-center text-[11px] text-stone-500 border-t border-[#E2D8CB]/80 bg-[#FAF8F5]/80">
+    © 2026 Tucu Red — Tucumán, Argentina · <a href="/terminos.html" target="_blank" rel="noopener" class="text-[#EA580C] hover:underline font-semibold">Términos y Condiciones</a>
+  </footer>
+
+  <script src="/js/admin_shared/lumi_working_loader.js"></script>
+  <script src="/js/empezar_mascot_stage.js"></script>
+  <script src="/js/miespacio/miespacio_api.js"></script>
+  <script src="/js/miespacio/miespacio_views.js"></script>
+  <script src="/js/miespacio/miespacio_app.js"></script>
+</body>
+</html>

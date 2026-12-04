@@ -153,16 +153,22 @@ window.TucuEmpezarStep11 = (function () {
         <ol class="space-y-1.5 text-xs text-stone-700">${mpSteps.map((txt, idx) => `<li class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-orange-100 text-[#EA580C] font-bold text-[11px] flex items-center justify-center shrink-0">${idx + 1}</span><span>${esc(txt)}</span></li>`).join('')}</ol>
       </div>`;
 
+    const actionButtons = isPaid ? `
+        <div class="flex flex-col gap-2.5">
+          <a id="btn-goto-activar" href="${esc(shortHref)}" class="wg-btn-primary w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center block">Completar los datos de mi negocio →</a>
+        </div>` : `
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <a id="btn-open-wa-now" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald flex-1 py-3 px-4 rounded-2xl text-xs font-bold text-center">Enviar comprobante por WhatsApp</a>
+          <a id="btn-goto-activar" href="${esc(shortHref)}" class="wg-btn-secondary flex-1 py-3 px-4 rounded-2xl text-xs font-bold text-center">Completar los datos de mi negocio →</a>
+        </div>`;
+
     return `
       <canvas id="emp-confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
       <div id="emp-success-view" class="space-y-4 py-1">
         <div class="text-center space-y-1.5">${badge}<h2 class="text-2xl font-extrabold text-stone-900">${heading}</h2><p class="text-xs text-stone-600">${subtitle}</p></div>
         ${linkBox}
         ${bodyCard}
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <a id="btn-open-wa-now" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald flex-1 py-3 px-4 rounded-2xl text-xs font-bold text-center">${isPaid ? 'Abrir WhatsApp ahora' : 'Enviar comprobante por WhatsApp'}</a>
-          <a id="btn-goto-activar" href="${esc(shortHref)}" class="wg-btn-secondary flex-1 py-3 px-4 rounded-2xl text-xs font-bold text-center">Completar los datos de mi negocio →</a>
-        </div>
+        ${actionButtons}
         <div class="text-center pt-1">
           <a id="btn-emp-back-home" href="/" class="inline-block text-xs font-bold text-stone-700 hover:text-[#EA580C] underline">Volver a tucured.ar</a>
         </div>

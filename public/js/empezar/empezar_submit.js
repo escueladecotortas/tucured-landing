@@ -109,6 +109,9 @@ window.TucuEmpezarSubmit = (function () {
       const p = buildActivationPayload(st);
       try { localStorage.setItem('local_db_wizard', JSON.stringify({ ...p, nombre: st.titularNombre || '', apellido: st.titularApellido || '', direccionRef: st.pisoDepto || '', servicios: p.services, fromEmpezar: true })); } catch {}
     }
+    if (st.slug?.trim()) {
+      try { localStorage.setItem('tucu_client_seed_v1', JSON.stringify({ slug: st.slug.trim().toLowerCase(), comercio: (st.comercio || '').trim(), updatedAt: new Date().toISOString() })); } catch {}
+    }
     window.TucuEmpezarTaglineAssist?.adoptCurrentTagline?.(st);
     window.TucuEmpezarMicroSteps?.clearDraft?.();
     const waPayload = buildWaWelcomePayload(st, activarUrl);

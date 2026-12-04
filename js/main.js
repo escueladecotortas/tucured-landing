@@ -1,5 +1,5 @@
 // Archivo: js/main.js
-// Orquestador principal de landing Tucu Red Warm Glass con Lumi libre (< 45L)
+// Orquestador principal de landing Tucu Red Warm Glass con Lumi libre y modal de bienvenida (< 45L)
 
 import { renderNavbar } from './components/navbar.js';
 import { renderHero } from './components/hero.js';
@@ -11,6 +11,7 @@ import { renderFooter } from './components/footer.js';
 import { ShowcaseController } from './showcase_v11/showcase_controller.js';
 import { initLandingLumi } from './components/landing_lumi.js';
 import { initFeaturesDeck } from './landing_features_deck.js';
+import { initReturnWelcome } from './components/return_welcome_modal.js';
 
 function initShowroom() {
   return ShowcaseController.init();
@@ -18,6 +19,7 @@ function initShowroom() {
 
 function bootApplication() {
   renderNavbar('app-navbar');
+  initReturnWelcome();
   renderHero('app-hero');
   renderStageUnified('app-stage');
   renderFeatures('app-features');

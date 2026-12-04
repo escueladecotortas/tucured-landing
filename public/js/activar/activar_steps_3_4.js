@@ -101,7 +101,8 @@ window.TucuActivarSteps34 = (function () {
         </div>
         <div id="act-wa-auto-ok" class="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#10B981] text-xs font-bold text-emerald-900">✓ Guardamos tus credenciales y configuración. Te avisamos por WhatsApp apenas tu portal esté en línea.</div>
         <div class="pt-1 space-y-2.5">
-          <a href="/" class="wg-btn-primary inline-block px-6 py-3 rounded-2xl text-xs font-bold">Volver a tucured.ar</a>
+          <a id="btn-activar-goto-miespacio" href="/mi-espacio.html" class="wg-btn-primary block w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold text-center">Ir a Mi Espacio →</a>
+          <a href="/?ver=web" class="inline-block text-xs font-bold text-stone-700 hover:text-[#EA580C] underline">Volver a tucured.ar</a>
           <p class="text-[11px] text-stone-500"><a id="act-support-wa-link" href="${esc(supportUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-stone-800 underline">¿Tenés alguna consulta? Escribinos por WhatsApp</a></p>
         </div>
       </div>`;

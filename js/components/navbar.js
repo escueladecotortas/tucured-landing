@@ -1,5 +1,33 @@
 // Archivo: js/components/navbar.js
-// Header Fijo Warm Glass con CTA compacto móvil (< 768px) y navegación directa (< 95L)
+// Header Fijo Warm Glass con "Soy cliente" para visitantes y "Mi Espacio · [Comercio]" para clientes (< 105L)
+
+const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function personalizeNavbarForClient(comercio = '') {
+  const name = String(comercio || '').trim() || 'Mi Negocio';
+  document.getElementById('nav-link-client')?.classList.add('hidden');
+  document.getElementById('nav-mobile-link-client')?.classList.add('hidden');
+
+  const deskBtn = document.getElementById('nav-cta-activate');
+  if (deskBtn) {
+    deskBtn.setAttribute('href', '/mi-espacio.html');
+    deskBtn.className = 'px-4 py-2.5 rounded-xl wg-cta-primary text-sm font-bold flex items-center gap-2 max-w-[260px]';
+    deskBtn.innerHTML = `<span class="truncate">Mi Espacio · ${esc(name)}</span><span class="material-symbols-outlined text-sm shrink-0">arrow_forward</span>`;
+  }
+
+  const mobBar = document.getElementById('nav-cta-mobile-bar');
+  if (mobBar) {
+    mobBar.setAttribute('href', '/mi-espacio.html');
+    mobBar.className = 'px-3 py-2 rounded-xl wg-cta-primary text-xs font-extrabold inline-flex items-center leading-none max-w-[172px]';
+    mobBar.innerHTML = `<span class="truncate">Mi Espacio · ${esc(name)}</span>`;
+  }
+
+  const mobDrawerBtn = document.getElementById('nav-mobile-cta-activate');
+  if (mobDrawerBtn) {
+    mobDrawerBtn.setAttribute('href', '/mi-espacio.html');
+    mobDrawerBtn.innerHTML = `<span class="truncate">Mi Espacio · ${esc(name)}</span><span class="material-symbols-outlined text-sm shrink-0">arrow_forward</span>`;
+  }
+}
 
 export function renderNavbar(containerId = 'app-navbar') {
   const container = document.getElementById(containerId);
@@ -25,13 +53,16 @@ export function renderNavbar(containerId = 'app-navbar') {
         </nav>
 
         <div class="hidden md:flex items-center gap-3 shrink-0">
+          <a id="nav-link-client" href="/mi-espacio.html" class="text-xs font-bold text-[#57534E] hover:text-[#EA580C] px-2.5 py-2 rounded-xl hover:bg-[#F1EBE3]/80 transition-colors whitespace-nowrap">
+            Soy cliente
+          </a>
           <a id="nav-cta-activate" href="/empezar.html" class="px-5 py-2.5 rounded-xl wg-cta-primary text-sm font-bold flex items-center gap-2">
             <span>Activar por $4.999</span>
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </a>
         </div>
 
-        <div class="flex md:hidden items-center gap-2 shrink-0">
+        <div class="flex md:hidden items-center gap-2 shrink-0 min-w-0">
           <a id="nav-cta-mobile-bar" href="/empezar.html" class="px-3 py-2 rounded-xl wg-cta-primary text-xs font-extrabold whitespace-nowrap inline-flex items-center justify-center leading-none">
             Activar $4.999
           </a>
@@ -52,6 +83,7 @@ export function renderNavbar(containerId = 'app-navbar') {
         <a href="#certezas" class="block py-2 text-sm font-bold text-[#292524] hover:text-[#EA580C]">Diferenciales</a>
         <a href="#precios" class="block py-2 text-sm font-bold text-[#292524] hover:text-[#EA580C]">Planes</a>
         <a href="#faq" class="block py-2 text-sm font-bold text-[#292524] hover:text-[#EA580C]">Preguntas</a>
+        <a id="nav-mobile-link-client" href="/mi-espacio.html" class="block py-2 text-sm font-bold text-[#EA580C] hover:underline">Soy cliente</a>
         <div class="pt-2">
           <a id="nav-mobile-cta-activate" href="/empezar.html" class="w-full py-3 rounded-xl wg-cta-primary text-sm font-bold flex items-center justify-center gap-2">
             <span>Activar por $4.999</span>
@@ -67,16 +99,11 @@ export function renderNavbar(containerId = 'app-navbar') {
   const icon = document.getElementById('mobile-menu-icon');
 
   if (toggleBtn && drawer && icon) {
+    const closeDrawer = () => { drawer.classList.add('hidden'); icon.textContent = 'menu'; };
     toggleBtn.addEventListener('click', () => {
       const isHidden = drawer.classList.toggle('hidden');
       icon.textContent = isHidden ? 'menu' : 'close';
     });
-
-    drawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        drawer.classList.add('hidden');
-        icon.textContent = 'menu';
-      });
-    });
+    drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeDrawer));
   }
 }

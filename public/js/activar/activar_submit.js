@@ -1,5 +1,5 @@
 // Archivo: public/js/activar/activar_submit.js
-// Envío final Paso 3: /api/portal/activations (schedule heredado + sena coherente) + Netlify Forms + wa-activation (< 115L)
+// Envío final Paso 3: /api/portal/activations (depositMode/Value, alias normalizado, 409 elegante) + Forms + wa-activation (< 120L)
 
 window.TucuActivarSubmit = (function () {
   const D = () => window.TucuActivarData, S = () => window.TucuActivarSchedule;
@@ -21,6 +21,9 @@ window.TucuActivarSubmit = (function () {
   function buildPayloads(st) {
     const d = D(), waInfo = d.formatE164Ar(getActiveWhatsapp(st)), sched = S().serializeSchedule(st.days, st.intervalo);
     const isNoSena = st.senaMode === 'sin_sena';
+    const cleanAlias = isNoSena ? '' : String(st.alias || '').replace(/\s*\.\s*/g, '.').trim();
+    const depVal = isNoSena ? '' : String(st.senaVal || '').trim();
+    const dirRef = String(st.direccionReferencia || '').trim();
     const srvs = st.sendServicesByWa ? [] : (st.servicios || []).map((s) => {
       const dep = isNoSena ? false : Boolean(s.sena !== false);
       return { ...s, sena: dep, requireDeposit: dep };
@@ -35,12 +38,13 @@ window.TucuActivarSubmit = (function () {
     const enginePayload = {
       slug: st.slug, comercio: st.comercio, titularNombre: st.nombreTitular, titularApellido: st.apellidoTitular,
       email: st.email.trim(), adminPin: st.adminPin, instagram: st.instagram, rubro: st.rubro, localidad: st.localidad,
-      direccion: st.direccionNorm || st.direccion, pisoDepto: st.direccionReferencia,
+      direccion: st.direccionNorm || st.direccion, direccionRef: dirRef, pisoDepto: dirRef,
       direccionLat: st.direccionLat, direccionLng: st.direccionLng, logoBg: st.logoBg || '#FFFFFF',
       plan: st.plan, coverId: st.coverId, coverStyle: st.coverStyle || 'fullbleed',
       schedule: { ...st.schedule, intervalo: st.intervalo, summary: st.schedule?.summary || sched.text, daysMap: sched.days },
       services: srvs, sendServicesByWa: Boolean(st.sendServicesByWa),
-      senaMode: st.senaMode, senaVal: isNoSena ? '' : st.senaVal, alias: isNoSena ? '' : st.alias, cbu: isNoSena ? '' : st.cbu,
+      depositMode: st.senaMode, depositValue: depVal, senaMode: st.senaMode, senaVal: depVal,
+      alias: cleanAlias, cbu: isNoSena ? '' : st.cbu,
       paymentMethods: st.paymentMethods, whatsapp: waInfo.e164, waRemindersMode: st.waRemindersMode,
       staff: st.plan === 'l3' ? (st.staff || []).filter((x) => x.name.trim()) : [],
       resources: st.plan === 'l3' ? (st.resources || []).map((x) => x.trim()).filter(Boolean) : [],
@@ -50,10 +54,10 @@ window.TucuActivarSubmit = (function () {
     const flatFields = {
       slug: st.slug, comercio: st.comercio, nombre_titular: st.nombreTitular, apellido_titular: st.apellidoTitular,
       email: st.email.trim(), admin_pin: st.adminPin, instagram: st.instagram, rubro: st.rubro, localidad: st.localidad,
-      direccion: enginePayload.direccion, direccion_referencia: st.direccionReferencia, direccion_lat: st.direccionLat,
+      direccion: enginePayload.direccion, direccion_referencia: dirRef, direccion_lat: st.direccionLat,
       direccion_lng: st.direccionLng, logo_bg: enginePayload.logoBg, horarios_detalle: enginePayload.schedule.summary, intervalo_minutos: st.intervalo,
-      servicios_detalle: srvLines, modalidad_sena: st.senaMode, valor_sena: isNoSena ? '' : st.senaVal,
-      alias_pago: isNoSena ? '' : st.alias, cbu_cvu: isNoSena ? '' : st.cbu, medios_pago: (st.paymentMethods || []).join(', '),
+      servicios_detalle: srvLines, modalidad_sena: st.senaMode, valor_sena: depVal,
+      alias_pago: cleanAlias, cbu_cvu: isNoSena ? '' : st.cbu, medios_pago: (st.paymentMethods || []).join(', '),
       whatsapp_local: waInfo.e164, wa_reminders_mode: st.waRemindersMode, plan: st.plan,
       espacios_detalle: resLines, profesionales_detalle: stLines, waRemindersMode: st.waRemindersMode,
       servicesCount: srvs.length, staffCount: enginePayload.staff.length, resourcesCount: enginePayload.resources.length
@@ -64,11 +68,18 @@ window.TucuActivarSubmit = (function () {
   async function submitActivation(st) {
     const { enginePayload, flatFields } = buildPayloads(st), local = isLocalHost();
     window.__lastActivarPayload = enginePayload;
+    let alreadyCompleted = false;
     try {
-      await fetchTimeout(`${D().resolveEngine()}/api/portal/activations`, {
+      const actRes = await fetchTimeout(`${D().resolveEngine()}/api/portal/activations`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(enginePayload)
       }, 8000);
+      if (actRes.status === 409) {
+        const b409 = await actRes.json().catch(() => ({}));
+        if (!b409?.error || b409.error === 'ACTIVATION_ALREADY_COMPLETED') alreadyCompleted = true;
+      }
     } catch (_) {}
+
+    if (alreadyCompleted) return { ok: true, alreadyCompleted: true, waResult: { ok: true, sent: true }, flatFields, enginePayload };
 
     const fd = new FormData();
     fd.append('form-name', 'ficha-activacion-tucured');
@@ -94,7 +105,7 @@ window.TucuActivarSubmit = (function () {
         waResult = { ok: false, sent: false, fallback: true, reason: 'NETWORK_ERROR' };
       }
     }
-    return { ok: true, waResult, flatFields, enginePayload };
+    return { ok: true, alreadyCompleted: false, waResult, flatFields, enginePayload };
   }
 
   return { getActiveWhatsapp, buildPayloads, submitActivation };

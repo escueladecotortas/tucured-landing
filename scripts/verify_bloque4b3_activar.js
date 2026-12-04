@@ -131,7 +131,11 @@ async function checkDesktop(cdp) {
     s.plan = 'l2'; window.TucuActivarApp.render();
     window.__forceRemoteWaActivation = true;
     const origFetch = window.fetch.bind(window);
-    window.fetch = async (u, o) => String(u).includes('/api/wa-activation') ? new Response(JSON.stringify({ ok: false, sent: false, fallback: true }), { status: 503, headers: { 'Content-Type': 'application/json' } }) : origFetch(u, o);
+    window.fetch = async (u, o) => {
+      if (String(u).includes('/api/wa-activation')) return new Response(JSON.stringify({ ok: false, sent: false, fallback: true }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      if (String(u).includes('/api/portal/activations') && o?.method === 'POST') return new Response(JSON.stringify({ ok: true, slug: 'qa-b4b3-limpio' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return origFetch(u, o);
+    };
     document.getElementById('btn-activar-submit').click();
     for (let i = 0; i < 30; i++) { if (document.getElementById('act-success-view')) break; await new Promise(r => setTimeout(r, 80)); }
     window.fetch = origFetch;
@@ -165,7 +169,7 @@ async function checkMobile(cdp) {
     return { ov1, ov2, ov3, ov3L3, ovDone };
   })()`);
   ok(!m.ov1 && !m.ov2 && !m.ov3 && !m.ov3L3 && !m.ovDone, 'Mobile 375x667 pasos 1-3 (L2/L3) y Éxito con 0 overflow OK');
-  ok(cdp.errors.length === 0 && cdp.httpBad.length === 0, `0 errores consola y 0 HTTP >=400 (err=${cdp.errors.length}, http=${cdp.httpBad.length})`);
+  ok(cdp.errors.length === 0 && cdp.httpBad.length === 0, `0 errores consola y 0 HTTP >=400 (err=${cdp.errors.length}, http=${cdp.httpBad.length}:${cdp.httpBad.join('|')})`);
 }
 
 async function main() {

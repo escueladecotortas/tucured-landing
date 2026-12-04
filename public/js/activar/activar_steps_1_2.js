@@ -90,7 +90,7 @@ window.TucuActivarSteps12 = (function () {
         <div><label for="act-sena-mode" class="block text-xs font-bold text-stone-800 mb-1">Modalidad de seña</label><div class="relative"><select id="act-sena-mode" class="act-select"><option value="porcentaje" ${st.senaMode === 'porcentaje' ? 'selected' : ''}>Porcentaje (%)</option><option value="fijo" ${st.senaMode === 'fijo' ? 'selected' : ''}>Monto fijo ($)</option><option value="sin_sena" ${isNoSena ? 'selected' : ''}>Sin seña — confirmación directa</option></select>${ARROW}</div></div>
         ${!isNoSena ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div><label for="act-sena-val" class="block text-xs font-bold mb-1">Valor de seña *</label><input id="act-sena-val" type="number" min="1" class="act-input tabular-nums" value="${esc(st.senaVal)}" /></div>
-          <div><label for="act-alias" class="block text-xs font-bold mb-1">Alias para recibir señas *</label><input id="act-alias" type="text" class="act-input" placeholder="Ej: milocal.mp" value="${esc(st.alias)}" /></div>
+          <div><label for="act-alias" class="block text-xs font-bold mb-1">Alias para recibir señas *</label><input id="act-alias" type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="done" class="act-input" placeholder="Ej: milocal.mp" value="${esc(st.alias)}" /></div>
           <div><label for="act-cbu" class="block text-xs font-bold mb-1">CBU / CVU (opcional)</label><input id="act-cbu" type="text" maxlength="22" class="act-input tabular-nums" placeholder="22 dígitos" value="${esc(st.cbu)}" /></div>
         </div>` : ''}
       </div>
