@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar_micro_steps.js
-// Controlador 11 pasos Warm Glass, P1-P5 (exclusividad P3, sin enter hint en móvil) (< 145L)
+// Controlador 11 pasos Warm Glass, P1-P5 (exclusividad P3, logo verde P4, sin enter hint) (< 155L)
 
 window.TucuEmpezarMicroSteps = (function () {
   const TOTAL_STEPS = 11;
@@ -38,7 +38,7 @@ window.TucuEmpezarMicroSteps = (function () {
   function saveDraft(st) {
     if (!st || st.submitted) return;
     try {
-      const copy = { ...st, submitting: false, submitted: false, error: '', aiLoading: false, aiFeedback: '', pricelistError: '' };
+      const copy = { ...st, submitting: false, submitted: false, error: '', aiLoading: false, aiFeedback: '', pricelistError: '', logoUploading: false };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(copy));
     } catch {}
   }
@@ -90,12 +90,51 @@ window.TucuEmpezarMicroSteps = (function () {
     return `<div class="space-y-4"><div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">¿Cuál es tu rubro?</h2><p class="text-xs text-stone-500 mt-1">Elegí tu actividad para adaptar portadas, servicios sugeridos y diseño.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cards}</div>${specBlock}</div>`;
   }
 
+  function renderLogoCard(logoSlot, h, st) {
+    if (st?.logoUploading) {
+      const loaderHtml = window.TucuLumiWorkingLoader?.renderMarkup?.({ id: 'emp-logo-loader', message: 'Optimizando y validando tu logo…' }) || '<p class="text-xs font-bold text-stone-700">Optimizando y validando tu logo…</p>';
+      return `<div id="emp-logo-uploading" aria-busy="true" class="p-4 rounded-2xl bg-white/85 border border-orange-200 space-y-2">
+        ${loaderHtml}
+        <input id="emp-logo-input" type="file" accept="image/jpeg,image/png,image/webp" disabled class="hidden" />
+      </div>`;
+    }
+    const hasLogo = Boolean(logoSlot?.file || logoSlot?.url);
+    if (hasLogo) {
+      const bg = logoSlot?.logoBg || st?.logoBg || '#FFFFFF';
+      const solid = Boolean(logoSlot?.logoSolid || st?.logoSolid || bg.toUpperCase() !== '#FFFFFF');
+      const thumbCls = solid ? 'object-cover p-0 border-stone-900/15' : 'object-contain bg-white p-1 border-emerald-200';
+      const subTxt = solid ? 'Fondo integrado automáticamente para tu turnero.' : 'Listo para mostrarse sobre blanco en tu turnero.';
+      return `<div id="emp-logo-confirmed" class="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#10B981] space-y-2.5">
+        <div class="flex items-center gap-3">
+          <img id="emp-logo-thumb" src="${esc(logoSlot.url || '')}" data-logo-bg="${esc(bg)}" style="background-color:${esc(bg)}" alt="Logo cargado" class="w-12 h-12 rounded-xl border shrink-0 ${thumbCls}" />
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-[#10B981] text-white inline-flex items-center justify-center text-[11px] font-bold shrink-0">✓</span>
+              <span class="text-xs font-extrabold text-emerald-900">Logo cargado y optimizado</span>
+            </div>
+            <span class="block text-[11px] text-emerald-800/90 leading-snug">${subTxt}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <label for="emp-logo-input" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-[11px] font-bold text-emerald-800 hover:bg-emerald-50 cursor-pointer">Cambiar</label>
+          <button type="button" id="btn-clear-logo" class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">Quitar</button>
+        </div>
+        <input id="emp-logo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+      </div>`;
+    }
+    return `<div class="p-4 rounded-2xl bg-white/80 border border-[#E7DDD0] space-y-2">
+      <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-stone-800">Logo de tu local (mínimo 300px)</span></div>
+      <label for="emp-logo-input" class="wg-btn-secondary w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">${h.SVG.up}<span>Subir mi logo</span></label>
+      <input id="emp-logo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+    </div>`;
+  }
+
   function renderBrandStyleStep(step, st, h) {
     const S = window.TucuEmpezarState, M = window.TucuEmpezarMedia, C = window.TucuEmpezarCovers, Assist = window.TucuEmpezarTaglineAssist;
     if (step === 1) {
       return `<div class="space-y-4">
         <div><h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">¿Cómo se llama tu negocio?</h1><p class="text-xs text-stone-500 mt-1">Empecemos por el nombre con el que te buscan tus clientes.</p></div>
-        <div><label for="emp-comercio" class="block text-xs font-bold text-stone-700 mb-1.5">Nombre comercial</label><input id="emp-comercio" type="text" maxlength="60" placeholder="Ej. Barbería Don Julio" value="${esc(st.comercio)}" class="w-full p-3.5 rounded-2xl bg-white/90 border border-[#E2D8CB] focus:border-[#EA580C] text-base font-semibold text-stone-900 outline-none" /><p class="emp-enter-hint text-[11px] text-stone-500 mt-1.5">Podés presionar Enter para pasar al siguiente paso.</p></div>
+        <div><label for="emp-comercio" class="block text-xs font-bold text-stone-700 mb-1.5">Nombre comercial</label><input id="emp-comercio" type="text" maxlength="60" placeholder="Ej. Barbería Don Julio" value="${esc(st.comercio)}" class="w-full p-3.5 rounded-2xl bg-white/90 border border-[#E2D8CB] focus:border-[#EA580C] text-base font-semibold text-stone-900 outline-none" /></div>
         ${h.errBox(st.error)}${h.navBtns(false, 'Continuar a Rubro', st)}
       </div>`;
     }
@@ -116,17 +155,13 @@ window.TucuEmpezarMicroSteps = (function () {
       }).join('');
       return `<div class="space-y-4">
         <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">Tu logo y color principal</h2><p class="text-xs text-stone-500 mt-1">Tu logo luce sobre blanco en el turnero y el color da vida al botón de reserva.</p></div>
-        <div class="p-4 rounded-2xl bg-white/80 border border-[#E7DDD0] space-y-2">
-          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-stone-800">Logo de tu local (mínimo 300px)</span>${logoSlot.file ? '<button type="button" id="btn-clear-logo" class="text-[11px] font-bold text-rose-600 cursor-pointer">Quitar</button>' : ''}</div>
-          <label for="emp-logo-input" class="wg-btn-secondary w-full py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">${h.SVG.up}<span>${logoSlot.file ? 'Logo listo y optimizado (Cambiar)' : 'Subir mi logo'}</span></label>
-          <input id="emp-logo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
-        </div>
+        ${renderLogoCard(logoSlot, h, st)}
         <div class="space-y-2"><span class="block text-xs font-bold text-stone-700">Color de los botones de tu turnero</span><div class="flex flex-wrap items-center gap-2">${autoBtn}${swatches}</div></div>
         ${h.errBox(st.error)}${h.navBtns(true, 'Continuar a Tu Frase', st)}
       </div>`;
     }
     return `<div class="space-y-4">
-      <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">Tu frase de presentación</h2><p class="text-xs text-stone-500 mt-1">Elegí una idea lista, generá con IA o escribí una frase corta de tu negocio.</p></div>
+      <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">Tu frase de presentación</h2><p class="text-xs text-stone-500 mt-1">Escribí tu propia frase o usá nuestras ideas listas y creador con IA.</p></div>
       ${Assist?.renderStep5Controls?.(st) || ''}
       ${h.errBox(st.error)}${h.navBtns(true, 'Continuar a Ubicación y Horarios', st)}
     </div>`;

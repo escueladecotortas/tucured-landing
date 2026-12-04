@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar/empezar_steps.js
-// Renderizador Pasos 6-11: Photon, horarios, 4 beneficios por plan, Tus datos de contacto y Volver a Activación (< 140L)
+// Renderizador Pasos 6-11: Photon, horarios + Sábados otro horario, 4 beneficios por plan y Tus datos (< 140L)
 
 window.TucuEmpezarSteps = (function () {
   const S = () => window.TucuEmpezarState, Pay = () => window.TucuEmpezarCheckoutUI;
@@ -11,7 +11,14 @@ window.TucuEmpezarSteps = (function () {
     nxt: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
     up: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>'
   };
-  const DAY_OPTS = ['Lunes a viernes', 'Lunes a sábado', 'Todos los días', 'Martes a domingo'];
+  let geoTimer = null;
+  const DAY_OPTS = [
+    { value: 'Lunes a viernes', label: 'Lunes a viernes' },
+    { value: 'Lunes a sábado', label: 'Lunes a sábado' },
+    { value: 'lun_vie_sab_diff', label: 'Lunes a viernes + Sábados (otro horario)' },
+    { value: 'Todos los días', label: 'Todos los días' },
+    { value: 'Martes a domingo', label: 'Martes a domingo' }
+  ];
   const errBox = (msg) => `<p id="emp-error" class="${msg ? '' : 'hidden '}text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${esc(msg)}</p>`;
 
   function navBtns(hasPrev, nextLabel, st) {
@@ -25,11 +32,16 @@ window.TucuEmpezarSteps = (function () {
 
   function renderStep6(st) {
     const locOpts = S().LOCALIDADES.map((l) => `<option value="${esc(l)}" ${st.localidad === l ? 'selected' : ''}>${esc(l)}</option>`).join('');
-    const dayOpts = DAY_OPTS.map((d) => `<option value="${esc(d)}" ${st.horarioDias === d ? 'selected' : ''}>${esc(d)}</option>`).join('');
+    const dayOpts = DAY_OPTS.map((d) => `<option value="${esc(d.value)}" ${st.horarioDias === d.value ? 'selected' : ''}>${esc(d.label)}</option>`).join('');
+    const hasSatDiff = st.horarioDias === 'lun_vie_sab_diff';
     const tInp = (id, val, lbl) => `<div class="min-w-0"><label for="${id}" class="block text-[10px] font-bold text-stone-500 mb-0.5">${lbl}</label><input id="${id}" type="time" step="900" value="${esc(val)}" class="w-full p-2 rounded-xl bg-white border border-[#E2D8CB] text-xs tabular-nums text-stone-900 outline-none" /></div>`;
     const geoBadge = st.geoVerified && st.direccionLat && st.direccionLng
       ? `<p id="emp-geo-verified-pill" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 tabular-nums">&#10003; Ubicación confirmada en el mapa · ${Number(st.direccionLat).toFixed(4)}, ${Number(st.direccionLng).toFixed(4)}</p>`
       : (st.direccion.trim() ? '<p id="emp-geo-soft-warn" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">Elegí una sugerencia de la lista desplegable para confirmar tu punto exacto en el mapa.</p>' : '');
+    const lvBands = st.horarioModalidad === 'partido'
+      ? `<div class="space-y-2.5"><div class="space-y-1"><span class="block text-[11px] font-bold text-[#C2410C]">${hasSatDiff ? 'Lunes a viernes · Turno mañana' : 'Turno mañana'}</span><div class="grid grid-cols-2 gap-2">${tInp('emp-open1', st.open1, 'Desde')}${tInp('emp-close1', st.close1, 'Hasta')}</div></div><div class="space-y-1"><span class="block text-[11px] font-bold text-[#C2410C]">${hasSatDiff ? 'Lunes a viernes · Turno tarde' : 'Turno tarde'}</span><div class="grid grid-cols-2 gap-2">${tInp('emp-open2', st.open2, 'Desde')}${tInp('emp-close2', st.close2, 'Hasta')}</div></div></div>`
+      : `<div class="space-y-1">${hasSatDiff ? '<span class="block text-[11px] font-bold text-[#C2410C]">Lunes a viernes</span>' : ''}<div class="grid grid-cols-2 gap-2">${tInp('emp-open1', st.open1, 'Desde')}${tInp('emp-close1', st.close1, 'Hasta')}</div></div>`;
+    const satRow = hasSatDiff ? `<div id="emp-sat-schedule-row" class="pt-2.5 border-t border-[#E2D8CB] space-y-1"><span class="block text-[11px] font-bold text-stone-800">Sábados (horario propio)</span><div class="grid grid-cols-2 gap-2">${tInp('emp-sat-open', st.satOpen || '09:00', 'Desde')}${tInp('emp-sat-close', st.satClose || '13:00', 'Hasta')}</div></div>` : '';
 
     return `<div class="space-y-4">
       <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-900">Ubicación y horarios de atención</h2><p class="text-xs text-stone-500 mt-1">Confirmá tu dirección en la localidad elegida y tus franjas reales de atención.</p></div>
@@ -42,9 +54,8 @@ window.TucuEmpezarSteps = (function () {
       <div class="p-3.5 rounded-2xl wg-option space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap"><span class="text-xs font-bold text-stone-800">Horarios de atención</span><div class="flex gap-1.5 p-1 rounded-xl wg-pill"><button type="button" data-emp-sched="corrido" class="px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${st.horarioModalidad === 'corrido' ? 'wg-option-active' : 'text-stone-600'}">Corrido</button><button type="button" data-emp-sched="partido" class="px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${st.horarioModalidad === 'partido' ? 'wg-option-active' : 'text-stone-600'}">Partido</button></div></div>
         <div><label for="emp-sched-days" class="block text-[10px] font-bold text-stone-500 mb-0.5">Días</label><select id="emp-sched-days" class="w-full p-2 rounded-xl bg-white border border-[#E2D8CB] text-xs text-stone-900 outline-none">${dayOpts}</select></div>
-        ${st.horarioModalidad === 'partido'
-          ? `<div class="space-y-2.5"><div class="space-y-1"><span class="block text-[11px] font-bold text-[#C2410C]">Turno mañana</span><div class="grid grid-cols-2 gap-2">${tInp('emp-open1', st.open1, 'Desde')}${tInp('emp-close1', st.close1, 'Hasta')}</div></div><div class="space-y-1"><span class="block text-[11px] font-bold text-[#C2410C]">Turno tarde</span><div class="grid grid-cols-2 gap-2">${tInp('emp-open2', st.open2, 'Desde')}${tInp('emp-close2', st.close2, 'Hasta')}</div></div></div>`
-          : `<div class="grid grid-cols-2 gap-2">${tInp('emp-open1', st.open1, 'Desde')}${tInp('emp-close1', st.close1, 'Hasta')}</div>`}
+        ${lvBands}
+        ${satRow}
       </div>
       ${errBox(st.error)}${navBtns(true, 'Continuar a Servicios', st)}
     </div>`;
@@ -102,5 +113,24 @@ window.TucuEmpezarSteps = (function () {
     return ({ 6: renderStep6, 7: renderStep7, 8: renderStep8, 9: renderStep9 }[st.step] || renderStep6)(st);
   }
 
-  return { renderStep };
+  function attachGeoSearch(inputEl, state, onSelect) {
+    clearTimeout(geoTimer);
+    const dd = document.getElementById('emp-geo-dropdown'), v = inputEl.value.trim();
+    const pin = '<svg class="w-3.5 h-3.5 text-stone-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+    if (v.length < 2 || !window.TucuActivarGeo?.queryPhoton) { dd?.classList.add('hidden'); return; }
+    geoTimer = setTimeout(async () => {
+      const items = await window.TucuActivarGeo.queryPhoton(v, state.localidad);
+      if (!dd || !items.length) { dd?.classList.add('hidden'); return; }
+      dd.innerHTML = items.map((it, i) => `<button type="button" data-geo-i="${i}" class="w-full text-left px-3 py-2 text-xs text-stone-800 hover:bg-orange-50 border-b border-stone-100 last:border-b-0 flex items-center gap-2 cursor-pointer">${pin}<span class="truncate">${esc(it.formattedAddress || it.address)}</span></button>`).join('');
+      dd.classList.remove('hidden');
+      dd.querySelectorAll('[data-geo-i]').forEach((btn, idx) => btn.addEventListener('mousedown', (ev) => {
+        ev.preventDefault(); const p = items[idx];
+        state.direccion = p.address || p.formattedAddress; state.direccionLat = String(p.lat || ''); state.direccionLng = String(p.lng || '');
+        state.geoVerified = Boolean(state.direccionLat && state.direccionLng);
+        dd.classList.add('hidden'); onSelect?.();
+      }));
+    }, 250);
+  }
+
+  return { renderStep, attachGeoSearch };
 })();

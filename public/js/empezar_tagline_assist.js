@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar_tagline_assist.js
-// Paso 5 en 4 bloques: 3 ideas curadas + Ver otras 3, IA en casilla separada (avoidPhrases), input y Sin frase (< 180L)
+// Paso 5 en 2 niveles: input protagonista arriba + ayuda opcional en 2 tabs (Ideas listas / Crear con IA) (< 165L)
 
 window.TucuEmpezarTaglineAssist = (function () {
   const MAX_LEN = 55;
@@ -10,7 +10,8 @@ window.TucuEmpezarTaglineAssist = (function () {
 
   const resolveEngineBase = () => (window.TUCU_ENGINE_URL ? String(window.TUCU_ENGINE_URL).replace(/\/$/, '') : DEFAULT_ENGINE);
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const clipTagline = (raw) => String(raw || '').replace(/\s+/g, ' ').trim().slice(0, MAX_LEN);
+  const sanitizeTaglineInput = (raw) => String(raw || '').replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ').slice(0, MAX_LEN);
+  const clipTagline = (raw) => sanitizeTaglineInput(raw).trim();
 
   function getKeywordsForState(st) {
     const mod = window.TucuEmpezarSpecialtyData;
@@ -102,6 +103,7 @@ window.TucuEmpezarTaglineAssist = (function () {
   function renderStep5Controls(st) {
     const keywords = getKeywordsForState(st), chosen = Array.isArray(st.keywords) ? st.keywords : [];
     const current = clipTagline(st.bajada || ''), disabled = Boolean(st.noTagline), rem = getRemaining();
+    const tab = st.taglineTab === 'ai' ? 'ai' : 'ideas';
     const bankPage = window.TucuEmpezarPhrasesBank?.getPage?.(st.rubro, st.specialties, st.phrasePage || 0) || { items: [], page: 0, totalPages: 1 };
     const aiTxt = rem <= 0 ? '0 de 5 ideas IA disponibles' : (st.aiLoading ? 'Pensando frase...' : `Generar con IA · ${rem} de ${MAX_USES} disponibles`);
 
@@ -112,44 +114,51 @@ window.TucuEmpezarTaglineAssist = (function () {
       </button>`;
     }).join('');
 
-    const aiResultHtml = st.aiSuggestion ? `
-      <div id="emp-ai-result-box" class="mt-2.5 p-3 rounded-xl bg-white border border-orange-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <p class="text-xs font-semibold text-stone-800 leading-snug">"${esc(st.aiSuggestion)}"</p>
-        <button type="button" id="btn-emp-ai-use" class="wg-btn-primary px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer">Usar esta frase</button>
-      </div>` : '';
+    const ideasPanel = `<div id="emp-tagline-tab-ideas" class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-stone-600">Tocá cualquiera para cargarla arriba</span>
+        <button type="button" id="btn-emp-phrases-next" class="text-[11px] font-bold text-[#EA580C] hover:underline cursor-pointer">Ver otras 3</button>
+      </div>
+      <div id="emp-tagline-ideas-drawer" class="space-y-1.5">${bankHtml}</div>
+    </div>`;
+
+    const loaderHtml = st.aiLoading ? (window.TucuLumiWorkingLoader?.renderMarkup?.({ id: 'emp-ai-loader', message: 'Creando tu frase…', compact: true }) || '') : '';
+
+    const aiPanel = `<div id="emp-tagline-tab-ai" class="space-y-2.5">
+      <span class="block text-[11px] font-semibold text-stone-600">Elegí hasta 3 palabras clave y generamos tu frase directo arriba</span>
+      <div class="flex flex-wrap gap-1.5">
+        ${keywords.map((kw) => {
+          const on = chosen.includes(kw);
+          return `<button type="button" data-emp-tagline-kw="${esc(kw)}" aria-pressed="${on}" ${disabled || st.aiLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer disabled:opacity-50 ${on ? 'wg-option-active' : 'wg-option'}">${esc(kw)}</button>`;
+        }).join('')}
+      </div>
+      <button type="button" id="btn-emp-ai-run" aria-busy="${Boolean(st.aiLoading)}" ${disabled || st.aiLoading || rem <= 0 ? 'disabled' : ''} class="wg-btn-ai px-4 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-45">${esc(aiTxt)}</button>
+      ${loaderHtml}
+      ${st.aiFeedback && !st.aiLoading ? `<p id="emp-ai-feedback" class="text-[11px] font-semibold text-emerald-700">${esc(st.aiFeedback)}</p>` : ''}
+    </div>`;
 
     return `<div class="space-y-4">
-      <div class="p-3.5 rounded-2xl bg-white/75 border border-[#E7DDD0] space-y-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <span class="text-xs font-extrabold text-stone-800">1. Ideas listas para tu negocio</span>
-          <button type="button" id="btn-emp-phrases-next" class="text-[11px] font-bold text-[#EA580C] hover:underline cursor-pointer">Ver otras 3</button>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <label for="emp-bajada" class="font-bold text-stone-800">Tu frase o eslogan</label>
+          <span id="emp-tagline-counter" class="font-semibold text-stone-500 tabular-nums">${current.length}/${MAX_LEN}</span>
         </div>
-        <div id="emp-tagline-ideas-drawer" class="space-y-1.5">${bankHtml}</div>
-      </div>
-
-      <div class="p-3.5 rounded-2xl bg-orange-50/55 border border-orange-200/80 space-y-2.5">
-        <span class="block text-xs font-extrabold text-stone-800">2. Crear con IA</span>
-        <div class="flex flex-wrap gap-1.5">
-          ${keywords.map((kw) => {
-            const on = chosen.includes(kw);
-            return `<button type="button" data-emp-tagline-kw="${esc(kw)}" aria-pressed="${on}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${on ? 'wg-option-active' : 'wg-option'}">${esc(kw)}</button>`;
-          }).join('')}
-        </div>
-        <button type="button" id="btn-emp-ai-run" ${disabled || st.aiLoading || rem <= 0 ? 'disabled' : ''} class="wg-btn-ai px-4 py-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-45">${esc(aiTxt)}</button>
-        ${aiResultHtml}
-        ${st.aiFeedback ? `<p id="emp-ai-feedback" class="text-[11px] font-medium text-[#C2410C]">${esc(st.aiFeedback)}</p>` : ''}
-      </div>
-
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-xs"><label for="emp-bajada" class="font-bold text-stone-800">3. Tu propia frase / eslogan</label><span id="emp-tagline-counter" class="font-semibold text-stone-500 tabular-nums">${current.length}/${MAX_LEN}</span></div>
         <input id="emp-bajada" type="text" maxlength="${MAX_LEN}" value="${esc(current)}" ${disabled ? 'disabled' : ''} placeholder="Escribí una frase corta que identifique tu lugar" class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#E2D8CB] text-sm text-stone-900 focus:outline-none focus:border-[#EA580C] disabled:opacity-50" />
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btn-emp-no-tagline" class="px-3.5 py-1.5 rounded-2xl text-xs font-semibold cursor-pointer ${disabled ? 'wg-option-active' : 'wg-btn-secondary'}">${disabled ? 'Volver a incluir frase' : 'Sin frase'}</button>
+        </div>
       </div>
 
-      <div class="pt-0.5 flex items-center justify-between gap-2">
-        <button type="button" id="btn-emp-no-tagline" class="px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer ${disabled ? 'wg-option-active' : 'wg-btn-secondary'}">${disabled ? 'Volver a incluir frase' : 'Sin frase'}</button>
+      <div id="emp-tagline-inspiration" class="p-3.5 rounded-2xl bg-white/75 border border-[#E7DDD0] space-y-3">
+        <span class="block text-xs font-extrabold text-stone-800">¿Necesitás inspiración? <span class="font-semibold text-stone-500">(opcional)</span></span>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl wg-pill">
+          <button type="button" data-emp-tagline-tab="ideas" aria-selected="${tab === 'ideas'}" class="py-1.5 px-3 rounded-xl text-xs font-bold cursor-pointer ${tab === 'ideas' ? 'wg-option-active' : 'text-stone-600'}">Ideas listas</button>
+          <button type="button" data-emp-tagline-tab="ai" aria-selected="${tab === 'ai'}" class="py-1.5 px-3 rounded-xl text-xs font-bold cursor-pointer ${tab === 'ai' ? 'wg-option-active' : 'text-stone-600'}">Crear con IA</button>
+        </div>
+        ${tab === 'ai' ? aiPanel : ideasPanel}
       </div>
     </div>`;
   }
 
-  return { MAX_LEN, MAX_USES, clipTagline, getKeywordsForRubro: (r) => getKeywordsForState({ rubro: r }), getRemaining, setRemaining, requestAiTagline, adoptCurrentTagline, renderStep5Controls };
+  return { MAX_LEN, MAX_USES, sanitizeTaglineInput, clipTagline, getKeywordsForRubro: (r) => getKeywordsForState({ rubro: r }), getRemaining, setRemaining, requestAiTagline, adoptCurrentTagline, renderStep5Controls };
 })();

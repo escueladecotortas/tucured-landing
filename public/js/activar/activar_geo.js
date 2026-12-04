@@ -1,5 +1,5 @@
 // Archivo: public/js/activar/activar_geo.js
-// Autocompletado Predictivo Photon/OSM filtrado por localidad + Calle + Altura (< 168L)
+// Autocompletado Predictivo Photon/OSM filtrado por localidad elegida + Calle + Altura (< 130L)
 
 window.TucuActivarGeo = (function () {
   const BASE_LAT = -26.8241;
@@ -35,8 +35,7 @@ window.TucuActivarGeo = (function () {
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(queryStr)}&lat=${BASE_LAT}&lon=${BASE_LNG}&limit=8`;
       const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
       return res.ok ? ((await res.json()).features || []) : [];
-    } catch { return []; }
-    finally { clearTimeout(timer); }
+    } catch { return []; } finally { clearTimeout(timer); }
   }
 
   async function queryPhoton(text, localidad = '') {
@@ -76,7 +75,7 @@ window.TucuActivarGeo = (function () {
     return results;
   }
 
-  function attach(inputId) {
+  function attach(inputId, opts = {}) {
     const el = document.getElementById(inputId), dropdown = document.getElementById('act-geo-dropdown');
     const notice = document.getElementById('act-geo-height-notice'), badge = document.getElementById('act-geo-badge');
     const normEl = document.getElementById('act-dir-norm'), latEl = document.getElementById('act-dir-lat'), lngEl = document.getElementById('act-dir-lng');
@@ -84,6 +83,7 @@ window.TucuActivarGeo = (function () {
     let timer = null;
     const hide = () => { dropdown.classList.add('hidden'); dropdown.innerHTML = ''; };
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const getLoc = () => opts?.getLocalidad?.() || document.getElementById('act-localidad')?.value || '';
     const updateHeightNotice = () => { if (notice) notice.classList.toggle('hidden', !(el.value.trim().length >= 3 && !/\d+/.test(el.value.trim()))); };
     const clearVerified = () => { if (normEl) normEl.value = ''; if (latEl) latEl.value = ''; if (lngEl) lngEl.value = ''; badge?.classList.add('hidden'); };
     const selectItem = (item) => {
@@ -92,15 +92,16 @@ window.TucuActivarGeo = (function () {
       if (latEl) latEl.value = String(item.lat);
       if (lngEl) lngEl.value = String(item.lng);
       if (badge) { badge.textContent = `✓ Ubicación verificada (${Number(item.lat).toFixed(4)}, ${Number(item.lng).toFixed(4)})`; badge.classList.remove('hidden'); }
+      opts?.onSelect?.(item);
       hide(); updateHeightNotice();
     };
     el.addEventListener('input', () => {
       clearTimeout(timer); clearVerified(); updateHeightNotice();
       const v = el.value.trim(); if (v.length < 2) { hide(); return; }
       timer = setTimeout(async () => {
-        const items = await queryPhoton(v);
+        const items = await queryPhoton(v, getLoc());
         if (!items.length) { hide(); return; }
-        dropdown.innerHTML = items.map((it, i) => `<button type="button" data-geo-idx="${i}" class="w-full text-left px-3.5 py-2.5 text-xs text-[#1C1917] hover:bg-orange-50 hover:text-[#EA580C] border-b border-[#D5CEC2]/50 last:border-b-0 transition-colors cursor-pointer block">${esc(it.label)}</button>`).join('');
+        dropdown.innerHTML = items.map((it, i) => `<button type="button" data-geo-idx="${i}" class="w-full text-left px-3.5 py-2.5 text-xs text-[#1C1917] hover:bg-orange-50 hover:text-[#EA580C] border-b border-[#E2D8CB]/60 last:border-b-0 transition-colors cursor-pointer block">${esc(it.label)}</button>`).join('');
         dropdown.classList.remove('hidden');
         dropdown.querySelectorAll('[data-geo-idx]').forEach((btn, idx) => btn.addEventListener('mousedown', (e) => { e.preventDefault(); selectItem(items[idx]); }));
       }, 250);

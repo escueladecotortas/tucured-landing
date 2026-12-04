@@ -1,12 +1,12 @@
 // Archivo: public/js/empezar/empezar_media.js
-// Gestor de slots WebP persistentes en localStorage, moderación visual (AbortController 8000ms) y lista <= 8 MB (< 130L)
+// Gestor de slots WebP persistentes en localStorage (con logoBg), moderación visual y lista <= 8 MB (< 130L)
 
 window.TucuEmpezarMedia = (function () {
   const MAX_PRICELIST_BYTES = 8 * 1024 * 1024;
   const MEDIA_CACHE_KEY = 'tucu_empezar_media_v1';
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
   const store = {
-    logo: { file: null, url: '', kb: 0, width: 0, height: 0 },
+    logo: { file: null, url: '', kb: 0, width: 0, height: 0, logoBg: '#FFFFFF', logoSolid: false },
     cover: { file: null, url: '', kb: 0, width: 0, height: 0 },
     pricelist: { file: null, name: '', kb: 0 }
   };
@@ -42,7 +42,10 @@ window.TucuEmpezarMedia = (function () {
     if (slot !== 'logo' && slot !== 'cover') return;
     try {
       const cache = readMediaCache();
-      cache[slot] = { dataUrl: entry.url, kb: entry.kb || 0, width: entry.width || 0, height: entry.height || 0, name: entry.file?.name || `${slot}.webp` };
+      cache[slot] = {
+        dataUrl: entry.url, kb: entry.kb || 0, width: entry.width || 0, height: entry.height || 0,
+        name: entry.file?.name || `${slot}.webp`, logoBg: entry.logoBg || '#FFFFFF', logoSolid: Boolean(entry.logoSolid)
+      };
       localStorage.setItem(MEDIA_CACHE_KEY, JSON.stringify(cache));
     } catch {}
   }
@@ -64,7 +67,7 @@ window.TucuEmpezarMedia = (function () {
       const c = cache[slot];
       if (!c?.dataUrl || !/^data:image\//i.test(c.dataUrl)) return;
       const file = dataUrlToFile(c.dataUrl, c.name || `${slot}-comercio.webp`);
-      if (file) store[slot] = { file, url: c.dataUrl, kb: c.kb || 0, width: c.width || 0, height: c.height || 0 };
+      if (file) store[slot] = { file, url: c.dataUrl, kb: c.kb || 0, width: c.width || 0, height: c.height || 0, logoBg: c.logoBg || '#FFFFFF', logoSolid: Boolean(c.logoSolid) };
     });
     return { logo: Boolean(store.logo.url), cover: Boolean(store.cover.url) };
   }
@@ -95,14 +98,14 @@ window.TucuEmpezarMedia = (function () {
     const dataUrl = await fileToDataUrl(res.file);
     if (res?.url) { try { URL.revokeObjectURL(res.url); } catch {} }
     await moderateWebpFile(slot, dataUrl);
-    store[slot] = { file: res.file, url: dataUrl, kb: res.kb, width: res.width, height: res.height };
+    store[slot] = { file: res.file, url: dataUrl, kb: res.kb, width: res.width, height: res.height, logoBg: res.logoBg || '#FFFFFF', logoSolid: Boolean(res.logoSolid) };
     persistSlot(slot, store[slot]);
     return store[slot];
   }
 
   function clearMedia(slot) {
     removePersistedSlot(slot);
-    store[slot] = { file: null, url: '', kb: 0, width: 0, height: 0 };
+    store[slot] = { file: null, url: '', kb: 0, width: 0, height: 0, logoBg: '#FFFFFF', logoSolid: false };
   }
 
   function setPriceList(file) {
@@ -116,7 +119,7 @@ window.TucuEmpezarMedia = (function () {
 
   return {
     MEDIA_CACHE_KEY, setMedia, clearMedia, restoreFromStorage, clearStorage, setPriceList, clearPriceList,
-    getSlot: (slot) => store[slot] || { file: null, url: '', name: '', kb: 0, width: 0, height: 0 },
+    getSlot: (slot) => store[slot] || { file: null, url: '', name: '', kb: 0, width: 0, height: 0, logoBg: '#FFFFFF', logoSolid: false },
     getFiles: () => ({ logo: store.logo.file, cover: store.cover.file, pricelist: store.pricelist.file })
   };
 })();

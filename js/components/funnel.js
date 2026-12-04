@@ -4,8 +4,6 @@
 import { getFunnelMarkup } from './funnel_markup.js';
 import { TUCU_RED_PHONE, WA_FALLBACK_URL, LEVEL_NAMES } from '../utils/whatsapp_link.js';
 
-const EMPEZAR_SUPPORTED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios']);
-
 const RUBRO_SHORT_LABELS = {
   peluqueria: 'Peluquería',
   estetica: 'Estética',
@@ -35,15 +33,9 @@ function normalizeRubro(raw) {
   return '';
 }
 
-// Construye la URL hacia /empezar.html omitiendo rubros fuera del catálogo del wizard
-function buildLaunchHref(state) {
-  const params = new URLSearchParams();
-  if (state.plan) params.set('plan', state.plan);
-  if (state.rubro && EMPEZAR_SUPPORTED_RUBROS.has(state.rubro)) {
-    params.set('rubro', state.rubro);
-  }
-  const qs = params.toString();
-  return qs ? `/empezar.html?${qs}` : '/empezar.html';
+// Construye la URL limpia hacia /empezar.html sin arrastrar rubro ni plan previos
+function buildLaunchHref() {
+  return '/empezar.html';
 }
 
 function buildSelectionLabel(state) {

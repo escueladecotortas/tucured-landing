@@ -7,6 +7,11 @@
   directory = "netlify/functions"
 
 [[redirects]]
+  from = "/api/wa-activation"
+  to = "/.netlify/functions/wa-activation"
+  status = 200
+
+[[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
   status = 200

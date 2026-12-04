@@ -75,13 +75,13 @@
     }
 
     if (stepIndex === 10) {
-      const style = s.coverStyle || 'editorial';
+      const style = s.coverStyle || 'fullbleed';
       return {
         mood: 'idle',
         line: 'Elegí el estilo visual de tu portada, revisá cada detalle y activá tu Mes Fundador.',
-        advice: style === 'editorial' ? 'Probá Póster Cristal o Bento Boutique en 1 toque para ver cómo luce tu portada final.' : 'Cuando confirmes, tu portada y tu link quedan reservados para tu negocio.',
-        actionLabel: style === 'editorial' ? 'Probar Póster Cristal' : '',
-        apply: style === 'editorial' ? (api) => api?.setCoverStyle?.('poster') : null
+        advice: style === 'fullbleed' ? 'Probá Lámina Editorial, Póster Cristal o Bento Boutique en 1 toque para ver cómo luce tu portada final.' : 'Cuando confirmes, tu portada y tu link quedan reservados para tu negocio.',
+        actionLabel: style === 'fullbleed' ? 'Probar Póster Cristal' : '',
+        apply: style === 'fullbleed' ? (api) => api?.setCoverStyle?.('poster') : null
       };
     }
 

@@ -5,7 +5,7 @@ const IP_WINDOW_MS = 10 * 60 * 1000, IP_MAX_HITS = 2, PHONE_WINDOW_MS = 15 * 60 
 const FETCH_TIMEOUT_MS = 4000, RETRY_BACKOFF_MS = 2200, ALERT_DELAY_MS = 1000, FUNCTION_BUDGET_MS = 9000;
 const ipHits = new Map(), phoneHits = new Map();
 const PLAN_LABELS = { l1: 'Plan Turnos', l2: 'Plan Gestión', l3: 'Plan Equipos' };
-const RUBRO_LABELS = { peluqueria: 'Peluquería y Barbería', estetica: 'Estética y Spa', gastronomia: 'Gastronomía', deportes: 'Deportes y Canchas', salud: 'Salud y Consultorios', servicios: 'Servicios Profesionales' };
+const RUBRO_LABELS = { peluqueria: 'Peluquería y Barbería', estetica: 'Estética y Spa', deportes: 'Deportes y Canchas', salud: 'Salud y Consultorios', servicios: 'Servicios Profesionales' };
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const jsonRes = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });

@@ -1,12 +1,13 @@
 // Archivo: public/js/empezar_mp_brick.js
-// Carga diferida Mercado Pago SDK v2, montaje Payment Brick Sandbox, mp-process y retorno (?mp_return=1) (< 170L)
+// Mercado Pago SDK v2: persistencia previa (local_db_wizard + activations), returnOrigin y misma pestaña (< 175L)
 
 window.TucuEmpezarMpBrick = (function () {
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
   let sdkPromise = null;
   let brickCtrl = null;
 
-  const resolveEngineBase = () => (window.TUCU_ENGINE_URL ? String(window.TUCU_ENGINE_URL).replace(/\/$/, '') : DEFAULT_ENGINE);
+  const isLocalHost = () => typeof window !== 'undefined' && ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+  const resolveEngineBase = () => (window.TUCU_ENGINE_URL ? String(window.TUCU_ENGINE_URL).replace(/\/$/, '') : (isLocalHost() ? 'http://127.0.0.1:5006' : DEFAULT_ENGINE));
 
   async function fetchJsonTimeout(url, opts, ms) {
     const ctrl = new AbortController();
@@ -18,6 +19,11 @@ window.TucuEmpezarMpBrick = (function () {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async function persistBeforeMp(st) {
+    window.TucuEmpezarCheckoutUI?.saveWizardSnapshot?.(st);
+    await window.TucuEmpezarSubmit?.saveActivationDraft?.(st, { forceRemote: true });
   }
 
   function ensureSdkLoaded() {
@@ -51,17 +57,14 @@ window.TucuEmpezarMpBrick = (function () {
 
     try {
       const st = getState();
+      await persistBeforeMp(st);
+      const returnUrl = `${window.location.origin}/empezar.html?mp_return=1&slug=${encodeURIComponent(st.slug)}`;
       const [cfgRes, prefRes] = await Promise.all([
         fetchJsonTimeout(`${resolveEngineBase()}/api/payments/mp-config`, null, 15000),
         fetchJsonTimeout(`${resolveEngineBase()}/api/payments/mp-preference`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            slug: st.slug,
-            comercio: st.comercio,
-            plan: st.plan,
-            returnUrl: `${window.location.origin}/empezar.html?mp_return=1&slug=${encodeURIComponent(st.slug)}`
-          })
+          body: JSON.stringify({ slug: st.slug, comercio: st.comercio, plan: st.plan, returnUrl, returnOrigin: window.location.origin })
         }, 15000)
       ]);
       if (!cfgRes.ok || !cfgRes.data?.publicKey) throw new Error('Configuración de Mercado Pago no disponible.');
@@ -71,21 +74,9 @@ window.TucuEmpezarMpBrick = (function () {
       const mp = new window.MercadoPago(cfgRes.data.publicKey, { locale: 'es-AR' });
       const bricks = mp.bricks();
       brickCtrl = await bricks.create('payment', containerId, {
-        initialization: {
-          amount: Number(cfgRes.data.amount || prefRes.data.amount || 4999),
-          preferenceId: prefRes.data.preferenceId
-        },
+        initialization: { amount: Number(cfgRes.data.amount || prefRes.data.amount || 4999), preferenceId: prefRes.data.preferenceId },
         customization: {
-          visual: {
-            style: {
-              theme: 'default',
-              customVariables: {
-                baseColor: '#EA580C',
-                formBackgroundColor: '#FAF8F5',
-                textPrimaryColor: '#292524'
-              }
-            }
-          },
+          visual: { style: { theme: 'default', customVariables: { baseColor: '#EA580C', formBackgroundColor: '#FAF8F5', textPrimaryColor: '#292524' } } },
           paymentMethods: { creditCard: 'all', debitCard: 'all', mercadoPago: 'all' }
         },
         callbacks: {
@@ -96,36 +87,25 @@ window.TucuEmpezarMpBrick = (function () {
           },
           onSubmit: async ({ formData }) => {
             const cur = getState();
-            if (!cur.termsAccepted) {
-              onTermsMissing?.();
-              throw new Error('TERMS_REQUIRED');
-            }
+            if (!cur.termsAccepted) { onTermsMissing?.(); throw new Error('TERMS_REQUIRED'); }
             setStatus('Procesando tu activación...');
+            await persistBeforeMp(cur);
             const procRes = await fetchJsonTimeout(`${resolveEngineBase()}/api/payments/mp-process`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                ...formData,
-                formData,
-                slug: cur.slug,
-                comercio: cur.comercio,
-                plan: cur.plan,
+                ...formData, formData, slug: cur.slug, comercio: cur.comercio, plan: cur.plan,
                 coverId: cur.coverMode === 'custom' ? 'custom' : (cur.coverId || ''),
-                amount: Number(cfgRes.data.amount || 4999),
+                amount: Number(cfgRes.data.amount || 4999), returnOrigin: window.location.origin,
                 whatsapp: window.TucuEmpezarState?.toE164Whatsapp?.(cur.whatsapp) || cur.whatsapp,
-                termsAccepted: true,
-                termsAcceptedAt: cur.termsAcceptedAt,
-                termsVersion: cur.termsVersion || 'v1-2026'
+                termsAccepted: true, termsAcceptedAt: cur.termsAcceptedAt, termsVersion: cur.termsVersion || 'v1.2'
               })
             }, 15000);
-            if (procRes.status === 409 || procRes.data?.error === 'COVER_ALREADY_TAKEN') {
-              onCoverConflict?.();
-              throw new Error('COVER_ALREADY_TAKEN');
-            }
+            if (procRes.status === 409 || procRes.data?.error === 'COVER_ALREADY_TAKEN') { onCoverConflict?.(); throw new Error('COVER_ALREADY_TAKEN'); }
+            if (procRes.data?.redirectUrl || procRes.data?.initPoint) { window.location.assign(procRes.data.redirectUrl || procRes.data.initPoint); return; }
             if (!procRes.ok || !procRes.data?.approved) {
               const msg = procRes.data?.message || 'El pago no se aprobó. Revisá los datos o probá Transferencia.';
-              setStatus(msg);
-              throw new Error(msg);
+              setStatus(msg); throw new Error(msg);
             }
             setStatus('');
             await onApproved?.(procRes.data);
@@ -148,5 +128,5 @@ window.TucuEmpezarMpBrick = (function () {
     }
   }
 
-  return { mountPaymentBrick, unmount, checkReturnStatus };
+  return { mountPaymentBrick, unmount, checkReturnStatus, persistBeforeMp };
 })();

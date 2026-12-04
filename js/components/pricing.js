@@ -144,7 +144,7 @@ export function renderPricing(containerId = 'app-pricing') {
 
               <div class="pt-4 mt-auto">
                 <a
-                  href="/empezar.html?plan=${plan.id}"
+                  href="/empezar.html"
                   data-pricing-cta="${plan.id}"
                   data-pricing-num="${plan.levelNumber}"
                   class="wg-plan-cta w-full py-3.5 rounded-2xl font-headline font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"

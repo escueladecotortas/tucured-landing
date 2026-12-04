@@ -93,7 +93,7 @@ export const ShowcaseState = {
   getClientDemoUrl() { return buildClientDemoUrl(this.currentRubro); },
   getAdminDemoUrl() { return buildAdminDemoUrl(this.currentRubro, this.currentLevel); },
   getDemoUrl(overrideMode) { return (overrideMode || this.viewMode) === 'admin' ? this.getAdminDemoUrl() : this.getClientDemoUrl(); },
-  getActivateEmpezarUrl() { return `/empezar.html?plan=${encodeURIComponent(this.currentLevel)}&rubro=${encodeURIComponent(normalizeShowroomRubro(this.currentRubro))}`; },
+  getActivateEmpezarUrl() { return '/empezar.html'; },
   setRubro(raw) {
     this.currentRubro = normalizeShowroomRubro(raw);
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('tucured:rubro-selected', { detail: { rubro: this.currentRubro } }));

@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar/empezar_state.js
-// Estado central de /empezar.html: 11 pasos, 5 rubros, 4 beneficios por plan, piso/depto y E.164 (< 170L)
+// Estado central de /empezar.html: 11 pasos, 5 rubros, Sábados otro horario, logoBg y fullbleed default (< 185L)
 
 window.TucuEmpezarState = (function () {
   const RUBROS = [
@@ -28,22 +28,22 @@ window.TucuEmpezarState = (function () {
 
   const PLANS = [
     { id: 'l1', badge: 'Turnos', name: 'Plan Turnos', promo: '$4.999', regular: '$14.900/mes', bullets: [
-      'Portada exclusiva con tu link propio en .tucured.com.ar',
-      'Reservas simples desde el celular en 2 pasos',
-      'Cobro de señas directo a tu Alias con comprobante adjunto',
-      'Agenda diaria ordenada y avisos directos al cliente'
+      'App de turnos en 2 pasos con tu link propio en .tucured.com.ar',
+      'Seña directa a tu Alias o CBU configurable por servicio',
+      'Horarios partidos y feriados nacionales automáticos cada año',
+      'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes'
     ] },
     { id: 'l2', badge: 'Gestión', name: 'Plan Gestión', promo: '$4.999', regular: '$24.900/mes', bullets: [
       'Todo lo incluido en Plan Turnos',
-      'Ficha e historial completo de cada cliente',
-      'Bloqueos de feriados, vacaciones y turnos de mostrador',
-      'Organización de múltiples box, sillones o espacios'
+      'Cartera de clientes (CRM) con fichas, notas e importación de contactos',
+      'Bloqueo preventivo de teléfonos restringidos en reservas',
+      'Vacaciones, cierres puntuales e indicadores diarios de ocupación'
     ] },
     { id: 'l3', badge: 'Equipos', name: 'Plan Equipos', promo: '$4.999', regular: '$34.900/mes', bullets: [
       'Todo lo incluido en Plan Gestión',
-      'Agenda propia e independiente para cada profesional',
-      'Recordatorio automático por WhatsApp 2 hs antes del turno',
-      'Vista unificada del rendimiento y ocupación del equipo'
+      'Agenda múltiple por profesional o espacio físico (sillones, gabinetes, consultorios, canchas)',
+      'Horarios independientes por integrante con turno partido',
+      'Confirmación con liberación automática 2 hs antes del turno'
     ] }
   ];
 
@@ -112,8 +112,8 @@ window.TucuEmpezarState = (function () {
 
   function getPlanMeta(planId, rubro = '') {
     const p = PLANS.find((x) => x.id === normalizePlan(planId)) || PLANS[1];
-    if (p.id !== 'l3') return p;
-    const teamBullet = rubro === 'deportes' ? 'Agenda independiente para cada cancha o espacio' : 'Agenda propia e independiente para cada profesional';
+    if (p.id !== 'l3' || rubro !== 'deportes') return p;
+    const teamBullet = 'Agenda múltiple por profesor, cancha o espacio físico';
     return { ...p, bullets: [p.bullets[0], teamBullet, p.bullets[2], p.bullets[3]] };
   }
 
@@ -123,41 +123,53 @@ window.TucuEmpezarState = (function () {
       if ((st.open2 || '17:00') < (st.close1 || '13:00')) return 'El turno tarde debe comenzar después del cierre de la mañana.';
       if ((st.open2 || '17:00') >= (st.close2 || '21:00')) return 'En el turno tarde, la hora Hasta debe ser posterior a Desde.';
     }
+    if (st.horarioDias === 'lun_vie_sab_diff' && (st.satOpen || '09:00') >= (st.satClose || '13:00')) {
+      return 'En los sábados, la hora Hasta debe ser posterior a Desde.';
+    }
     return '';
   }
 
   function buildScheduleSummary(st) {
     const days = st.horarioDias || 'Lunes a sábado';
+    if (days === 'lun_vie_sab_diff') {
+      const lv = st.horarioModalidad === 'partido'
+        ? `Lun a vie ${st.open1 || '09:00'}–${st.close1 || '13:00'} y ${st.open2 || '17:00'}–${st.close2 || '21:00'}`
+        : `Lun a vie ${st.open1 || '09:00'}–${st.close1 || '20:00'}`;
+      return `${lv} · Sáb ${st.satOpen || '09:00'}–${st.satClose || '13:00'}`;
+    }
     if (st.horarioModalidad === 'partido') return `${days} · ${st.open1 || '09:00'} a ${st.close1 || '13:00'} y ${st.open2 || '17:00'} a ${st.close2 || '21:00'}`;
     return `${days} · ${st.open1 || '09:00'} a ${st.close1 || '20:00'}`;
   }
 
-  function createInitialState(search = (typeof window !== 'undefined' ? window.location.search : '')) {
-    const p = new URLSearchParams(search || ''), draft = window.TucuEmpezarMicroSteps?.loadDraft?.() || {}, hasQRub = p.has('rubro');
-    const rubro = hasQRub ? normalizeRubro(p.get('rubro')) : (draft.rubro || ''), rubroSelected = Boolean(hasQRub || (draft.rubroSelected && rubro));
+  function createInitialState() {
+    const draft = window.TucuEmpezarMicroSteps?.loadDraft?.() || {};
+    const rubro = draft.rubro || '', rubroSelected = Boolean(draft.rubroSelected && rubro);
     const specialties = Array.isArray(draft.specialties) ? draft.specialties : [];
-    const plan = normalizePlan(p.has('plan') ? p.get('plan') : (draft.plan || 'l2')), covKey = rubro || 'peluqueria';
-    const defCover = window.TucuEmpezarCovers?.getDefaultCoverForRubro?.(covKey), baseTheme = getAccentMeta(rubro, rubro);
-    const servicios = (!hasQRub && Array.isArray(draft.servicios) && draft.servicios.length) ? draft.servicios : (window.TucuEmpezarServicesStep?.getDefaultServices?.(covKey, specialties) || []);
+    const plan = normalizePlan(draft.plan || 'l2'), covKey = rubro || 'peluqueria';
+    const baseTheme = getAccentMeta(rubro, rubro);
+    const servicios = (Array.isArray(draft.servicios) && draft.servicios.length) ? draft.servicios : (window.TucuEmpezarServicesStep?.getDefaultServices?.(covKey, specialties) || []);
     return {
       step: Math.max(1, Math.min(11, Number(draft.step) || 1)), stepDir: 'next', returnToSummary: false,
       comercio: draft.comercio || '', slug: draft.slug || 'tu-comercio', slugTouched: Boolean(draft.slugTouched),
       slugCheck: { status: 'idle', slug: draft.slug || 'tu-comercio', suggestions: [] },
       rubro, rubroSelected, specialties, plan, tonoVoz: draft.tonoVoz || 'cercano',
-      bajada: (!hasQRub && typeof draft.bajada === 'string') ? draft.bajada.slice(0, 55) : '', previousBajada: draft.previousBajada || '', noTagline: Boolean(draft.noTagline),
-      phrasePage: Number(draft.phrasePage) || 0, aiSuggestion: '', aiHistory: [], keywords: Array.isArray(draft.keywords) ? draft.keywords : [],
-      bajadaManual: Boolean(draft.bajadaManual && !hasQRub), taglineFromAi: Boolean(draft.taglineFromAi && !hasQRub),
+      bajada: typeof draft.bajada === 'string' ? draft.bajada.slice(0, 55) : '', previousBajada: draft.previousBajada || '', noTagline: Boolean(draft.noTagline),
+      taglineTab: draft.taglineTab === 'ai' ? 'ai' : 'ideas', phrasePage: Number(draft.phrasePage) || 0,
+      aiSuggestion: '', aiHistory: [], keywords: Array.isArray(draft.keywords) ? draft.keywords : [],
+      bajadaManual: Boolean(draft.bajadaManual), taglineFromAi: Boolean(draft.taglineFromAi),
       aiLoading: false, aiFeedback: '', accent: draft.accent || rubro || 'default', accentMode: draft.accentMode || 'auto', customAccentHex: draft.customAccentHex || '',
       autoAccent: { bg: baseTheme.bg, hover: baseTheme.hover, text: '#FFFFFF', source: 'rubro' }, posterTone: draft.posterTone || 'dark',
-      coverId: draft.coverId || defCover?.id || '', coverMode: draft.coverMode || 'live', coverStyle: draft.coverStyle || 'editorial', previewMode: draft.previewMode || 'cover',
+      logoBg: draft.logoBg || '#FFFFFF', logoSolid: Boolean(draft.logoSolid), logoUploading: false,
+      coverId: draft.coverId || '', coverMode: draft.coverMode || 'live', coverStyle: draft.coverStyle || 'fullbleed', previewMode: draft.previewMode || 'cover',
       coverTouched: Boolean(draft.coverTouched), localidad: draft.localidad || 'San Miguel de Tucumán', direccion: draft.direccion || '', pisoDepto: draft.pisoDepto || '',
       direccionLat: draft.direccionLat || '', direccionLng: draft.direccionLng || '', geoVerified: Boolean(draft.geoVerified && draft.direccionLat && draft.direccionLng),
       horarioModalidad: draft.horarioModalidad || 'corrido', horarioDias: draft.horarioDias || 'Lunes a sábado',
       open1: draft.open1 || '09:00', close1: draft.close1 || '20:00', open2: draft.open2 || '17:00', close2: draft.close2 || '21:00',
-      servicios, serviciosTouched: Boolean(!hasQRub && draft.serviciosTouched), asistenciaCarga: draft.asistenciaCarga || '', pricelistError: '',
+      satOpen: draft.satOpen || '09:00', satClose: draft.satClose || '13:00', transferExpiresAt: Number(draft.transferExpiresAt) || 0,
+      servicios, serviciosTouched: Boolean(draft.serviciosTouched), asistenciaCarga: draft.asistenciaCarga || '', pricelistError: '',
       instagram: draft.instagram || '', titularNombre: draft.titularNombre || '', titularApellido: draft.titularApellido || '', whatsapp: draft.whatsapp || '',
       paymentMethod: draft.paymentMethod === 'mp' ? 'mp' : 'transfer', paymentStatus: draft.paymentStatus || '', shortActivarUrl: draft.shortActivarUrl || '',
-      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.1', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
+      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.2', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
     };
   }
 

@@ -1,176 +1,137 @@
 // Archivo: public/js/activar/activar_app.js
-// Orquestador Ficha Rápida v2: hidratación ?s=<slug>, Geo, Logo WebP, 7 Días, Servicios y FormData (< 190L)
+// Orquestador 3 Micro-Pasos Warm Glass de /activar.html: PIN visible toggle sin perder foco, herencia fiel y cierre (< 155L)
 
 (function () {
-  const D = () => window.TucuActivarData;
-  const M = () => window.TucuActivarMarkup;
-  const G = () => window.TucuActivarGeo;
-  const L = () => window.TucuActivarLogo;
-  const S = () => window.TucuActivarSchedule;
-  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  const D = () => window.TucuActivarData, S = () => window.TucuActivarSchedule;
+  const M = () => window.TucuActivarMarkup, Sub = () => window.TucuActivarSubmit;
+  const S12 = () => window.TucuActivarSteps12, S34 = () => window.TucuActivarSteps34;
 
-  const showErr = (msg) => {
+  let state = null;
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+  function showErr(msg) {
+    state.error = msg || '';
     const el = document.getElementById('activar-error');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.toggle('hidden', !msg);
-    if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  function collectServices() {
-    return [...document.querySelectorAll('.act-service-row')].map(row => ({
-      name: (row.querySelector('.act-srv-name')?.value || '').trim(),
-      price: Number(row.querySelector('.act-srv-price')?.value || 0),
-      duration: row.querySelector('.act-srv-dur')?.value || '30',
-      sena: Boolean(row.querySelector('.act-srv-sena')?.checked)
-    })).filter(s => s.name || s.price > 0);
+    if (el) { el.textContent = state.error; el.classList.toggle('hidden', !state.error); }
   }
 
-  function collectStaff() {
-    return [...document.querySelectorAll('.act-staff-row')].map(row => ({
-      name: (row.querySelector('.act-st-name')?.value || '').trim(),
-      spec: (row.querySelector('.act-st-spec')?.value || '').trim(),
-      sched: (row.querySelector('.act-st-sched')?.value || 'Horario general del local').trim()
-    })).filter(s => s.name || s.spec);
+  function validateStep(step) {
+    if (step === 1) {
+      if (!/^\d{4}$/.test(state.adminPin.trim())) return 'Definí un PIN numérico de exactamente 4 dígitos para tu Panel de Administración.';
+      if (state.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim())) return 'Si cargás un email, verificá que tenga un formato válido.';
+    }
+    if (step === 2) {
+      if (state.senaMode !== 'sin_sena' && (!Number(state.senaVal) || !state.alias.trim())) return 'Indicá el valor de la seña y tu Alias para recibir transferencias.';
+      if (!(state.paymentMethods || []).length) return 'Elegí al menos un medio de pago aceptado en tu local.';
+      const activeWa = Sub().getActiveWhatsapp(state);
+      if (!D().formatE164Ar(activeWa).e164) return 'Ingresá un número de WhatsApp válido de 10 dígitos (ej. 3815554321).';
+    }
+    if (step === 3 && state.plan === 'l3') {
+      const staff = (state.staff || []).filter((x) => x.name.trim());
+      if (!staff.length) return 'Cargá al menos 1 integrante en tu equipo para Plan Equipos.';
+    }
+    return '';
   }
 
-  function bindStaffList() {
-    const stList = document.getElementById('act-staff-list');
-    document.getElementById('btn-add-staff')?.addEventListener('click', () => {
-      if (!stList) return;
-      stList.insertAdjacentHTML('beforeend', M().renderStaffRow(stList.querySelectorAll('.act-staff-row').length, {}));
-    });
-    stList?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.btn-del-staff');
-      if (btn && stList.querySelectorAll('.act-staff-row').length > 1) btn.closest('.act-staff-row')?.remove();
-    });
+  function render() {
+    const mount = document.getElementById('activar-step-mount');
+    if (!mount || !state) return;
+    M().renderChrome(state);
+    if (state.submitted) { mount.innerHTML = S34().renderSuccess(state); return; }
+    const body = ({ 1: S12().renderStep1, 2: S12().renderStep2, 3: S34().renderStep3 }[state.step] || S12().renderStep1)(state);
+    const errHtml = `<p id="activar-error" class="${state.error ? '' : 'hidden '}text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2.5 mt-4" role="alert">${esc(state.error)}</p>`;
+    mount.innerHTML = body + errHtml + M().renderFooterNav(state);
   }
 
-  function syncSenaVisibility() {
-    document.getElementById('act-sena-fields-wrap')?.classList.toggle('hidden', val('act-sena-mode') === 'sin_sena');
+  function handleInput(e) {
+    const t = e.target; if (!t) return;
+    showErr('');
+    if (t.id === 'act-email') state.email = t.value;
+    else if (t.id === 'act-sena-val') state.senaVal = t.value;
+    else if (t.id === 'act-alias') state.alias = t.value;
+    else if (t.id === 'act-admin-pin') { state.adminPin = t.value.replace(/\D/g, '').slice(0, 4); t.value = state.adminPin; }
+    else if (t.id === 'act-cbu') { state.cbu = t.value.replace(/\D/g, '').slice(0, 22); t.value = state.cbu; }
+    else if (t.id === 'act-whatsapp') {
+      const info = D().formatE164Ar(t.value), badge = document.getElementById('act-wa-e164');
+      if (state.inheritedWhatsapp && state.useOtherWhatsapp) state.altWhatsapp = info.digits10;
+      else state.whatsapp = info.digits10;
+      if (badge) { badge.textContent = info.e164 || '+549...'; badge.className = `text-[11px] tabular-nums font-bold shrink-0 ${info.e164 ? 'text-emerald-700' : 'text-stone-400'}`; }
+    } else if (t.dataset.actStName !== undefined) state.staff[Number(t.dataset.actStName)].name = t.value;
+    else if (t.dataset.actStSpec !== undefined) state.staff[Number(t.dataset.actStSpec)].spec = t.value;
+    else if (t.dataset.actResName !== undefined) state.resources[Number(t.dataset.actResName)] = t.value;
   }
 
-  function buildValidatedPayload(slugVal = '') {
-    const d = D(), comercio = val('act-comercio'), nombreTitular = val('act-nombre-titular'), apellidoTitular = val('act-apellido-titular');
-    const email = val('act-email'), rubro = val('act-rubro'), localidad = val('act-localidad');
-    const direccion = val('act-dir-norm') || val('act-direccion'), sched = S().serializeSchedule(), srvs = collectServices();
-    const senaMode = val('act-sena-mode'), isNoSena = senaMode === 'sin_sena';
-    const senaVal = isNoSena ? '' : val('act-sena-val'), alias = isNoSena ? '' : val('act-alias'), cbu = isNoSena ? '' : val('act-cbu');
-    const pms = [...document.querySelectorAll('[data-act-pm]:checked')].map(el => el.dataset.actPm);
-    const waInfo = d.formatE164Ar(val('act-whatsapp')), plan = val('act-plan') || 'l2';
-    const spaceCfg = d.RUBRO_SPACE_CONFIG[rubro] || d.RUBRO_SPACE_CONFIG.servicios, staff = collectStaff();
+  function handleChange(e) {
+    const t = e.target; if (!t) return;
+    if (t.id === 'act-sena-mode') { state.senaMode = t.value; render(); }
+    else if (t.dataset.actSrvSena !== undefined) state.servicios[Number(t.dataset.actSrvSena)].sena = t.checked;
+    else if (t.dataset.actStSched !== undefined) state.staff[Number(t.dataset.actStSched)].sched = t.value;
+  }
 
-    if (!comercio) return { err: 'Ingresá el nombre comercial de tu local.' };
-    if (!nombreTitular) return { err: 'Ingresá el nombre del titular.' };
-    if (!apellidoTitular) return { err: 'Ingresá el apellido del titular.' };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { err: 'Ingresá un email válido para el local.' };
-    if (!val('act-direccion')) return { err: 'Ingresá la dirección física exacta del local.' };
-    if (!sched.valid) return { err: 'Dejá al menos un día abierto en los horarios del local.' };
-    if (srvs.length === 0 || srvs.some(s => !s.name || s.price <= 0)) return { err: 'Completá al menos 1 servicio con nombre y precio mayor a cero.' };
-    if (!isNoSena && (!Number(senaVal) || !alias)) return { err: 'Indicá el valor de la seña y tu Alias para recibir transferencias.' };
-    if (!waInfo.e164) return { err: 'Ingresá un número de WhatsApp válido de 10 dígitos (ej: 3815554321).' };
-    if (plan === 'l2' && Number(val('act-l2-spaces')) < 1) return { err: `Indicá la cantidad de ${spaceCfg.plural}.` };
-    if ((plan === 'l1' || plan === 'l2') && spaceCfg.needsCapacity && Number(val('act-cap-turno')) < 1) return { err: `Indicá ${spaceCfg.capLabel.toLowerCase()}.` };
-    if (plan === 'l3' && (staff.length === 0 || staff.some(s => !s.name))) return { err: 'Cargá al menos 1 profesional en el equipo para Plan Equipos.' };
-
-    return {
-      payload: {
-        'form-name': 'ficha-activacion-tucured', 'bot-field': '', slug: slugVal, comercio,
-        nombre_titular: nombreTitular, apellido_titular: apellidoTitular, email, instagram: val('act-instagram'),
-        rubro, localidad, direccion, direccion_referencia: val('act-dir-ref'),
-        direccion_lat: val('act-dir-lat'), direccion_lng: val('act-dir-lng'),
-        horarios_detalle: sched.text, intervalo_minutos: sched.intervalo,
-        servicios_detalle: srvs.map(s => `${s.name} | $${s.price} | ${s.duration} min | ${s.sena ? 'Con seña' : 'Sin seña'}`).join('\n'),
-        modalidad_sena: senaMode, valor_sena: senaVal, alias_pago: alias, cbu_cvu: cbu,
-        medios_pago: pms.join(', '), whatsapp_local: waInfo.e164, plan,
-        cantidad_espacios: plan === 'l2' ? val('act-l2-spaces') : '',
-        nombres_espacios: plan === 'l2' ? val('act-l2-names') : '',
-        capacidad_turno: (plan === 'l1' || plan === 'l2') && spaceCfg.needsCapacity ? val('act-cap-turno') : '',
-        profesionales_detalle: plan === 'l3' ? staff.map(s => `${s.name}${s.spec ? ` — ${s.spec}` : ''} (${s.sched})`).join('\n') : ''
+  async function handleClick(e) {
+    const el = e.target, b = (sel) => el.closest(sel);
+    if (b('#btn-toggle-pin')) {
+      e.preventDefault();
+      state.showPin = !state.showPin;
+      const inp = document.getElementById('act-admin-pin'), btn = document.getElementById('btn-toggle-pin');
+      if (inp) { inp.type = state.showPin ? 'text' : 'password'; inp.focus(); }
+      if (btn) btn.textContent = state.showPin ? 'Ocultar' : 'Ver';
+      return;
+    }
+    if (b('[data-act-wa-choice]')) {
+      state.useOtherWhatsapp = b('[data-act-wa-choice]').dataset.actWaChoice === 'other';
+      return render();
+    }
+    if (b('[data-act-pm]')) {
+      const pm = b('[data-act-pm]').dataset.actPm, cur = [...(state.paymentMethods || [])], idx = cur.indexOf(pm);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(pm);
+      state.paymentMethods = cur; return render();
+    }
+    if (b('[data-act-wa-mode]')) { state.waRemindersMode = b('[data-act-wa-mode]').dataset.actWaMode === 'manual' ? 'manual' : 'baileys'; return render(); }
+    if (b('[data-act-jump-step]')) {
+      const target = Math.max(1, Math.min(3, Number(b('[data-act-jump-step]').dataset.actJumpStep) || 1));
+      state.error = ''; state.step = target; window.scrollTo({ top: 0, behavior: 'auto' }); return render();
+    }
+    if (b('#btn-add-staff')) { state.staff.push({ name: '', spec: '', sched: 'Horario general del local' }); return render(); }
+    if (b('[data-act-st-del]')) { if (state.staff.length > 1) { state.staff.splice(Number(b('[data-act-st-del]').dataset.actStDel), 1); render(); } return; }
+    if (b('#btn-add-resource')) { state.resources.push(''); return render(); }
+    if (b('[data-act-res-del]')) { state.resources.splice(Number(b('[data-act-res-del]').dataset.actResDel), 1); render(); return; }
+    if (b('#btn-act-prev')) { state.error = ''; state.step = Math.max(1, state.step - 1); window.scrollTo({ top: 0, behavior: 'auto' }); return render(); }
+    if (b('#btn-act-next')) {
+      const err = validateStep(state.step); if (err) return showErr(err);
+      state.error = ''; state.step = Math.min(3, state.step + 1); window.scrollTo({ top: 0, behavior: 'auto' }); return render();
+    }
+    if (b('#btn-activar-submit')) {
+      if (state.submitting) return;
+      const err = validateStep(1) || validateStep(2) || validateStep(3);
+      if (err) return showErr(err);
+      state.submitting = true; state.error = ''; render();
+      try {
+        const res = await Sub().submitActivation(state);
+        state.submitting = false; state.submitted = true; state.waResult = res.waResult;
+        window.scrollTo({ top: 0, behavior: 'auto' }); render(); M().launchConfetti();
+      } catch (ex) {
+        state.submitting = false; showErr(ex?.message || 'No pudimos guardar tu ficha. Intentá nuevamente.'); render();
       }
-    };
+    }
   }
 
   async function init() {
-    const root = document.getElementById('activar-form-root'), succRoot = document.getElementById('activar-success-root');
-    if (!root || !D() || !M() || !G() || !L() || !S()) return;
-    const qp = new URLSearchParams(window.location.search);
-    const shortSlug = (qp.get('s') || qp.get('slug') || '').trim();
-    const remote = shortSlug ? await D().fetchRemoteActivation(shortSlug) : null;
-    const prefill = D().resolvePrefillData(window.location.search, remote);
-    root.innerHTML = M().renderForm(prefill);
-
-    const srvList = document.getElementById('act-services-list');
-    if (srvList && Array.isArray(prefill.servicios) && prefill.servicios.length > 0) {
-      srvList.innerHTML = prefill.servicios.map((s, idx) => M().renderServiceRow(idx, {
-        name: s.name || s.nombre || '', price: s.price ?? s.precio ?? '', duration: Number(s.duration ?? s.duracion ?? 30) || 30, sena: s.sena !== false
-      })).join('');
-    }
-
-    G().attach('act-direccion');
-    L().mount(document.getElementById('act-logo-mount'));
-    S().mount(document.getElementById('act-schedule-mount'), prefill.horario);
-    syncSenaVisibility();
-    bindStaffList();
-
-    document.getElementById('btn-add-service')?.addEventListener('click', () => {
-      if (srvList) srvList.insertAdjacentHTML('beforeend', M().renderServiceRow(srvList.querySelectorAll('.act-service-row').length, {}));
-    });
-    srvList?.addEventListener('click', (e) => {
-      const btn = e.target.closest('.btn-del-srv');
-      if (btn && srvList.querySelectorAll('.act-service-row').length > 1) btn.closest('.act-service-row')?.remove();
-    });
-
-    document.getElementById('act-rubro')?.addEventListener('change', (e) => {
-      const box = document.getElementById('act-block5-body');
-      if (box) { box.innerHTML = M().renderBlock5Body(val('act-plan') || prefill.plan, e.target.value); bindStaffList(); }
-    });
-    document.getElementById('act-sena-mode')?.addEventListener('change', syncSenaVisibility);
-    document.getElementById('act-cbu')?.addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 22); });
-    document.getElementById('act-whatsapp')?.addEventListener('input', (e) => {
-      const info = D().formatE164Ar(e.target.value), badge = document.getElementById('act-wa-e164');
-      if (badge) { badge.textContent = info.e164 || '+549...'; badge.className = `text-[11px] tabular-nums font-bold shrink-0 ${info.e164 ? 'text-emerald-700' : 'text-stone-400'}`; }
-    });
-
-    const form = document.getElementById('activar-live-form'), submitBtn = document.getElementById('btn-activar-submit');
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault(); showErr('');
-      const { err, payload } = buildValidatedPayload(prefill.slug || shortSlug);
-      if (err) return showErr(err);
-
-      const formData = new FormData();
-      const senderName = `${payload.comercio || ''} — ${payload.nombre_titular || ''} ${payload.apellido_titular || ''}`.replace(/\s+/g, ' ').trim();
-      formData.append('form-name', 'ficha-activacion-tucured');
-      formData.append('name', senderName);
-      Object.entries(payload).forEach(([k, v]) => {
-        if (k === 'form-name' || k === 'name' || k === 'bot-field' || k === 'slug') return;
-        formData.append(k, v ?? '');
-      });
-      const logoFile = L().getLogoFile();
-      if (logoFile) formData.append('logo_archivo', logoFile, logoFile.name);
-      window.__lastActivarFormData = formData;
-
-      const isLocal = !window.__forceRemoteActivar && ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
-      if (isLocal) {
-        console.info('[TucuRed Activar Local FormData]', { ...payload, logo_archivo: logoFile ? `${logoFile.name} (${Math.round(logoFile.size / 1024)} KB, ${logoFile.type})` : null });
-      } else {
-        if (submitBtn) submitBtn.disabled = true;
-        try {
-          const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 5000);
-          const res = await fetch('/', { method: 'POST', body: formData, signal: ctrl.signal });
-          clearTimeout(tm);
-          const respText = await res.text();
-          if (!res.ok || !respText.includes('NETLIFY_FORM_ACCEPTED')) throw new Error(`Netlify no confirmó la recepción (HTTP ${res.status})`);
-        } catch (ex) {
-          console.error('[TucuRed Activar] Error Netlify Forms:', ex);
-          if (submitBtn) submitBtn.disabled = false;
-          return showErr('No pudimos confirmar el envío en el servidor. Verificá tu conexión e intentá nuevamente.');
-        }
-        if (submitBtn) submitBtn.disabled = false;
-      }
-      root.classList.add('hidden');
-      if (succRoot) { succRoot.classList.remove('hidden'); succRoot.innerHTML = M().renderSuccessCard(payload, D().buildWhatsAppConfirmUrl(payload)); }
-    });
+    const qp = new URLSearchParams(window.location.search), slug = (qp.get('s') || qp.get('slug') || '').trim();
+    const remote = slug ? await D().fetchRemoteActivation(slug) : null;
+    const pre = D().resolvePrefillData(window.location.search, remote);
+    state = {
+      ...pre, step: 1, showPin: true, useOtherWhatsapp: !pre.inheritedWhatsapp, altWhatsapp: '',
+      submitting: false, submitted: false, error: '',
+      days: S().createDaysFromPrefill(pre.schedule), intervalo: pre.schedule?.intervalo || '30',
+      servicios: pre.servicios.map((x) => ({ ...x })), staff: pre.staff.map((x) => ({ ...x })), resources: [...(pre.resources || [])]
+    };
+    const mount = document.getElementById('activar-step-mount');
+    mount?.addEventListener('input', handleInput);
+    mount?.addEventListener('change', handleChange);
+    mount?.addEventListener('click', handleClick);
+    window.TucuActivarApp = { getState: () => state, render, validateStep };
+    render();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

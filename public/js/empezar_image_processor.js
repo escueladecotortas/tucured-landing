@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar_image_processor.js
-// Validador de resolución mínima y compresor universal (JPG/PNG/WebP -> WebP <= 120 KB) (< 115L)
+// Validador de resolución mínima, detección automática de fondo de logo y compresor WebP <= 120 KB (< 120L)
 
 window.TucuEmpezarImageProcessor = (function () {
   const MAX_RAW_BYTES = 8 * 1024 * 1024;
@@ -23,6 +23,30 @@ window.TucuEmpezarImageProcessor = (function () {
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  function detectLogoBg(img) {
+    try {
+      const size = 64, c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+      const pts = [], corners = [[0, 0], [size - 4, 0], [0, size - 4], [size - 4, size - 4]];
+      corners.forEach(([sx, sy]) => {
+        const d = ctx.getImageData(sx, sy, 4, 4).data;
+        for (let i = 0; i < d.length; i += 4) pts.push([d[i], d[i + 1], d[i + 2], d[i + 3]]);
+      });
+      const n = pts.length || 1;
+      const avg = pts.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n, a[2] + p[2] / n, a[3] + p[3] / n], [0, 0, 0, 0]);
+      const maxDiff = pts.reduce((m, p) => Math.max(m, Math.abs(p[0] - avg[0]), Math.abs(p[1] - avg[1]), Math.abs(p[2] - avg[2])), 0);
+      const lum = 0.299 * avg[0] + 0.587 * avg[1] + 0.114 * avg[2];
+      if (avg[3] < 200 || lum > 235 || maxDiff > 38) return { logoBg: '#FFFFFF', logoSolid: false };
+      const hex = '#' + [avg[0], avg[1], avg[2]].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+      return { logoBg: hex, logoSolid: true };
+    } catch {
+      return { logoBg: '#FFFFFF', logoSolid: false };
+    }
   }
 
   function renderScaledBlob(img, width, height, quality) {
@@ -57,6 +81,7 @@ window.TucuEmpezarImageProcessor = (function () {
       throw new Error(`Tu ${rule.label} mide ${w}x${h} px y se vería pixelado. Usá una imagen de al menos ${rule.minW}x${rule.minH} px.`);
     }
 
+    const bgInfo = slot === 'logo' ? detectLogoBg(img) : { logoBg: '#FFFFFF', logoSolid: false };
     let scale = Math.min(1, rule.maxSide / Math.max(w, h));
     let bestBlob = null;
 
@@ -76,9 +101,11 @@ window.TucuEmpezarImageProcessor = (function () {
       url: URL.createObjectURL(webp),
       kb: Math.max(1, Math.round(webp.size / 1024)),
       width: w,
-      height: h
+      height: h,
+      logoBg: bgInfo.logoBg,
+      logoSolid: bgInfo.logoSolid
     };
   }
 
-  return { SLOT_RULES, MAX_OUTPUT_BYTES, processImage };
+  return { SLOT_RULES, MAX_OUTPUT_BYTES, detectLogoBg, processImage };
 })();

@@ -1,9 +1,10 @@
 // Archivo: public/js/empezar_checkout_ui.js
-// Paso 10 Activación: selector de Estilo Visual, mini-preview móvil, modal interno T&C v1.1 y botón esmeralda (< 170L)
+// Paso 10 Activación: 4 Estilos Visuales, mini-preview móvil, snapshot completo para /activar.html y T&C v1.2 (< 165L)
 
 window.TucuEmpezarCheckoutUI = (function () {
   const CHECKOUT = { pricePromo: '$4.999 ARS primer mes', alias: 'tucured', titular: 'Leonardo Laricchiuta', mpUrl: 'https://mpago.la/2CTGHu2' };
   const STYLES = [
+    { id: 'fullbleed', label: 'Fondo Completo' },
     { id: 'editorial', label: 'Lámina Editorial' },
     { id: 'poster', label: 'Póster Cristal' },
     { id: 'bento', label: 'Bento Boutique' }
@@ -14,21 +15,34 @@ window.TucuEmpezarCheckoutUI = (function () {
     const S = window.TucuEmpezarState;
     const cover = window.TucuEmpezarCovers?.getCoverById?.(st.coverId) || window.TucuEmpezarCovers?.getDefaultCoverForRubro?.(st.rubro || 'peluqueria');
     const effAccent = S?.getEffectiveAccent?.(st);
-    const fullAddr = `${(st.direccion || '').trim()}${st.pisoDepto?.trim() ? ', ' + st.pisoDepto.trim() : ''}`;
-    const servicios = window.TucuEmpezarServicesStep?.cleanServices?.(st.servicios) || [];
+    const dir = (st.direccion || '').trim(), ref = (st.pisoDepto || '').trim();
+    const isSplit = st.horarioModalidad === 'partido', satEnabled = st.horarioDias === 'lun_vie_sab_diff';
+    const open1 = st.open1 || '09:00', close1 = st.close1 || (isSplit ? '13:00' : '20:00');
+    const open2 = isSplit ? (st.open2 || '17:00') : '', close2 = isSplit ? (st.close2 || '21:00') : '';
+    const satOpen = satEnabled ? (st.satOpen || '09:00') : '', satClose = satEnabled ? (st.satClose || '13:00') : '';
+    const summary = S?.buildScheduleSummary?.(st) || '';
+    const sendServicesByWa = st.asistenciaCarga === 'whatsapp_email';
+    const services = sendServicesByWa ? [] : (window.TucuEmpezarServicesStep?.cleanServices?.(st.servicios) || []);
+    const nombreTit = (st.titularNombre || '').trim(), apellidoTit = (st.titularApellido || '').trim();
+    const wa = S?.toE164Whatsapp?.(st.whatsapp) || (st.whatsapp || '').trim();
+    const coverId = st.coverMode === 'custom' ? 'custom' : (st.coverMode === 'temp' ? st.coverId : (cover?.id || st.coverId || ''));
+    const coverStyle = st.coverStyle || 'fullbleed', logoBg = st.logoBg || '#FFFFFF';
+
     return {
-      comercio: (st.comercio || '').trim(), nombre: (st.comercio || '').trim(),
-      rubro: st.rubro || 'peluqueria', specialties: st.specialties || [],
-      plan: st.plan || 'l2', level: st.plan || 'l2',
+      slug: (st.slug || '').trim(), comercio: (st.comercio || '').trim(), nombre: nombreTit, apellido: apellidoTit,
+      titularNombre: nombreTit, titularApellido: apellidoTit, titular_nombre: nombreTit, titular_apellido: apellidoTit,
+      rubro: st.rubro || 'peluqueria', specialties: st.specialties || [], plan: st.plan || 'l2', level: st.plan || 'l2',
+      localidad: (st.localidad || '').trim(), direccion: dir, direccionRef: ref, pisoDepto: ref, piso_depto: ref,
+      whatsapp: wa, instagram: (st.instagram || '').trim(),
+      logoBg, logo_bg: logoBg, logoSolid: Boolean(st.logoSolid), logo_solid: Boolean(st.logoSolid),
+      coverId, cover_id: coverId, coverStyle, cover_style: coverStyle,
       bajada: (st.bajada || '').trim(), accent: effAccent?.bg || '#EA580C', accent_mode: st.accentMode || 'auto',
-      cover_id: st.coverMode === 'custom' ? 'custom' : (st.coverMode === 'temp' ? st.coverId : (cover?.id || st.coverId || '')),
-      cover_style: st.coverStyle || 'editorial',
-      slug: (st.slug || '').trim(), localidad: (st.localidad || '').trim(), direccion: fullAddr, piso_depto: (st.pisoDepto || '').trim(),
-      horario: st.horarioModalidad === 'partido' ? 'cortado' : 'corrido', horario_resumen: S?.buildScheduleSummary?.(st) || '',
-      servicios: st.asistenciaCarga === 'whatsapp_email' ? [] : servicios, asistencia_carga: st.asistenciaCarga || '',
-      titular_nombre: (st.titularNombre || '').trim(), titular_apellido: (st.titularApellido || '').trim(),
-      whatsapp: S?.toE164Whatsapp?.(st.whatsapp) || (st.whatsapp || '').trim(), instagram: (st.instagram || '').trim(),
-      payment_method: st.paymentMethod || 'transfer', terms_version: st.termsVersion || 'v1.1', terms_accepted_at: st.termsAcceptedAt || '',
+      sendServicesByWa, services, servicios: services, asistenciaCarga: st.asistenciaCarga || '', asistencia_carga: st.asistenciaCarga || '',
+      schedule: { mode: isSplit ? 'partido' : 'corrido', days: st.horarioDias || 'Lunes a sábado', open1, close1, open2, close2, satEnabled, satOpen, satClose, summary },
+      horario: isSplit ? 'cortado' : 'corrido', horario_dias: st.horarioDias || 'Lunes a sábado',
+      open1, close1, open2, close2, sat_open: satOpen, sat_close: satClose, horario_resumen: summary,
+      transfer_expires_at: st.transferExpiresAt || 0, payment_method: st.paymentMethod || 'transfer',
+      terms_version: st.termsVersion || 'v1.2', terms_accepted_at: st.termsAcceptedAt || '',
       fromEmpezar: true, updatedAt: new Date().toISOString()
     };
   }
@@ -43,9 +57,14 @@ window.TucuEmpezarCheckoutUI = (function () {
   async function copyAlias(btnEl) {
     let copied = false;
     try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(CHECKOUT.alias); copied = true; } } catch {}
-    if (!copied) { try { const inp = document.getElementById('emp-checkout-alias'); if (inp) { inp.select(); document.execCommand('copy'); } } catch {} }
+    if (!copied) {
+      try {
+        const tmp = document.createElement('textarea'); tmp.value = CHECKOUT.alias; tmp.style.position = 'fixed'; tmp.style.opacity = '0';
+        document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); document.body.removeChild(tmp);
+      } catch {}
+    }
     const labelEl = btnEl?.querySelector?.('[data-copy-label]') || document.getElementById('emp-copy-alias-label');
-    if (labelEl) { labelEl.textContent = 'Alias copiado'; setTimeout(() => { if (document.body.contains(labelEl)) labelEl.textContent = 'Copiar Alias'; }, 2200); }
+    if (labelEl) { labelEl.textContent = '¡Alias copiado!'; setTimeout(() => { if (document.body.contains(labelEl)) labelEl.textContent = 'Copiar Alias'; }, 2200); }
   }
 
   function summaryRow(lbl, val, stepTarget) {
@@ -61,14 +80,14 @@ window.TucuEmpezarCheckoutUI = (function () {
     const srvTxt = st.asistenciaCarga === 'whatsapp_email' ? 'Envío de lista por WhatsApp' : `${cleanSrvs.length} ${cleanSrvs.length === 1 ? 'servicio inicial' : 'servicios iniciales'}`;
     const addrTxt = `${st.direccion || ''}${st.pisoDepto?.trim() ? `, ${st.pisoDepto.trim()}` : ''}, ${st.localidad || ''}`;
     const covTxt = st.coverMode === 'custom' ? 'Foto propia' : (st.coverMode === 'temp' ? 'Portada temporal' : 'Portada exclusiva');
-    const curStyle = st.coverStyle || 'editorial';
-    const styleNames = { editorial: 'Lámina Editorial', poster: 'Póster Cristal', bento: 'Bento Boutique' };
+    const curStyle = st.coverStyle || 'fullbleed';
+    const styleNames = { fullbleed: 'Fondo Completo', editorial: 'Lámina Editorial', poster: 'Póster Cristal', bento: 'Bento Boutique' };
     const isMp = st.paymentMethod === 'mp';
 
     const styleChips = STYLES.map((s) => `<button type="button" data-emp-cover-style="${s.id}" aria-pressed="${curStyle === s.id}" class="px-2.5 py-2.5 rounded-2xl text-[11px] sm:text-xs font-bold cursor-pointer ${curStyle === s.id ? 'wg-option-active' : 'wg-option'}">${esc(s.label)}</button>`).join('');
     const styleSection = `<div id="emp-step10-style-selector" class="p-3.5 rounded-2xl bg-white/80 border border-[#E2D8CB] space-y-2.5">
       <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-stone-900">Estilo visual de tu portada</span><span class="text-[11px] font-semibold text-stone-500">1 toque para comparar</span></div>
-      <div class="grid grid-cols-3 gap-2">${styleChips}</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${styleChips}</div>
       <div class="lg:hidden flex justify-center pt-1">
         <div class="emp-mini-phone-shell">
           <div id="emp-step10-mobile-style-preview" class="emp-mini-phone-canvas"></div>
@@ -80,7 +99,7 @@ window.TucuEmpezarCheckoutUI = (function () {
       summaryRow('Negocio', st.comercio, 1),
       summaryRow('Link de reservas', `https://${st.slug}.tucured.com.ar`, 8),
       summaryRow('Plan elegido', plan.name, 8),
-      summaryRow('Rubro y portada', `${rub.short}${st.specialties?.length ? ' · ' + st.specialties.join(', ') : ''} · ${covTxt} (${styleNames[curStyle] || 'Lámina Editorial'})`, 3),
+      summaryRow('Rubro y portada', `${rub.short}${st.specialties?.length ? ' · ' + st.specialties.join(', ') : ''} · ${covTxt} (${styleNames[curStyle] || 'Fondo Completo'})`, 3),
       summaryRow('Dirección', addrTxt, 6),
       summaryRow('Horarios', S.buildScheduleSummary(st), 6),
       summaryRow('Servicios', srvTxt, 7),
@@ -89,14 +108,9 @@ window.TucuEmpezarCheckoutUI = (function () {
 
     const transferCard = `
       <div id="emp-transfer-panel" class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E2D8CB] space-y-3">
-        <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-stone-900">Transferencia Directa</span><span class="text-[11px] font-bold text-emerald-700">Reserva por 24 hs</span></div>
-        <div class="flex gap-1.5">
-          <input id="emp-checkout-alias" type="text" readonly value="${esc(CHECKOUT.alias)}" class="w-full min-w-0 px-3 py-2 rounded-xl bg-white border border-[#E2D8CB] text-xs font-bold text-stone-900 tabular-nums outline-none" />
-          <button type="button" id="btn-emp-copy-alias" class="wg-btn-secondary px-3 py-2 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"><span id="emp-copy-alias-label" data-copy-label="1">Copiar Alias</span></button>
-        </div>
-        <p class="text-[11px] text-stone-600">Titular: <strong class="text-stone-900">${esc(CHECKOUT.titular)}</strong>. Al confirmar reservás tu diseño y link por 24 hs para enviar el comprobante.</p>
+        <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-stone-900">Reservá tu diseño y link por 24 hs</span><span class="text-[11px] font-bold text-emerald-700">Reserva por 24 hs</span></div>
+        <p class="text-xs text-stone-600 leading-relaxed">Al confirmar, guardamos tu portada exclusiva y tu link durante 24 horas y te enviamos un WhatsApp automático con el Alias <strong class="text-stone-900">${esc(CHECKOUT.alias)}</strong> para que puedas transferir desde tu billetera y mandarnos el comprobante directo en ese mismo chat.</p>
         <div class="space-y-1.5 pt-1">
-          <p class="text-[11px] font-semibold text-emerald-800 text-center">Último paso para completar tu reserva</p>
           <button type="button" id="btn-empezar-submit" ${st.submitting ? 'disabled' : ''} class="wg-btn-emerald w-full py-3.5 px-4 rounded-2xl text-sm font-bold cursor-pointer">${st.submitting ? 'Confirmando reserva...' : 'Confirmar y reservar mi App'}</button>
         </div>
       </div>`;

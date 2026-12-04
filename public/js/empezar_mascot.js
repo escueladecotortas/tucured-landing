@@ -26,8 +26,8 @@
   function renderDock(container) {
     if (!container) return;
     container.innerHTML = `
-      <div class="wg-card rounded-3xl px-4 py-3.5 flex items-center gap-3 sm:gap-4">
-        <div id="tucu-mascot-anchor" class="w-[74px] h-[74px] sm:w-[92px] sm:h-[92px] shrink-0 relative"></div>
+      <div id="lumi-dock-shell" class="emp-lumi-free px-1 py-1 flex items-center gap-3 sm:gap-4">
+        <div id="tucu-mascot-anchor" data-lumi-visual="dock" class="emp-lumi-visual w-[78px] h-[78px] sm:w-[96px] sm:h-[96px] shrink-0" aria-hidden="true"></div>
         <div class="min-w-0 flex-1 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#EA580C]">LUMI · TU GUÍA TUCURED</span>
@@ -114,6 +114,7 @@
     const dockMount = document.getElementById('empezar-mascot-mount');
     const already = sessionStorage.getItem(SESSION_INTRO_KEY) === '1';
     if (hasSavedDraft || already || !stepMountEl) {
+      stepMountEl?.classList.remove('is-lumi-intro');
       dockMount?.classList.remove('hidden');
       global.TucuMascotStage?.setClip('idle', { anchor: 'header' });
       onFinish?.();
@@ -121,19 +122,25 @@
     }
     sessionStorage.setItem(SESSION_INTRO_KEY, '1');
     dockMount?.classList.add('hidden');
+    stepMountEl.classList.add('is-lumi-intro');
     stepMountEl.innerHTML = `
-      <div id="lumi-intro-stage-anchor" class="wg-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center space-y-4">
-        <div id="lumi-intro-media-slot" class="w-36 h-36 sm:w-44 sm:h-44 mx-auto relative lumi-intro-emerge"></div>
+      <div id="lumi-intro-stage-anchor" class="emp-lumi-free py-4 sm:py-6 flex flex-col items-center text-center space-y-4">
+        <div id="lumi-intro-media-slot" data-lumi-visual="intro" class="emp-lumi-visual w-[256px] h-[144px] sm:w-[320px] sm:h-[180px] mx-auto" aria-hidden="true"></div>
         <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#EA580C]">LUMI · TU GUÍA TUCURED</span>
         <h2 class="font-headline font-extrabold text-xl sm:text-2xl text-stone-900">¡Hola! Soy Lumi, tu guía en Tucu Red</h2>
         <p class="text-sm text-stone-600 max-w-md">Te acompaño paso a paso a diseñar tu App de turnos mientras la ves cobrar vida en tu celular.</p>
         <button type="button" id="btn-skip-lumi-intro" class="wg-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold cursor-pointer">Empezar ahora</button>
       </div>`;
-    global.TucuMascotStage?.setClip('intro', { anchor: 'center' });
     let finished = false;
+    global.TucuMascotStage?.setClip('intro', {
+      anchor: 'center',
+      holdMs: 2000,
+      onEnded: () => { if (!finished) global.TucuMascotStage?.setClip('idle', { anchor: 'center' }); }
+    });
     const finish = () => {
       if (finished) return;
       finished = true;
+      stepMountEl.classList.remove('is-lumi-intro');
       dockMount?.classList.remove('hidden');
       stepMountEl.classList.add('tucu-step-enter');
       global.TucuMascotStage?.setClip('idle', { anchor: 'header' });

@@ -3,95 +3,73 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ficha Rápida de Configuración — TucuRed</title>
-  <meta name="description" content="Completá los datos operativos de tu comercio para dejar listo tu Turnero Web y Panel de Control TucuRed." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Activar tu App — TucuRed</title>
+  <meta name="description" content="Completá estos 3 pasos breves para dejar listo tu Turnero Web y Panel de Control TucuRed." />
   <link rel="icon" type="image/svg+xml" href="/assets/tucu_red_logo.svg" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/empezar_mascot.css" />
+  <link rel="stylesheet" href="/css/activar_wizard.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #FAF7F2; color: #1C1917; }
-    h1, h2, h3, .font-title { font-family: 'Outfit', system-ui, sans-serif; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    select.tucu-clean-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased">
-  <header class="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#D5CEC2]">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="/" class="flex items-center gap-2.5 min-w-0">
-        <img src="/assets/tucu_red_logo.svg" alt="TucuRed" class="h-8 sm:h-9 w-auto object-contain shrink-0" />
-        <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-orange-50 text-[#EA580C] border border-orange-200 truncate">
-          Ficha Rápida de Configuración
-        </span>
+<body class="wg-shell min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
+  <header class="sticky top-0 z-30 border-b border-[#E2D8CB] bg-[#FAF8F5]/92 backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <a href="/" aria-label="TucuRed — Inicio" class="flex items-center gap-2.5 min-w-0 shrink-0">
+        <img src="/assets/tucu_red_logo.svg" alt="TucuRed" class="h-8 sm:h-9 w-auto object-contain" />
       </a>
-      <a href="/" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 border border-[#D5CEC2] text-xs font-bold text-[#1C1917] transition-colors shrink-0">
-        ← Volver a tucured.ar
+      <span id="act-header-step-pill" class="wg-pill px-3 py-1 rounded-full text-[11px] font-extrabold text-stone-800 tabular-nums">Paso 1 de 3</span>
+      <a href="/" class="text-xs font-semibold text-stone-600 hover:text-stone-900 inline-flex items-center gap-1 shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span class="hidden sm:inline">Volver a tucured.ar</span><span class="sm:hidden">Web</span>
       </a>
     </div>
   </header>
 
-  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1">
-    <div class="mb-6 space-y-1.5">
-      <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">Puesta en Marcha Guiada</span>
-      <h1 class="font-title text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">
-        Configurá los datos reales de tu local
-      </h1>
-      <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-        Completá estos 5 pasos breves para que nuestro equipo deje listo tu Turnero Web y Panel de Control con tus horarios, servicios y reglas de cobro.
-      </p>
-    </div>
-
-    <div id="activar-form-root"></div>
-    <div id="activar-success-root" class="hidden"></div>
+  <main class="max-w-3xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-1 space-y-4">
+    <div id="activar-lumi-mount"></div>
+    <div id="activar-progress-mount"></div>
+    <section id="activar-step-mount" class="wg-card rounded-3xl p-5 sm:p-7"></section>
   </main>
 
-  <footer class="py-5 px-4 text-center text-[11px] text-stone-500 border-t border-[#D5CEC2] bg-white">
-    © 2026 Tucu Red — Tucumán, Argentina · <a href="/terminos.html" class="text-[#EA580C] hover:underline font-semibold">Términos y Condiciones</a>
+  <footer class="py-5 px-4 text-center text-[11px] text-stone-500 border-t border-[#E2D8CB]/80 bg-[#FAF8F5]/80">
+    © 2026 Tucu Red — Tucumán, Argentina · <a href="/terminos.html" target="_blank" rel="noopener" class="text-[#EA580C] hover:underline font-semibold">Términos y Condiciones</a>
   </footer>
 
   <!-- Definición Estática Oculta para Detección de Netlify Forms en Build -->
   <form name="ficha-activacion-tucured" method="POST" action="/activar-ok.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
     <input type="hidden" name="form-name" value="ficha-activacion-tucured" />
     <input type="text" name="bot-field" />
-    <input type="text" name="name" />
-    <input type="text" name="comercio" />
-    <input type="text" name="nombre_titular" />
-    <input type="text" name="apellido_titular" />
-    <input type="email" name="email" />
-    <input type="text" name="instagram" />
-    <input type="text" name="rubro" />
-    <input type="text" name="localidad" />
-    <input type="text" name="direccion" />
-    <input type="text" name="direccion_referencia" />
-    <input type="text" name="direccion_lat" />
-    <input type="text" name="direccion_lng" />
-    <input type="file" name="logo_archivo" />
-    <textarea name="horarios_detalle"></textarea>
-    <input type="text" name="intervalo_minutos" />
+    <input type="text" name="name" /><input type="text" name="slug" />
+    <input type="text" name="comercio" /><input type="text" name="nombre_titular" /><input type="text" name="apellido_titular" />
+    <input type="email" name="email" /><input type="text" name="admin_pin" /><input type="text" name="instagram" />
+    <input type="text" name="rubro" /><input type="text" name="localidad" /><input type="text" name="direccion" />
+    <input type="text" name="direccion_referencia" /><input type="text" name="direccion_lat" /><input type="text" name="direccion_lng" />
+    <input type="text" name="logo_bg" /><input type="file" name="logo_archivo" />
+    <textarea name="horarios_detalle"></textarea><input type="text" name="intervalo_minutos" />
     <textarea name="servicios_detalle"></textarea>
-    <input type="text" name="modalidad_sena" />
-    <input type="text" name="valor_sena" />
-    <input type="text" name="alias_pago" />
-    <input type="text" name="cbu_cvu" />
-    <input type="text" name="medios_pago" />
-    <input type="text" name="whatsapp_local" />
-    <input type="text" name="plan" />
-    <input type="text" name="cantidad_espacios" />
-    <input type="text" name="nombres_espacios" />
-    <input type="text" name="capacidad_turno" />
-    <textarea name="profesionales_detalle"></textarea>
+    <input type="text" name="modalidad_sena" /><input type="text" name="valor_sena" />
+    <input type="text" name="alias_pago" /><input type="text" name="cbu_cvu" />
+    <input type="text" name="medios_pago" /><input type="text" name="whatsapp_local" />
+    <input type="text" name="wa_reminders_mode" /><input type="text" name="plan" />
+    <textarea name="espacios_detalle"></textarea><textarea name="profesionales_detalle"></textarea>
   </form>
 
+  <script src="/js/admin_shared/lumi_working_loader.js"></script>
+  <script src="/js/empezar_mascot_stage.js"></script>
   <script src="/js/activar/activar_data.js"></script>
-  <script src="/js/activar/activar_geo.js"></script>
-  <script src="/js/activar/activar_logo.js"></script>
   <script src="/js/activar/activar_schedule.js"></script>
+  <script src="/js/activar/activar_steps_1_2.js"></script>
+  <script src="/js/activar/activar_steps_3_4.js"></script>
   <script src="/js/activar/activar_markup.js"></script>
+  <script src="/js/activar/activar_submit.js"></script>
   <script src="/js/activar/activar_app.js"></script>
 </body>
 </html>
