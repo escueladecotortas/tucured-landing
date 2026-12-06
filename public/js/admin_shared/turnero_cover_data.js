@@ -42,11 +42,11 @@ window.TucuCoverData = (function () {
   };
 
   const RUBRO_COVERS = {
-    peluqueria: { variants: makePair('peluqueria', 'salon_luminoso_02', 'peluqueria-salon-luminoso-02', 'oficio_vapor_01', 'peluqueria-oficio-vapor-01'), tagline: 'Cortes y barba · Reservá tu silla en 20 segundos.', scheduleLabel: 'Lunes a sábado, 09:00 a 20:00', hours: { days: [1, 2, 3, 4, 5, 6], open: '09:00', close: '20:00' }, instagram: 'bravabarberia.tuc', whatsapp: '5493815551234' },
-    estetica: { variants: makePair('estetica', 'brillo_natural_02', 'estetica-brillo-natural-02', 'calma_vela_01', 'estetica-calma-vela-01'), tagline: 'Facial, uñas y spa · Elegí tu horario sin esperar.', scheduleLabel: 'Lunes a sábado, 09:30 a 20:30', hours: { days: [1, 2, 3, 4, 5, 6], open: '09:30', close: '20:30' }, instagram: 'sienaestetica.yb', whatsapp: '5493815551234' },
-    deportes: { variants: makePair('deportes', 'padel_sol_02', 'deportes-padel-sol-02', 'cancha_nocturna_01', 'deportes-cancha-nocturna-01'), tagline: 'Canchas de blindex · Reservá tu cancha en 2 toques.', scheduleLabel: 'Todos los días, 08:00 a 23:00', hours: { days: [0, 1, 2, 3, 4, 5, 6], open: '08:00', close: '23:00' }, instagram: 'nortepadel.yb', whatsapp: '5493815551234' },
-    salud: { variants: makePair('salud', 'clinica_luminosa_02', 'salud-clinica-luminosa-02', 'luz_manana_01', 'salud-luz-manana-01'), tagline: 'Atención programada · Turnos con tu obra social.', scheduleLabel: 'Lunes a viernes, 08:30 a 20:00', hours: { days: [1, 2, 3, 4, 5], open: '08:30', close: '20:00' }, instagram: 'albacentromedico.tuc', whatsapp: '5493815551234' },
-    servicios: { variants: makePair('servicios', 'estudio_moderno_02', 'servicios-estudio-moderno-02', 'claridad_cafe_01', 'servicios-claridad-cafe-01'), tagline: 'Asesoramiento integral · Agendá tu consulta hoy.', scheduleLabel: 'Lunes a viernes, 09:00 a 18:30', hours: { days: [1, 2, 3, 4, 5], open: '09:00', close: '18:30' }, instagram: 'verticeestudio.tuc', whatsapp: '5493815551234' }
+    peluqueria: { variants: makePair('peluqueria', 'salon_luminoso_02', 'peluqueria-salon-luminoso-02', 'oficio_vapor_01', 'peluqueria-oficio-vapor-01'), tagline: 'Cortes y barba · Reservá tu silla en 20 segundos.', scheduleLabel: 'Lunes a sábado, 09:00 a 20:00', hours: { days: [1, 2, 3, 4, 5, 6], open: '09:00', close: '20:00' }, instagram: 'bravabarberia.tuc', whatsapp: '5493810000000' },
+    estetica: { variants: makePair('estetica', 'brillo_natural_02', 'estetica-brillo-natural-02', 'calma_vela_01', 'estetica-calma-vela-01'), tagline: 'Facial, uñas y spa · Elegí tu horario sin esperar.', scheduleLabel: 'Lunes a sábado, 09:30 a 20:30', hours: { days: [1, 2, 3, 4, 5, 6], open: '09:30', close: '20:30' }, instagram: 'sienaestetica.yb', whatsapp: '5493810000000' },
+    deportes: { variants: makePair('deportes', 'padel_sol_02', 'deportes-padel-sol-02', 'cancha_nocturna_01', 'deportes-cancha-nocturna-01'), tagline: 'Canchas de blindex · Reservá tu cancha en 2 toques.', scheduleLabel: 'Todos los días, 08:00 a 23:00', hours: { days: [0, 1, 2, 3, 4, 5, 6], open: '08:00', close: '23:00' }, instagram: 'nortepadel.yb', whatsapp: '5493810000000' },
+    salud: { variants: makePair('salud', 'clinica_luminosa_02', 'salud-clinica-luminosa-02', 'luz_manana_01', 'salud-luz-manana-01'), tagline: 'Atención programada · Turnos con tu obra social.', scheduleLabel: 'Lunes a viernes, 08:30 a 20:00', hours: { days: [1, 2, 3, 4, 5], open: '08:30', close: '20:00' }, instagram: 'albacentromedico.tuc', whatsapp: '5493810000000' },
+    servicios: { variants: makePair('servicios', 'estudio_moderno_02', 'servicios-estudio-moderno-02', 'claridad_cafe_01', 'servicios-claridad-cafe-01'), tagline: 'Asesoramiento integral · Agendá tu consulta hoy.', scheduleLabel: 'Lunes a viernes, 09:00 a 18:30', hours: { days: [1, 2, 3, 4, 5], open: '09:00', close: '18:30' }, instagram: 'verticeestudio.tuc', whatsapp: '5493810000000' }
   };
   Object.entries(RUBRO_COVERS).forEach(([k, d]) => { const v = DEMO_COVERS[k] || d.variants.dia; d.coverId = v.id; d.bg = d.poster = v.poster; d.motion = v.motion; });
 
@@ -84,21 +84,49 @@ window.TucuCoverData = (function () {
     return isClose && h === 0 && min === 0 ? 1440 : h * 60 + min;
   }
 
-  function computeOpenStatus(hours, nowDate) {
-    const cfg = hours || { days: [1, 2, 3, 4, 5, 6], open: '09:00', close: '20:00' };
-    const now = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : new Date();
-    const day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
-    const days = Array.isArray(cfg.days) ? cfg.days : [1, 2, 3, 4, 5, 6], openStr = cfg.open || '09:00', closeStr = cfg.close || '20:00';
-    const open1 = toMinutes(openStr, false), close1 = toMinutes(closeStr, true);
-    if (days.includes(day)) {
-      if (mins >= open1 && mins < close1) return { isOpen: true, editorialText: `ABIERTO HASTA LAS ${closeStr}`, pillText: `Abierto hasta las ${closeStr}` };
-      if (cfg.open2 && cfg.close2) {
-        const open2 = toMinutes(cfg.open2, false), close2 = toMinutes(cfg.close2, true);
-        if (mins >= open2 && mins < close2) return { isOpen: true, editorialText: `ABIERTO HASTA LAS ${cfg.close2}`, pillText: `Abierto hasta las ${cfg.close2}` };
-        if (mins >= close1 && mins < open2) return { isOpen: false, editorialText: `ABRE A LAS ${cfg.open2}`, pillText: `Abre a las ${cfg.open2}` };
+  const TUCUMAN_TZ = 'America/Argentina/Tucuman';
+  const WEEKDAYS_MAP = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+  const DAY_NAMES_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+  function getTucumanNow(nowDate) {
+    const base = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : new Date();
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: TUCUMAN_TZ, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(base);
+    const pick = (t) => parts.find((p) => p.type === t)?.value || '';
+    const hour = parseInt(pick('hour'), 10) % 24, minute = parseInt(pick('minute'), 10) % 60;
+    return { dateIso: `${pick('year')}-${pick('month')}-${pick('day')}`, day: WEEKDAYS_MAP[pick('weekday').toLowerCase().slice(0, 3)] ?? 0, minutes: hour * 60 + minute };
+  }
+
+  function addDaysIso(iso, delta) { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + delta); return d.toISOString().slice(0, 10); }
+  function isDateOffByRules(cfg, iso) {
+    if (cfg?.holidays && typeof cfg.holidays === 'object' && !Array.isArray(cfg.holidays) && cfg.holidays[iso] === true) return true;
+    if (cfg?.holidayChecker && cfg.holidayChecker(iso)) return true;
+    return (Array.isArray(cfg?.vacations) ? cfg.vacations : []).some((v) => v && !v.deletedAt && v.from && v.to && iso >= v.from && iso <= v.to);
+  }
+  function resolveDayCfg(cfg, dayIdx) {
+    if (cfg?.schedule && typeof cfg.schedule === 'object') { const d = cfg.schedule[String(dayIdx)] ?? cfg.schedule[dayIdx]; if (d) return d; }
+    const days = Array.isArray(cfg?.days) ? cfg.days : [1, 2, 3, 4, 5, 6];
+    return { enabled: days.includes(dayIdx), open: cfg?.open || '09:00', close: cfg?.close || '20:00', isSplit: Boolean(cfg?.open2 && cfg?.close2), open2: cfg?.open2 || '', close2: cfg?.close2 || '' };
+  }
+  const statusRes = (isOpen, txt) => ({ isOpen, editorialText: txt.toUpperCase(), pillText: txt });
+
+  function computeOpenStatus(hoursOrCfg, nowDate) {
+    const cfg = hoursOrCfg || { days: [1, 2, 3, 4, 5, 6], open: '09:00', close: '20:00' }, now = getTucumanNow(nowDate);
+    const todayCfg = resolveDayCfg(cfg, now.day), todayOpen = !isDateOffByRules(cfg, now.dateIso) && todayCfg.enabled !== false;
+    if (todayOpen) {
+      const o1 = toMinutes(todayCfg.open || '09:00', false), c1 = toMinutes(todayCfg.close || '20:00', true);
+      if (now.minutes >= o1 && now.minutes < c1) return statusRes(true, `Abierto · Cierra a las ${todayCfg.close || '20:00'}`);
+      if (now.minutes < o1) return statusRes(false, `Cerrado ahora · Abre hoy ${todayCfg.open || '09:00'}`);
+      if (todayCfg.isSplit && todayCfg.open2 && todayCfg.close2) {
+        const o2 = toMinutes(todayCfg.open2, false), c2 = toMinutes(todayCfg.close2, true);
+        if (now.minutes >= o2 && now.minutes < c2) return statusRes(true, `Abierto · Cierra a las ${todayCfg.close2}`);
+        if (now.minutes >= c1 && now.minutes < o2) return statusRes(false, `Cerrado ahora · Abre hoy ${todayCfg.open2}`);
       }
     }
-    return { isOpen: false, editorialText: `ABRE A LAS ${openStr}`, pillText: `Abre a las ${openStr}` };
+    for (let off = 1; off <= 14; off++) {
+      const nextIso = addDaysIso(now.dateIso, off), nextDay = (now.day + off) % 7, nextCfg = resolveDayCfg(cfg, nextDay);
+      if (!isDateOffByRules(cfg, nextIso) && nextCfg.enabled !== false) return statusRes(false, `${todayOpen ? 'Cerrado' : 'Cerrado hoy'} · Abre ${DAY_NAMES_ES[nextDay]} ${nextCfg.open || '09:00'}`);
+    }
+    return statusRes(false, `Cerrado hoy · Abre ${cfg.open || '09:00'}`);
   }
 
   function resolveCoverConfig(rubro, lvl = 'l1', searchStr) {
@@ -125,7 +153,9 @@ window.TucuCoverData = (function () {
     const poster = customBg || variant.poster;
     const motion = noMotion || customBg ? (noMotion ? null : (customMotion || null)) : (customMotion || variant.motion || null);
     const logo = pLogo.toLowerCase() === 'none' ? '' : (sanitizeAssetUrl(pLogo) || sanitizeAssetUrl(ls.logo) || theme.demoLogo || '');
-    const hours = ls.hours || def.hours;
+    const localSch = !ls.hours && typeof window !== 'undefined' && window.TucuWeeklySchedule ? (level === 'l1' ? readJson('tucu_schedule') : readJson(`tucu_${level}_schedule_${norm}`)) : null;
+    const holChecker = typeof window !== 'undefined' && window.AdminHolidays?.isDateBlocked ? (iso) => window.AdminHolidays.isDateBlocked(level, norm, iso) : null;
+    const hours = { ...(ls.hours || def.hours), ...(localSch ? { schedule: localSch } : {}), ...(holChecker ? { holidayChecker: holChecker } : {}) };
     return {
       rubro: norm, level, coverId: variant.id, estilo, rubroLabel: bizInfo.meta?.label || 'Turnero Web',
       bizName: (p.get('biz') || '').trim() || cleanLsBiz || bizInfo.bizName || 'Tucu Red',
@@ -139,5 +169,5 @@ window.TucuCoverData = (function () {
     };
   }
 
-  return { ACCENTS, RUBRO_THEMES, RUBRO_COVERS, DEMO_COVERS, VOCAB, computeOpenStatus, findCoverById, resolveCoverConfig };
+  return { ACCENTS, RUBRO_THEMES, RUBRO_COVERS, DEMO_COVERS, VOCAB, getTucumanNow, computeOpenStatus, findCoverById, resolveCoverConfig };
 })();

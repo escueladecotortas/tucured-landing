@@ -66,14 +66,14 @@
     },
     {
       id: 'l2-identidad-wa',
-      title: '5. Identidad, Cobros Directos, Mensajes & WhatsApp QR',
-      intro: 'Define la dirección del local visible en tickets y mensajes estructurados, reglas de seña, recordatorios y conexión QR.',
+      title: '5. Identidad, Cobros Directos & Avisos por WhatsApp',
+      intro: 'Define la dirección del local visible en tickets y mensajes estructurados, reglas de seña, plantillas y avisos automáticos desde la central de Tucu Red.',
       subsections: [
         {
           subtitle: 'Dirección, Alias/CBU y confirmación automática',
           steps: [
             'En Configuración -> Identidad completa Nombre del Comercio, Dirección del Local, Alias / CBU / CVU y reglas de seña directa sin intermediarios.',
-            'En WhatsApp y Plantillas pulsa Vincular QR para conectar tu línea desde WhatsApp > Dispositivos vinculados en tu celular.',
+            'Los avisos automáticos salen desde la central oficial de Tucu Red con el nombre de tu comercio y enlace directo a tu WhatsApp, sin vincular tu celular ni escanear códigos QR.',
             'Activa recordatorios automáticos 24 hs y 2 hs antes para reforzar la confirmación de citas y personaliza tus plantillas con vista previa en vivo.'
           ]
         }

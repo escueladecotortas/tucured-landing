@@ -35,9 +35,12 @@ window.TucuTurneroApp = (function () {
   }
 
   function getSlotState(dateStr) {
-    const baseSlots = state.coverConfig?.theme?.slots || ['09:30', '11:00', '15:00', '16:30', '18:00', '19:30'];
-    const futureSet = new Set(window.AdminShell?.filterFutureSlots ? window.AdminShell.filterFutureSlots(baseSlots, dateStr) : baseSlots);
-    let closedReason = '', busySet = new Set();
+    const srv = state.services.find(s => s.id === state.selectedServiceId) || state.services[0], fb = state.coverConfig?.theme?.slots || ['09:30', '11:00', '15:00', '16:30', '18:00', '19:30'];
+    const res = window.TucuWeeklySchedule?.resolveDaySlots?.({ level: state.level, rubro: state.rubro, dateStr, durationMin: srv?.duration || 30, hours: state.coverConfig?.hours, fallbackSlots: fb });
+    const baseSlots = res?.slots?.length ? res.slots : fb, tucNow = window.TucuCoverData?.getTucumanNow?.();
+    const futureSet = tucNow ? new Set(dateStr === tucNow.dateIso ? baseSlots.filter(t => { const [h, m] = String(t).split(':').map(Number); return (h * 60 + m) > tucNow.minutes; }) : baseSlots)
+      : new Set(window.AdminShell?.filterFutureSlots ? window.AdminShell.filterFutureSlots(baseSlots, dateStr) : baseSlots);
+    let closedReason = res?.closed ? 'Sin atención en la fecha elegida' : '', busySet = new Set();
     if (state.level === 'l1') {
       if (window.AdminHolidays?.isDateBlocked?.('l1', state.rubro, dateStr)) closedReason = 'Fecha cerrada por feriado nacional';
     } else if (state.level === 'l2') {
@@ -180,7 +183,7 @@ window.TucuTurneroApp = (function () {
     backToCover: () => { state.showCover = true; render(); const b = document.getElementById('turnero-booking-stage'); if (b) b.scrollTop = 0; window.scrollTo?.(0, 0); },
     editClientProfile: () => { state.editingProfile = true; state.phoneUnlocked = false; render(); },
     unlockPhone: () => { Object.assign(state, { clientFirstName: document.getElementById('inp-client-first')?.value.trim() ?? state.clientFirstName, clientLastName: document.getElementById('inp-client-last')?.value.trim() ?? state.clientLastName, clientBirthday: document.getElementById('inp-client-birthday')?.value ?? state.clientBirthday, clientEmail: document.getElementById('inp-client-email')?.value ?? state.clientEmail, phoneUnlocked: true }); render(); document.getElementById('inp-client-phone')?.focus(); },
-    toggleCbu: () => { state.showCbu = !state.showCbu; render(); }, pickService: (id) => { state.selectedServiceId = id; render(); },
+    toggleCbu: () => { state.showCbu = !state.showCbu; render(); }, pickService: (id) => { state.selectedServiceId = id; const valid = getSlotState(state.selectedDate).available; if (!valid.includes(state.selectedTime)) state.selectedTime = valid[0] || ''; render(); },
     pickStaff: (id) => { state.selectedStaffId = id; state.selectedTime = getSlotState(state.selectedDate).available[0] || ''; render(); },
     pickDate: (iso) => { state.selectedDate = iso; state.selectedTime = getSlotState(iso).available[0] || ''; render(); },
     prevDatePage: () => { if (state.datePage > 0) { state.datePage--; const v = getUpcomingDays().visible[0]; if (v) state.selectedDate = v.iso; render(); } },

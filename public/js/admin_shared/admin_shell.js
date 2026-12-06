@@ -117,13 +117,13 @@ window.AdminShell = (function () {
     const el = document.getElementById(opts.badgeId || 'wa-status-pill'); if (!el) return 'none';
     const qp = new URLSearchParams(window.location.search);
     const isDemoHost = window.AdminDemoGuard?.isDemoEmbed?.() || qp.get('embed') === 'true' || qp.get('embed') === '1' || /^demo-/i.test(qp.get('slug') || '') || /^(www\.)?tucured\.ar$/i.test(window.location.hostname) || window.location.port === '5174' || window.location.protocol === 'file:';
-    if (!opts.forceLive && isDemoHost) { applyWaPill(el, 'demo', 'WhatsApp: Modo Demo'); return 'demo'; }
+    if (!opts.forceLive && isDemoHost) { applyWaPill(el, 'demo', 'Avisos WA: Central Tucu Red'); return 'demo'; }
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 2500);
     try {
       const res = await fetch('/api/wa/status', { signal: ctl.signal }); clearTimeout(tm);
-      if (res.ok) { const d = await res.json(), open = d.status === 'OPEN' || d.connected === true; applyWaPill(el, open ? 'connected' : 'offline', open ? 'WhatsApp: Conectado' : 'WhatsApp: Sin sesión'); return open ? 'connected' : 'offline'; }
-      applyWaPill(el, 'offline', 'WhatsApp: Sin sesión'); return 'offline';
-    } catch (_) { clearTimeout(tm); applyWaPill(el, 'demo', 'WhatsApp: Modo Demo'); return 'demo'; }
+      if (res.ok) { const d = await res.json(), open = d.status === 'OPEN' || d.connected === true; applyWaPill(el, open ? 'connected' : 'offline', open ? 'Avisos WA: Central Activa' : 'Avisos WA: En mantenimiento'); return open ? 'connected' : 'offline'; }
+      applyWaPill(el, 'offline', 'Avisos WA: En mantenimiento'); return 'offline';
+    } catch (_) { clearTimeout(tm); applyWaPill(el, 'demo', 'Avisos WA: Central Tucu Red'); return 'demo'; }
   }
 
   function syncReceptionPill(isOpen) {

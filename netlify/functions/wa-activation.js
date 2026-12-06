@@ -56,7 +56,7 @@ export function buildActivationMessages(data = {}, phone = '') {
   const planLbl = PLAN_LABELS[data.plan] || PLAN_LABELS.l2;
   const rubroLbl = RUBRO_LABELS[data.rubro] || String(data.rubro || 'Comercio');
   const isManual = data.waRemindersMode === 'manual';
-  const remCopy = isManual ? 'Aviso manual de respaldo en un toque.' : 'Recordatorios automáticos 24 hs y 2 hs antes desde tu WhatsApp.';
+  const remCopy = isManual ? 'Solo aviso manual en un toque desde tu panel.' : 'Avisos automáticos 24 hs y 2 hs antes desde la central oficial de Tucu Red (con tu nombre y enlace directo a tu WhatsApp).';
   const tenantReady = Boolean(data.tenantReady);
   const rawPortal = data.portalUrl ? String(data.portalUrl).trim().replace(/\/+$/, '') : '';
   const portalUrl = rawPortal || (slug ? `https://${slug}.tucured.com.ar` : 'tu link propio en .tucured.com.ar');

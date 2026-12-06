@@ -21,7 +21,7 @@ export const PRICING_PLANS = [
       'Comprobante online con dirección y recordatorio en calendario.',
       'Horarios partidos y feriados nacionales automáticos cada año.',
       'Agenda en tiempo real con carga manual e historial de precios.',
-      'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes.'
+      'Avisos automáticos por WhatsApp desde la central Tucu Red (sin vincular tu celular) con enlace directo a tu WhatsApp.'
     ]
   },
   {

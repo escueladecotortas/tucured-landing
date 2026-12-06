@@ -1,5 +1,5 @@
 // Archivo: public/js/admin_l2/admin_l2_config.js
-// Config L2: Identidad, Alias/CBU, Recordatorios, Slots Bloqueados, Contactos & Baileys (<= 135 líneas)
+// Config L2: Identidad, Alias/CBU, Recordatorios, Slots Bloqueados, Contactos & Central WA (<= 155 líneas)
 
 (function (global) {
   const curRubro = () => localStorage.getItem('tucu_l2_rubro') || 'estetica';
@@ -78,7 +78,7 @@
       ? (localStorage.getItem(`tucu_l2_cbu_${r}`) || payR.cbu || meta?.cbu || '0000003100012345678901')
       : ((g('l2-input-cbu')?.value || '').replace(/\D/g, '').slice(0, 22) || meta?.cbu || '0000003100012345678901');
     const reminders = { h24: g('l2-rem-24h')?.checked ?? true, h2: g('l2-rem-2h')?.checked ?? true };
-    const waTpls = global.AdminWaTemplates?.saveTemplates?.('l2') || {}, wa = global.AdminWaTemplates?.DEMO_WA_NUMBER || '5493815551234';
+    const waTpls = global.AdminWaTemplates?.saveTemplates?.('l2') || {}, wa = global.AdminWaTemplates?.DEMO_WA_NUMBER || '5493810000000';
     if (!isLockedDemo) {
       localStorage.setItem('tucu_l2_biz_name', biz); localStorage.setItem(`tucu_l2_biz_name_${r}`, biz); localStorage.setItem('tucu_biz_name', biz);
       localStorage.setItem('tucu_l2_address', addr); localStorage.setItem(`tucu_l2_address_${r}`, addr);
@@ -146,7 +146,6 @@
 
   global.adminL2Config = {
     init, switchConfigTab, updatePreview, copyAlias, renderOccupiedSlots, addOccupiedSlot, removeOccupiedSlot, resetOccupiedSlots, saveGlobalConfig,
-    openQrWizard: (s) => global.adminL2BaileysModal?.openQrWizard?.(s), closeQrWizard: () => global.adminL2BaileysModal?.closeQrWizard?.(),
-    showQrStep: (s) => global.adminL2BaileysModal?.showQrStep?.(s), openBaileysModalL2: () => global.adminL2BaileysModal?.openBaileysModalL2?.()
+    openChannelModal: () => global.adminL2WaChannelModal?.openChannelModal?.(), closeChannelModal: () => global.adminL2WaChannelModal?.closeChannelModal?.()
   };
 })(typeof window !== 'undefined' ? window : global);

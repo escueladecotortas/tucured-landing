@@ -68,8 +68,8 @@ async function main() {
     console.log('\n=== 2. CONSOLA L1: CERO BAILEYS, CONFIRM MODAL + BAJA LÓGICA & MANUAL INTERACTIVO ===');
     const l1Res = await cdp.evalJs(`(async () => {
       const w = (ms=100) => new Promise(r => setTimeout(r, ms));
-      adminL1Config.openBaileysModal(); await w(60);
-      const qrTxt = document.getElementById('baileysModal')?.innerText || ''; adminL1Config.closeBaileysModal();
+      adminL1Config.openChannelModal(); await w(60);
+      const qrTxt = document.getElementById('waChannelModal')?.innerText || ''; adminL1Config.closeChannelModal();
       adminL1Core.switchView('catalogo'); await w();
       const firstId = adminL1Pricing.getServices(false)[0].id;
       adminL1Pricing.deleteService(firstId); await w(60);
@@ -97,9 +97,9 @@ async function main() {
       const scrollOk = document.getElementById('contacts-list-l2')?.className.includes('custom-scrollbar');
       adminL2Core.switchMainView('config'); adminL2Config.switchConfigTab('wa'); await w();
       const waTxt = document.getElementById('config-content-wa')?.innerText || '';
-      document.getElementById('btn-open-qr-modal')?.click(); await w(60);
-      const qrTxt = document.getElementById('wa-qr-wizard-modal')?.innerText || '';
-      document.getElementById('btn-close-qr-wizard')?.click();
+      document.getElementById('btn-open-wa-channel-modal')?.click(); await w(60);
+      const qrTxt = document.getElementById('wa-channel-info-modal')?.innerText || '';
+      document.getElementById('btn-close-wa-channel-modal')?.click();
       adminL2Config.switchConfigTab('agenda'); await w();
       adminL2Config.removeOccupiedSlot(0); await w(60);
       const slotModal = !!document.getElementById('admin-confirm-modal');
@@ -128,8 +128,8 @@ async function main() {
       const keptSt = AdminL3Core.state.staff.find(s => s.id === stId && !s.deletedAt);
       AdminL3Core.switchTab('system'); await w();
       const sysTxt = document.getElementById('admin-view-root')?.innerText || '';
-      AdminL3System.openBaileysModal(); await w(60);
-      const qrTxt = document.getElementById('l3-qr-modal')?.innerText || ''; AdminL3System.closeBaileysModal();
+      AdminL3System.openChannelModal(); await w(60);
+      const qrTxt = document.getElementById('l3-wa-channel-modal')?.innerText || ''; AdminL3System.closeChannelModal();
       document.querySelector('[data-tab="manual"]')?.click(); await w();
       const inp = document.getElementById('manual-search-input-l3'); inp.value = 'sena'; inp.dispatchEvent(new Event('input')); await w(60);
       return { noRubros, inherited: brand.includes('Consultorios') && AdminL3Core.state.rubro === 'salud_consultorio', dpMoved: !dpInFooter && dpInAgenda, stModal, keptSt: !!keptSt, noBaileys: !/baileys/i.test(sysTxt) && !/baileys/i.test(qrTxt), marks: document.querySelectorAll('#manual-content-l3 mark').length };

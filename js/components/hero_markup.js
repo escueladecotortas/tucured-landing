@@ -50,7 +50,7 @@ export function getHeroMarkup() {
           </div>
           <div data-hero-float-card="3" class="wg-float-card rounded-xl sm:rounded-2xl px-2 py-2 sm:px-4 sm:py-2.5 flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-1 sm:gap-2 text-[10.5px] sm:text-xs font-semibold text-[#1C1917] leading-tight">
             <span class="material-symbols-outlined text-[18px] sm:text-base text-amber-600 shrink-0" aria-hidden="true">chat</span>
-            <span>Recordatorios automáticos por WhatsApp</span>
+            <span>Avisos por WhatsApp sin vincular tu celular</span>
           </div>
         </div>
       </div>

@@ -64,14 +64,14 @@ window.TucuActivarSteps34 = (function () {
     const senaTxt = st.senaMode === 'sin_sena'
       ? 'Sin seña — confirmación directa'
       : `${st.senaMode === 'fijo' ? `$${st.senaVal}` : `${st.senaVal}%`} · Alias: ${st.alias || '-'}`;
-    const remTxt = st.waRemindersMode === 'manual' ? 'Aviso manual de respaldo' : 'Recordatorios automáticos por WhatsApp';
+    const remTxt = st.waRemindersMode === 'manual' ? 'Solo aviso manual desde el panel' : 'Avisos automáticos · Central Tucu Red';
     const accTxt = `PIN de 4 dígitos configurado${st.email?.trim() ? ` · ${st.email.trim()}` : ' · Sin email opcional'}`;
 
     const summaryHtml = `<div id="act-final-summary" class="rounded-2xl bg-[#F1EBE3] border border-[#E2D8CB] px-4 py-2">
       ${summaryRow('Acceso al Panel', accTxt, 1)}
       ${summaryRow('Seña y cobro', senaTxt, 2)}
       ${summaryRow('Medios de pago', (st.paymentMethods || []).join(', ') || '-', 2)}
-      ${summaryRow('WhatsApp del local y recordatorios', `${waE164} · ${remTxt}`, 2)}
+      ${summaryRow('WhatsApp de atención y avisos', `${waE164} · ${remTxt}`, 2)}
       ${summaryRow('Plan y negocio', `${planLbl} · ${st.comercio || 'Tu local'}`, 0)}
     </div>`;
 
@@ -88,7 +88,7 @@ window.TucuActivarSteps34 = (function () {
 
   function renderSuccess(st) {
     const d = D(), planLbl = d.LEVELS.find((l) => l.id === st.plan)?.label || 'Plan Gestión';
-    const remChip = st.waRemindersMode === 'manual' ? 'Aviso manual de respaldo' : 'Recordatorios por WhatsApp';
+    const remChip = st.waRemindersMode === 'manual' ? 'Solo aviso manual' : 'Avisos automáticos Tucu Red';
     const supportUrl = d.buildSupportWhatsAppUrl ? d.buildSupportWhatsAppUrl(st) : `https://wa.me/${d.TUCU_RED_PHONE}`;
     const baseUrl = (st.portalUrl ? String(st.portalUrl).trim().replace(/\/+$/, '') : '') || (st.slug ? `https://${String(st.slug).trim().toLowerCase()}.tucured.com.ar` : '');
     const isOnline = Boolean(st.tenantReady && baseUrl);

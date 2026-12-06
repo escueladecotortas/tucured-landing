@@ -1,12 +1,12 @@
 // Archivo: public/js/admin_l1/admin_l1_config.js
-// Configuración L1: 3 Pestañas Unificadas, Horarios Compartidos, Feriados & WhatsApp QR (< 165L)
+// Configuración L1: 3 Pestañas Unificadas, Horarios Compartidos, Feriados & Canal Oficial WA (< 170L)
 
 (function (global) {
   let scheduleCtrl = null;
   let schedule = global.TucuWeeklySchedule?.loadSchedule?.('tucu_schedule') || {};
   let configData = {
     requireDeposit: true, depositType: 'percentage', depositValue: 50,
-    alias: '', cbu: '0000003100011004801122', waNumber: '5493815551234',
+    alias: '', cbu: '0000003100011004801122', waNumber: '5493810000000',
     reminders: { h24: true, h2: true }, coords: '',
     template: 'Hola {{cliente}}, tu turno en {{comercio}} quedó agendado para el {{fecha}} a las {{hora}} hs.'
   };
@@ -94,7 +94,7 @@
       depositType: v('cfg-deposit-type')?.value || 'percentage',
       depositValue: Math.max(0, parseInt(v('cfg-deposit-value')?.value, 10) || 0),
       alias, cbu,
-      waNumber: global.AdminWaTemplates?.DEMO_WA_NUMBER || '5493815551234',
+      waNumber: global.AdminWaTemplates?.DEMO_WA_NUMBER || '5493810000000',
       reminders: { h24: v('chk-remind-24h')?.checked ?? true, h2: v('chk-remind-2h')?.checked ?? true },
       template: waTpls.t1a || configData.template, schedule
     };
@@ -129,13 +129,13 @@
     showSaveToast('Alias copiado al portapapeles');
   }
 
-  function openBaileysModal() {
+  function openChannelModal() {
     const root = document.getElementById('dynamicModalRoot'); if (!root) return;
-    const wa = localStorage.getItem('tucu_l1_wa_number') || configData.waNumber || '5493815551234';
-    root.innerHTML = `<div id="baileysModal" class="fixed inset-0 z-50 bg-[#121110]/85 backdrop-blur-md flex items-center justify-center p-4"><div class="w-full max-w-sm rounded-2xl border border-[#E8E6DF] dark:border-[#2D2A28] bg-white dark:bg-[#1C1A19] p-6 shadow-2xl text-center space-y-4"><div class="flex items-center justify-between pb-2 border-b border-[#E8E6DF] dark:border-[#2D2A28]"><h3 class="text-sm font-bold text-[#1C1A17] dark:text-[#F5F3EF] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Vinculación QR de WhatsApp</span></h3><button type="button" onclick="adminL1Config.closeBaileysModal()" aria-label="Cerrar" class="p-1 text-[#7A766E] hover:text-[#1C1A17] dark:hover:text-white cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div><div class="p-3 bg-white rounded-xl border border-slate-200 inline-block shadow-inner mx-auto"><svg class="w-36 h-36 mx-auto" viewBox="0 0 120 120" fill="currentColor"><rect width="120" height="120" fill="white" /><path d="M10,10 h35 v35 h-35 z M15,15 v25 h25 v-25 z M20,20 h15 v15 h-15 z M75,10 h35 v35 h-35 z M80,15 v25 h25 v-25 z M85,20 h15 v15 h-15 z M10,75 h35 v35 h-35 z M15,80 v25 h25 v-25 z M20,85 h15 v15 h-15 z M50,15 h5 v10 h-5 z M60,10 h5 v5 h-5 z M50,30 h10 v5 h-10 z M65,25 h5 v15 h-5 z M10,50 h10 v5 h-10 z M25,50 h15 v5 h-15 z M50,50 h20 v5 h-20 z M80,50 h10 v5 h-10 z M100,50 h10 v10 h-10 z M50,60 h5 v15 h-5 z M60,65 h15 v5 h-15 z M80,60 h5 v10 h-5 z M95,65 h15 v5 h-15 z M50,80 h10 v10 h-10 z M65,80 h10 v5 h-10 z M80,75 h20 v5 h-20 z M105,80 h5 v25 h-5 z M50,95 h5 v15 h-5 z M60,100 h15 v5 h-15 z M80,95 h15 v15 h-15 z" fill="#0f172a" /></svg></div><div class="space-y-1"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>WhatsApp Conectado · ${wa}</span></span><p class="text-[11px] text-[#7A766E] dark:text-[#9E9A93] pt-1 leading-relaxed">Dispositivos vinculados > Escanear QR para sincronizar el bot despachador.</p></div><button type="button" onclick="adminL1Config.closeBaileysModal()" class="w-full py-2 rounded-xl text-xs font-bold admin-glass-primary">Listo / Cerrar</button></div></div>`;
+    const waDisp = global.AdminWaTemplates?.DEMO_WA_DISPLAY || '381 000-0000';
+    root.innerHTML = `<div id="waChannelModal" class="fixed inset-0 z-50 bg-[#121110]/85 backdrop-blur-md flex items-center justify-center p-4"><div class="w-full max-w-sm rounded-2xl border border-[#E8E6DF] dark:border-[#2D2A28] bg-white dark:bg-[#1C1A19] p-6 shadow-2xl text-center space-y-4"><div class="flex items-center justify-between pb-2 border-b border-[#E8E6DF] dark:border-[#2D2A28]"><h3 class="text-sm font-bold text-[#1C1A17] dark:text-[#F5F3EF] flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Canal Oficial de Avisos Tucu Red</span></h3><button type="button" onclick="adminL1Config.closeChannelModal()" aria-label="Cerrar" class="p-1 text-[#7A766E] hover:text-[#1C1A17] dark:hover:text-white cursor-pointer"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div><div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-left space-y-2"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Central Activa · Envíos Automáticos</span></span><p class="text-xs text-[#1C1A17] dark:text-[#F5F3EF] leading-relaxed">Confirmaciones y recordatorios salen desde la <strong>central oficial de Tucu Red</strong> con el nombre de tu negocio y enlace directo a tu WhatsApp (<strong>${waDisp}</strong>).</p><p class="text-[11px] text-[#7A766E] dark:text-[#9E9A93]">No necesitás escanear códigos QR ni vincular tu celular.</p></div><button type="button" onclick="adminL1Config.closeChannelModal()" class="w-full py-2 rounded-xl text-xs font-bold admin-glass-primary">Entendido / Cerrar</button></div></div>`;
   }
 
-  function closeBaileysModal() { const root = document.getElementById('dynamicModalRoot'); if (root) root.innerHTML = ''; }
+  function closeChannelModal() { const root = document.getElementById('dynamicModalRoot'); if (root) root.innerHTML = ''; }
 
   function init() {
     loadLocal(); mountSchedule();
@@ -164,6 +164,6 @@
     toggleDay: (d, en) => scheduleCtrl?.toggleDay(d, en), toggleSplit: (d) => scheduleCtrl?.toggleSplit(d),
     updateHour: (d, f, v) => scheduleCtrl?.updateHour(d, f, v), cloneLunVie: () => scheduleCtrl?.cloneLunVie(),
     getSchedule: () => scheduleCtrl?.getSchedule?.() || schedule, switchConfigTab, populateInputs, saveConfig,
-    copyAlias, updatePreview, renderHolidays, openBaileysModal, closeBaileysModal, getConfigData: () => configData
+    copyAlias, updatePreview, renderHolidays, openChannelModal, closeChannelModal, getConfigData: () => configData
   };
 })(typeof window !== 'undefined' ? window : global);

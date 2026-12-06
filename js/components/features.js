@@ -27,8 +27,8 @@ const DIFFERENTIALS = [
     icon: 'mark_chat_read',
     tone: 'mint',
     accent: '#059669',
-    title: 'Recordatorios automáticos por WhatsApp',
-    desc: 'Tu app envía avisos 24 hs y 2 hs antes de cada cita para acompañar la puntualidad de tus clientes, permitiéndoles confirmar o reprogramar con claridad desde su comprobante.'
+    title: 'Avisos por WhatsApp sin vincular tu celular',
+    desc: 'Confirmaciones y recordatorios 24 hs y 2 hs antes enviados desde la central oficial de Tucu Red con el nombre de tu negocio, sin escanear QR ni arriesgar tu línea. Cada mensaje incluye un toque directo a tu WhatsApp para consultas.'
   },
   {
     icon: 'support_agent',

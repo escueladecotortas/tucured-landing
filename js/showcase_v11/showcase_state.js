@@ -29,7 +29,7 @@ export const CLIENT_EXPERIENCE_BENEFITS = [
   'Portada con foto o video exclusivo de nuestra galería, o tus propias imágenes.',
   'Reserva en 2 pasos desde el navegador, lista para usar en el momento.',
   'Comprobante online con dirección, recordatorio en calendario y cambio de horario.',
-  'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes de la cita.'
+  'Avisos y recordatorios por WhatsApp desde la central Tucu Red, con el nombre de tu local y enlace directo a tu WhatsApp.'
 ];
 
 export const LEVELS = {

@@ -52,15 +52,15 @@
     },
     {
       id: 'l1-identidad-wa',
-      title: '4. Identidad, Dirección del Local, Ticket & WhatsApp QR',
+      title: '4. Identidad, Dirección del Local, Ticket & Avisos por WhatsApp',
       intro: 'Personaliza los datos de tu negocio visibles en el Ticket Online (comprobante online), tus cobros directos y los recordatorios automáticos.',
       subsections: [
         {
-          subtitle: 'Dirección, Alias/CBU y vinculación desde el celular',
+          subtitle: 'Dirección, Alias/CBU y Central Oficial de Avisos',
           steps: [
             'Completa Nombre del Comercio y Dirección del Local en Identidad & Ubicación para que figuren en el Ticket Online y en cada mensaje de WhatsApp.',
             'En Señas & Datos Bancarios carga tu Alias / CBU / CVU para recibir transferencias directas sin intermediarios y configura recordatorios 24h / 2h antes.',
-            'Pulsa Vincular Sesión QR y escanea el código desde WhatsApp > Dispositivos vinculados en tu celular para activar la confirmación y avisos automáticos.',
+            'Tus confirmaciones y recordatorios se envían automáticamente desde la central oficial de WhatsApp de Tucu Red encabezados con tu nombre y un enlace directo a tu WhatsApp, sin vincular tu celular ni escanear QR.',
             'Cuando tu comercio sume base CRM con Email, fecha de cumpleaños e importación directa desde el celular, podrás escalar a Nivel 2 conservando tu historial.'
           ]
         }

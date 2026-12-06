@@ -98,7 +98,7 @@ window.TucuEmpezarMpBrick = (function () {
                 coverId: cur.coverMode === 'custom' ? 'custom' : (cur.coverId || ''),
                 amount: Number(cfgRes.data.amount || 4999), returnOrigin: window.location.origin,
                 whatsapp: window.TucuEmpezarState?.toE164Whatsapp?.(cur.whatsapp) || cur.whatsapp,
-                termsAccepted: true, termsAcceptedAt: cur.termsAcceptedAt, termsVersion: cur.termsVersion || 'v1.2'
+                termsAccepted: true, termsAcceptedAt: cur.termsAcceptedAt, termsVersion: cur.termsVersion || 'v1.3'
               })
             }, 15000);
             if (procRes.status === 409 || procRes.data?.error === 'COVER_ALREADY_TAKEN') { onCoverConflict?.(); throw new Error('COVER_ALREADY_TAKEN'); }

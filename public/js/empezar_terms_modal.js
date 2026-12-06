@@ -1,8 +1,8 @@
 // Archivo: public/js/empezar_terms_modal.js
-// Modal interno de Términos y Condiciones v1.2 dentro de /empezar.html (blindaje WhatsApp/Meta y respaldo manual) (< 95L)
+// Modal interno de Términos y Condiciones v1.3 dentro de /empezar.html (Central Oficial WA y respaldo manual) (< 95L)
 
 window.TucuEmpezarTermsModal = (function () {
-  const VERSION = 'v1.2';
+  const VERSION = 'v1.3';
   const MODAL_ID = 'emp-terms-modal';
 
   function formatNow() {
@@ -38,12 +38,12 @@ window.TucuEmpezarTermsModal = (function () {
         </div>
         <div class="p-5 overflow-y-auto space-y-3.5 text-xs text-stone-700 leading-relaxed">
           <div>
-            <h4 class="font-bold text-stone-900 mb-1">1. Comunicaciones operativas y uso responsable de WhatsApp</h4>
-            <p>Al confirmar tu reserva, autorizás a TucuRed a enviarte accesos y avisos operativos al WhatsApp declarado. Para los recordatorios a tus clientes, podés vincular voluntariamente la línea oficial de tu comercio solo para avisos transaccionales de turnos confirmados, respetando topes prudentes de <strong>1 a 25 avisos diarios en líneas nuevas</strong> y <strong>hasta 80 diarios en líneas con historial</strong>, sin envíos masivos ni spam.</p>
+            <h4 class="font-bold text-stone-900 mb-1">1. Comunicaciones operativas y Central Oficial de Avisos por WhatsApp</h4>
+            <p>Al confirmar tu reserva, autorizás a Tucu Red a enviarte accesos y avisos operativos al WhatsApp declarado. Las confirmaciones y recordatorios automáticos a tus clientes se despachan exclusivamente desde la <strong>central oficial de WhatsApp de Tucu Red</strong> (sin vincular el celular del comercio ni exponer tu línea personal), encabezados con el nombre del negocio y un enlace directo a tu WhatsApp para consultas humanas.</p>
           </div>
           <div>
             <h4 class="font-bold text-stone-900 mb-1">2. Políticas de WhatsApp / Meta y respaldo manual continuo</h4>
-            <p>El envío automático depende de las condiciones, límites técnicos y políticas vigentes de <strong>WhatsApp LLC / Meta Platforms, Inc.</strong> Tucu Red no responde por restricciones, bloqueos temporales o definitivos, cambios técnicos o interrupciones dispuestos por WhatsApp/Meta o vinculados al estado de la línea del comercio. Ante cualquier desconexión o sin vincular tu línea, tu agenda web sigue funcionando normalmente con <strong>envío manual de avisos en un toque</strong>. <a href="/terminos.html#whatsapp" target="_blank" rel="noopener" class="font-bold text-[#EA580C] underline">Ver detalle completo</a>.</p>
+            <p>El servicio de notificaciones automáticas opera sobre la plataforma de <strong>WhatsApp LLC / Meta Platforms, Inc.</strong> y está sujeto a sus políticas y disponibilidad técnica. Tucu Red no asume responsabilidad por demoras o interrupciones ajenas dispuestas por terceros; ante cualquier mantenimiento o indisponibilidad temporal del canal automático, tu agenda web sigue operando con normalidad y disponés de <strong>envío manual de avisos en un toque</strong>. <a href="/terminos.html#whatsapp" target="_blank" rel="noopener" class="font-bold text-[#EA580C] underline">Ver detalle completo</a>.</p>
           </div>
           <div>
             <h4 class="font-bold text-stone-900 mb-1">3. Propiedad intelectual y contenido subido</h4>

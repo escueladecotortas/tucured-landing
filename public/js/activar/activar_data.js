@@ -151,7 +151,7 @@ window.TucuActivarData = (function () {
       },
       sendServicesByWa, servicios: normalizeServices(srvRaw),
       senaMode: w.senaMode || 'porcentaje', senaVal: String(w.senaVal ?? '50'), alias: w.alias || '', cbu: w.cbu || '',
-      paymentMethods: pms, waRemindersMode: w.waRemindersMode === 'manual' ? 'manual' : 'baileys',
+      paymentMethods: pms, waRemindersMode: w.waRemindersMode === 'manual' ? 'manual' : 'central',
       staff, resources, hasInherited: Boolean(comercio || w.slug || remote || w.fromEmpezar)
     };
   }
@@ -164,7 +164,7 @@ window.TucuActivarData = (function () {
       `¡Hola Tucu Red! Completé la configuración de *${payload.comercio || 'mi comercio'}*.`,
       payload.slug ? `• Link: https://${payload.slug}.tucured.com.ar` : '',
       `• Titular: ${titular} · Rubro: ${rubroLbl} · Plan: ${levelLbl}`,
-      `• Recordatorios: ${payload.waRemindersMode === 'manual' ? 'Aviso manual de respaldo' : 'Recordatorios automáticos por WhatsApp'}`,
+      `• Recordatorios: ${payload.waRemindersMode === 'manual' ? 'Solo aviso manual desde el panel' : 'Avisos automáticos vía central Tucu Red'}`,
       `• WhatsApp del local: ${payload.whatsapp_local}`
     ].filter(Boolean).join('\n');
     return `https://wa.me/${TUCU_RED_PHONE}?text=${encodeURIComponent(msg)}`;

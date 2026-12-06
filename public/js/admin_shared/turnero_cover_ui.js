@@ -94,7 +94,7 @@ window.TucuCoverUI = (function () {
           </div>
         </div>
         <div class="relative z-10 w-full max-w-lg lg:max-w-xl mx-auto px-5 lg:px-10 pb-4 sm:pb-7 space-y-2.5">
-          <p id="cover-status-line" style="color:var(--tucu-accent-light,#FCD34D)" class="text-[11px] font-bold uppercase tracking-[0.22em] tabular-nums">${esc(config.status?.editorialText || 'RESERVAS ONLINE')}</p>
+          <p id="cover-status-line" data-open-status="${config.status?.isOpen ? 'open' : 'closed'}" style="color:var(--tucu-accent-light,#FCD34D)" class="text-[11px] font-bold uppercase tracking-[0.18em] tabular-nums">${esc(config.status?.pillText || config.status?.editorialText || 'Reservas online')}</p>
           <button type="button" id="btn-cover-reservar" style="--cover-cta-bg:${esc(accent.bg)};--cover-cta-hover:${esc(accent.hover)};--cover-cta-text:${esc(accent.text)}" class="cover-cta-btn lg:hidden w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-bold flex items-center justify-center gap-2 shadow-xl cursor-pointer transition-all active:scale-[0.99]">${SVG.calendar}<span>${esc(v.ctaLabel)}</span></button>
           <div class="space-y-1.5 text-xs text-white/75 tabular-nums">
             ${mapsEl}

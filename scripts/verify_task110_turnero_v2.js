@@ -83,7 +83,7 @@ async function runViewport(cdp, vp) {
       foot: document.getElementById('turnero-brand-link')?.textContent?.replace(/\\s+/g, ' ').trim() || '', lookup: document.getElementById('btn-cover-lookup')?.textContent?.trim() || '',
       greet: Boolean(document.getElementById('cover-client-greeting')), ov: document.documentElement.scrollWidth > window.innerWidth
     }))()`);
-    ok(cov.noPill && /^(ABIERTO HASTA LAS|ABRE A LAS)/.test(cov.line) && cov.fontCss.includes(font) && cov.h1Font.toLowerCase().includes(font.toLowerCase()), `${vp.n} [${r}/${lvl}] Portada editorial (${font}) + "${cov.line}"`);
+    ok(cov.noPill && /^(Abierto · Cierra a las|Cerrado ahora · Abre|Cerrado hoy · Abre)/i.test(cov.line) && cov.fontCss.includes(font) && cov.h1Font.toLowerCase().includes(font.toLowerCase()), `${vp.n} [${r}/${lvl}] Portada editorial (${font}) + "${cov.line}"`);
     ok(cov.svgOk && cov.foot.includes('Tucu Red · Turnero online') && !cov.foot.includes('24/7') && !cov.greet && cov.lookup === '¿Ya tenés turno?' && !cov.ov, `${vp.n} [${r}/${lvl}] Pie SVG real + 0 overflow`);
     await enterStep1(cdp, vp.mob);
     const s1 = await cdp.evalJs(`({ ind: document.getElementById('turnero-step-indicator')?.textContent?.trim(), q: document.getElementById('turnero-service-heading')?.textContent?.trim(), mes: document.getElementById('turnero-month-label')?.textContent?.trim(), nav: Boolean(document.getElementById('btn-date-prev') && document.getElementById('btn-date-next')), ov: document.documentElement.scrollWidth > window.innerWidth })`);

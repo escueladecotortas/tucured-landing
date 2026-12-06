@@ -1,5 +1,5 @@
 // Archivo: public/js/empezar_checkout_ui.js
-// Paso 10 Activación: 4 Estilos Visuales, mini-preview móvil, snapshot completo para /activar.html y T&C v1.2 (< 165L)
+// Paso 10 Activación: 4 Estilos Visuales, mini-preview móvil, snapshot completo para /activar.html y T&C v1.3 (< 165L)
 
 window.TucuEmpezarCheckoutUI = (function () {
   const CHECKOUT = { pricePromo: '$4.999 ARS primer mes', alias: 'tucured', titular: 'Leonardo Laricchiuta', mpUrl: 'https://mpago.la/2CTGHu2' };
@@ -42,7 +42,7 @@ window.TucuEmpezarCheckoutUI = (function () {
       horario: isSplit ? 'cortado' : 'corrido', horario_dias: st.horarioDias || 'Lunes a sábado',
       open1, close1, open2, close2, sat_open: satOpen, sat_close: satClose, horario_resumen: summary,
       transfer_expires_at: st.transferExpiresAt || 0, payment_method: st.paymentMethod || 'transfer',
-      terms_version: st.termsVersion || 'v1.2', terms_accepted_at: st.termsAcceptedAt || '',
+      terms_version: st.termsVersion || 'v1.3', terms_accepted_at: st.termsAcceptedAt || '',
       fromEmpezar: true, updatedAt: new Date().toISOString()
     };
   }

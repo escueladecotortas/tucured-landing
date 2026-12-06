@@ -121,5 +121,40 @@
     return { getSchedule: inst.getSchedule, cloneLunVie: inst.cloneLunVie, toggleDay: inst.toggleDay, toggleSplit: inst.toggleSplit, updateHour: inst.updateHour, render: inst.render };
   }
 
-  global.TucuWeeklySchedule = { mount, loadSchedule, saveSchedule, getDefaultSchedule, cloneMonToFri };
+  const toMin = (hhmm) => { const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/); return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null; };
+  const fmtHHMM = (mins) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+
+  function buildSlotsFromSchedule(dayCfg, durationMin = 30) {
+    if (!dayCfg || dayCfg.enabled === false) return [];
+    const step = Math.max(15, Number(durationMin) || 30), ranges = [[dayCfg.open || '09:00', dayCfg.close || '18:00']];
+    if (dayCfg.isSplit && dayCfg.open2 && dayCfg.close2) ranges.push([dayCfg.open2, dayCfg.close2]);
+    const out = [];
+    ranges.forEach(([s, e]) => {
+      const start = toMin(s), end = toMin(e);
+      if (start !== null && end !== null && end > start) for (let t = start; t + step <= end; t += step) out.push(fmtHHMM(t));
+    });
+    return out;
+  }
+
+  function resolveDaySlots({ level = 'l1', rubro = 'peluqueria', dateStr = '', durationMin = 30, hours = null, fallbackSlots = [] } = {}) {
+    const dow = dateStr ? new Date(`${dateStr}T12:00:00Z`).getUTCDay() : new Date().getDay();
+    const keys = level === 'l1' ? ['tucu_schedule'] : [`tucu_${level}_schedule_${rubro}`, `tucu_${level}_schedule`];
+    let saved = null;
+    for (const k of keys) { try { const r = JSON.parse(localStorage.getItem(k) || 'null'); if (r && typeof r === 'object') { saved = r; break; } } catch (_) {} }
+    if (saved) {
+      const dCfg = saved[String(dow)] ?? saved[dow];
+      if (dCfg && dCfg.enabled === false) return { closed: true, slots: [] };
+      const gen = buildSlotsFromSchedule(dCfg, durationMin);
+      return { closed: false, slots: gen.length ? gen : fallbackSlots };
+    }
+    if (hours) {
+      const days = Array.isArray(hours.days) ? hours.days : [1, 2, 3, 4, 5, 6];
+      if (!days.includes(dow)) return { closed: true, slots: [] };
+      const gen = buildSlotsFromSchedule({ enabled: true, open: hours.open || '09:00', close: hours.close || '20:00', isSplit: Boolean(hours.open2 && hours.close2), open2: hours.open2, close2: hours.close2 }, durationMin);
+      return { closed: false, slots: gen.length ? gen : fallbackSlots };
+    }
+    return { closed: false, slots: fallbackSlots };
+  }
+
+  global.TucuWeeklySchedule = { mount, loadSchedule, saveSchedule, getDefaultSchedule, cloneMonToFri, buildSlotsFromSchedule, resolveDaySlots };
 })(typeof window !== 'undefined' ? window : global);

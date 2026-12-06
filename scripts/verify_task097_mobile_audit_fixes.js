@@ -150,7 +150,7 @@ async function main() {
       await cdp.goto('/terminos.html');
       for (let t = 0; t < 25; t++) { if (await cdp.evalJs(`Boolean(document.querySelector('h1'))`)) break; await wait(150); }
       const terms = await cdp.evalJs(`({ h1: document.querySelector('h1')?.innerText || '', txt: document.body.innerText || '', overflow: document.documentElement.scrollWidth > window.innerWidth })`);
-      ok(terms.h1.includes('Términos y Condiciones') && terms.txt.includes('Ley N° 25.326') && terms.txt.includes('1 a 25') && !terms.overflow, `${vp.n}: /terminos.html carga OK sin overflow`);
+      ok(terms.h1.includes('Términos y Condiciones') && terms.txt.includes('Ley N° 25.326') && terms.txt.includes('central oficial de WhatsApp de Tucu Red') && !terms.overflow, `${vp.n}: /terminos.html carga OK sin overflow`);
     }
     ok(cdp.errors.length === 0 && cdp.httpBad.length === 0, `0 errores JS y 0 HTTP>=400 (errors=${cdp.errors.length}, http=${cdp.httpBad.length})`);
     cdp.close();

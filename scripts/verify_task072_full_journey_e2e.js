@@ -99,7 +99,7 @@ async function verifyConsole(pathUrl, lvl, cfgAction, undoSelectorText = 'Reabri
     ${cfgAction}
     await wait(220);
     const waInp = document.getElementById('cfg-wa-number');
-    const waLocked = Boolean(waInp && waInp.value === '5493815551234' && waInp.readOnly && waInp.disabled);
+    const waLocked = Boolean(waInp && waInp.value === '381 000-0000' && waInp.readOnly && waInp.disabled);
     const p1 = document.getElementById('cfg-preview-confirm')?.textContent || '';
     const p2 = document.getElementById('cfg-preview-reminder')?.textContent || '';
     const tplsOk = Boolean(p1.includes('Martín') && p2.includes('Martín') && !p1.includes('{{') && !p2.includes('{{'));

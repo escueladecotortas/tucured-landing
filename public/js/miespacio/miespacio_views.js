@@ -98,7 +98,7 @@ window.TucuMiEspacioViews = (function () {
       body = `<div id="me-state-paid" class="space-y-4">
         <div class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
           <strong class="block text-sm mb-1">Tu alta Mes Fundador ya está confirmada</strong>
-          Solo falta elegir tu PIN de ingreso, reglas de seña y recordatorios de WhatsApp para publicar <strong>${esc(info.slug)}.tucured.com.ar</strong>.
+          Solo falta elegir tu PIN de ingreso, reglas de seña y avisos automáticos por WhatsApp para publicar <strong>${esc(info.slug)}.tucured.com.ar</strong>.
         </div>
         <a id="btn-me-complete-act" href="/activar.html?s=${encodeURIComponent(info.slug)}" class="wg-btn-primary block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Completar los últimos 3 pasos (35 seg) →</a>
       </div>`;

@@ -47,7 +47,7 @@ async function runStaticAndUnit() {
   for (const rel of EDIT_FILES) {
     const abs = path.resolve(rel), txt = fs.readFileSync(abs, 'utf8'), lines = txt.trimEnd().split(/\r?\n/);
     if (lines.length >= 200 || !/Archivo:/i.test(lines[0])) badLen.push(`${rel}:${lines.length}L`);
-    if (!rel.startsWith('scripts/') && /\bbaileys\b/i.test(txt.replace(/'baileys'/g, ''))) bai.push(rel);
+    if (!rel.startsWith('scripts/') && /\bbaileys\b/i.test(txt)) bai.push(rel);
     try { execSync(`node --check "${abs}"`, { stdio: 'pipe' }); } catch { badAst.push(rel); }
   }
   ok(badLen.length === 0 && badAst.length === 0 && bai.length === 0, `Todos <200L, AST OK y 0 Baileys (len=${badLen.join(',') || '0'}, ast=${badAst.join(',') || '0'}, b=${bai.join(',') || '0'})`);
@@ -55,7 +55,7 @@ async function runStaticAndUnit() {
   const mod = await import(`../netlify/functions/wa-activation.js?t=${Date.now()}`);
   const mOn = mod.buildActivationMessages({ comercio: 'QA Online', slug: 'qa-online', plan: 'l2', tenantReady: true, portalUrl: 'https://qa-online.tucured.com.ar' }, '5493815554321');
   const mWait = mod.buildActivationMessages({ comercio: 'QA Espera', slug: 'qa-espera', plan: 'l2', tenantReady: false }, '5493815554321');
-  ok(/ya está \*online\*/.test(mOn.merchantMsg) && /qa-online\.tucured\.com\.ar\/admin/.test(mOn.merchantMsg) && /mi-espacio\.html/.test(mOn.merchantMsg) && /Portal Auto-Publicado Online/.test(mOn.alertMsg) && !/baileys/i.test(mOn.merchantMsg), 'wa-activation buildActivationMessages(tenantReady=true) OK');
+  ok(/ya está \*online\*/.test(mOn.merchantMsg) && /qa-online\.tucured\.com\.ar\/admin/.test(mOn.merchantMsg) && /mi-espacio\.html/.test(mOn.merchantMsg) && /Portal Auto-Publicado Online/.test(mOn.alertMsg) && /central oficial de Tucu Red/i.test(mOn.merchantMsg) && !/baileys/i.test(mOn.merchantMsg), 'wa-activation buildActivationMessages(tenantReady=true) OK');
   ok(/Recibimos la configuración/.test(mWait.merchantMsg) && /Ficha Completa — Listo para Activar Portal/.test(mWait.alertMsg), 'wa-activation buildActivationMessages(tenantReady=false) OK');
 }
 

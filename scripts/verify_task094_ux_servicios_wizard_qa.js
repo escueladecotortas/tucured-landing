@@ -105,7 +105,7 @@ async function main() {
           srvImgOk: Boolean(mockImg && mockImg.getAttribute('src') === '/assets/rubro_servicios.webp' && mockImg.complete && mockImg.naturalWidth > 0),
           faqBadge: /Respuestas Claras y Directas/i.test(faqTxt), noCeroFriccion: !/Cero Fricci[oó]n/i.test(document.body.innerText),
           q1NoComm: !q1.includes('(0% comisión)'), q3Auto: q3.includes('año tras año automáticamente'),
-          q7Ok: q7.includes('24 hs') && q7.includes('2 hs') && q7.includes('1 a 25') && q7.includes('80') && q7.includes('Términos y Condiciones') && q7.includes('aviso manual en 1 clic'),
+          q7Ok: q7.includes('24 hs') && q7.includes('2 hs') && q7.includes('central oficial de WhatsApp de Tucu Red') && q7.includes('aviso manual en 1 toque'),
           igOk: Boolean(ig && ig.href === 'https://instagram.com/tucured.ar' && ig.target === '_blank' && ig.rel.includes('noopener') && ig.innerText.includes('@tucured.ar')),
           noPreBadge: !document.getElementById('funnel-preselected-plan-badge'), cityBgNone: sel ? getComputedStyle(sel).backgroundImage === 'none' : false,
           citySvgCount: sel?.parentElement ? sel.parentElement.querySelectorAll('svg').length : 0, cities: sel ? [...sel.options].map(o => o.value) : [],

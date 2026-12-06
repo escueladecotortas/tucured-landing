@@ -31,7 +31,7 @@ window.TucuEmpezarState = (function () {
       'App de turnos en 2 pasos con tu link propio en .tucured.com.ar',
       'Seña directa a tu Alias o CBU configurable por servicio',
       'Horarios partidos y feriados nacionales automáticos cada año',
-      'Recordatorios automáticos por WhatsApp 24 hs y 2 hs antes'
+      'Avisos automáticos por WhatsApp desde la central Tucu Red, sin vincular tu celular ni arriesgar tu línea'
     ] },
     { id: 'l2', badge: 'Gestión', name: 'Plan Gestión', promo: '$4.999', regular: '$24.900/mes', bullets: [
       'Todo lo incluido en Plan Turnos',
@@ -169,7 +169,7 @@ window.TucuEmpezarState = (function () {
       servicios, serviciosTouched: Boolean(draft.serviciosTouched), asistenciaCarga: draft.asistenciaCarga || '', pricelistError: '',
       instagram: draft.instagram || '', titularNombre: draft.titularNombre || '', titularApellido: draft.titularApellido || '', whatsapp: draft.whatsapp || '',
       paymentMethod: draft.paymentMethod === 'mp' ? 'mp' : 'transfer', paymentStatus: draft.paymentStatus || '', shortActivarUrl: draft.shortActivarUrl || '',
-      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.2', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
+      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.3', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
     };
   }
 

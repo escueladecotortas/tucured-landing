@@ -1,5 +1,5 @@
 // Archivo: scripts/verify_bloque4b3_activar.js
-// Compuerta Bloque 4B-3 (@Argus): Herencia fiel, /activar.html 3 pasos, 0 Baileys UI, T&C v1.2 Desktop+Mobile (< 200L)
+// Compuerta Bloque 4B-3 (@Argus): Herencia fiel, /activar.html 3 pasos, 0 Baileys UI, T&C v1.3 Desktop+Mobile (< 200L)
 
 import fs from 'fs';
 import os from 'os';
@@ -51,7 +51,7 @@ function runStatic() {
   for (const rel of CHECK_FILES) {
     const abs = path.resolve(rel), txt = fs.readFileSync(abs, 'utf8'), lines = txt.trimEnd().split(/\r?\n/);
     if (lines.length >= 200 || !/Archivo:/i.test(lines[0])) badLen.push(`${rel}:${lines.length}L`);
-    if (uiFiles.includes(rel) && /\bbaileys\b/i.test(txt.replace(/data-act-wa-mode="baileys"|modeCard\('baileys'/g, ''))) baiUi.push(rel);
+    if (uiFiles.includes(rel) && /\bbaileys\b/i.test(txt)) baiUi.push(rel);
     if (rel.endsWith('.js')) {
       try { execSync(`node --check "${abs}"`, { stdio: 'pipe' }); if (rel.startsWith('public/')) new Function(txt); }
       catch { badAst.push(rel); }
@@ -152,8 +152,8 @@ async function checkDesktop(cdp) {
   const tcHtml = await cdp.evalJs(`document.body.innerText`);
   await cdp.goto('/empezar.html', 1280, 800, false, 'Boolean(window.TucuEmpezarTermsModal)');
   const tcModal = await cdp.evalJs(`(() => { window.TucuEmpezarTermsModal.open(); return document.getElementById('emp-terms-modal')?.innerText || ''; })()`);
-  ok(/WhatsApp LLC \/ Meta Platforms/.test(tcHtml) && /25 avisos/.test(tcHtml) && /80 avisos/.test(tcHtml) && /envío manual/i.test(tcHtml) && /v1\.2/i.test(tcHtml), 'terminos.html#whatsapp v1.2 completo OK');
-  ok(/WhatsApp LLC \/ Meta Platforms/.test(tcModal) && /25 avisos/.test(tcModal) && /80 diarios/.test(tcModal) && /envío manual/i.test(tcModal) && /v1\.2/.test(tcModal), 'Modal T&C empezar.html v1.2 completo OK');
+  ok(/WhatsApp LLC \/ Meta Platforms/.test(tcHtml) && /central oficial de WhatsApp de Tucu Red/i.test(tcHtml) && /sin vincular el celular/i.test(tcHtml) && /envío manual/i.test(tcHtml) && /v1\.3/i.test(tcHtml), 'terminos.html#whatsapp v1.3 completo OK');
+  ok(/WhatsApp LLC \/ Meta Platforms/.test(tcModal) && /central oficial de WhatsApp de Tucu Red/i.test(tcModal) && /sin vincular el celular/i.test(tcModal) && /envío manual/i.test(tcModal) && /v1\.3/.test(tcModal), 'Modal T&C empezar.html v1.3 completo OK');
 }
 
 async function checkMobile(cdp) {

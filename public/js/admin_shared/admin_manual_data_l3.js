@@ -66,15 +66,15 @@
     },
     {
       id: 'l3-sistema',
-      title: '5. Confirmación Automática (2 hs antes), Feriados & WhatsApp QR',
+      title: '5. Confirmación Automática (2 hs antes), Feriados & Avisos WhatsApp',
       intro: 'Evita huecos muertos con confirmación y liberación automática 2 hs antes, administra feriados por mes, bloqueos, dirección y cobros.',
       subsections: [
         {
-          subtitle: 'Switch Maestro 2hs, Dirección, Feriados y QR',
+          subtitle: 'Switch Maestro 2hs, Dirección, Feriados y Central WA',
           steps: [
             'En Confirmación 2hs gestiona la Confirmación y Liberación Automática con su Switch Maestro superior (sincronizado con Configuración) para activarla o pausarla.',
             'Esta herramienta complementa los recordatorios de WhatsApp revisando respuestas antes del turno y liberando automáticamente los horarios no confirmados.',
-            'En Configuración completa Dirección del Local (visible en ticket y mensajes), Alias/CBU, Feriados Nacionales por mes, bloqueos manuales y vinculación WhatsApp QR.'
+            'En Configuración completa Dirección del Local (visible en ticket y mensajes), Alias/CBU, Feriados Nacionales por mes, bloqueos manuales y configuración de avisos automáticos vía central oficial de Tucu Red (sin vincular tu celular).'
           ]
         }
       ]

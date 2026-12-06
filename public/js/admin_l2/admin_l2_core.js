@@ -107,7 +107,7 @@
     if (global.adminL2Schedule?.init) global.adminL2Schedule.init();
     if (global.adminL2CRM?.init) global.adminL2CRM.init();
     if (global.adminL2Config?.init) global.adminL2Config.init();
-    if (global.adminL2BaileysModal?.init) global.adminL2BaileysModal.init();
+    if (global.adminL2WaChannelModal?.init) global.adminL2WaChannelModal.init();
     global.AdminManualViewer?.mount?.({ containerId: 'l2-manual-mount', level: 'l2' });
     global.AdminDemoGuard?.bindTurneroSync?.(() => renderTurneroSwitch());
   }

@@ -108,7 +108,7 @@ async function runCdp() {
       window.ShowcaseCore.confirmBooking(); await wait(200);
       const st = window.ShowcaseCore.getState(), code = st.lastBookingCode;
       const tkHref = document.querySelector('a[href*="gestion_turno.html"]')?.getAttribute('href') || '';
-      const waHref = decodeURIComponent(document.querySelector('a[href^="https://wa.me/5493815551234"]')?.getAttribute('href') || '');
+      const waHref = decodeURIComponent(document.querySelector('a[href^="https://wa.me/5493810000000"]')?.getAttribute('href') || '');
       window.ShowcaseCore.setViewMode('admin'); await wait(850);
       const doc = document.getElementById('showcase-admin-frame')?.contentDocument;
       for (const d of ['4','2','4','2']) doc?.querySelector('[data-pin-digit="' + d + '"]')?.click();

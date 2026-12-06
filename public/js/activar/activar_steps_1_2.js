@@ -77,7 +77,7 @@ window.TucuActivarSteps12 = (function () {
     </div>` : '';
 
     const modeCard = (id, title, sub, badgeTxt) => {
-      const on = st.waRemindersMode === id;
+      const on = id === 'central' ? st.waRemindersMode !== 'manual' : st.waRemindersMode === 'manual';
       return `<button type="button" data-act-wa-mode="${id}" aria-pressed="${on}" class="w-full p-3.5 rounded-2xl text-left cursor-pointer space-y-1 ${on ? 'wg-option-active' : 'wg-option'}">
         <div class="flex items-center justify-between gap-2"><strong class="text-xs sm:text-sm font-extrabold text-stone-900">${esc(title)}</strong>${badgeTxt ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-[#C2410C] text-[10px] font-extrabold">${esc(badgeTxt)}</span>` : ''}</div>
         <p class="text-[11.5px] text-stone-600 leading-snug">${esc(sub)}</p>
@@ -85,7 +85,7 @@ window.TucuActivarSteps12 = (function () {
     };
 
     return `<div class="space-y-4">
-      <div><h2 class="act-title text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">Cobros, Señas y WhatsApp del local</h2><p class="text-xs text-stone-600 mt-1">Definí tus reglas de cobro y cómo querés enviar los avisos de turnos.</p></div>
+      <div><h2 class="act-title text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">Cobros, Señas y WhatsApp del local</h2><p class="text-xs text-stone-600 mt-1">Definí tus reglas de cobro, tu WhatsApp de atención al cliente y los avisos automáticos.</p></div>
       <div class="space-y-3">
         <div><label for="act-sena-mode" class="block text-xs font-bold text-stone-800 mb-1">Modalidad de seña</label><div class="relative"><select id="act-sena-mode" class="act-select"><option value="porcentaje" ${st.senaMode === 'porcentaje' ? 'selected' : ''}>Porcentaje (%)</option><option value="fijo" ${st.senaMode === 'fijo' ? 'selected' : ''}>Monto fijo ($)</option><option value="sin_sena" ${isNoSena ? 'selected' : ''}>Sin seña — confirmación directa</option></select>${ARROW}</div></div>
         ${!isNoSena ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -99,13 +99,13 @@ window.TucuActivarSteps12 = (function () {
         <span class="block text-xs font-bold text-stone-800">WhatsApp oficial del local *</span>
         ${waSelector}
         ${waInput}
-        <p class="text-[11px] text-stone-500 leading-snug">Este número se usa para enviar recordatorios de turnos a tus clientes (automáticos si vinculás tu línea, o como contacto directo en un toque si elegís aviso manual).</p>
+        <p class="text-[11px] text-stone-500 leading-snug">Tus clientes te escribirán directo a este número con un toque desde tu portada y desde cada comprobante. No tenés que vincular tu celular ni escanear ningún QR.</p>
       </div>
       <div class="space-y-2">
-        <span class="block text-xs font-bold text-stone-800">Recordatorios de turnos por WhatsApp</span>
+        <span class="block text-xs font-bold text-stone-800">Avisos y recordatorios automáticos por WhatsApp</span>
         <div class="grid grid-cols-1 gap-2.5">
-          ${modeCard('baileys', 'Recordatorios automáticos desde el WhatsApp de tu negocio', 'Conectamos tu número al activar para enviar avisos 24 hs y 2 hs antes.', 'Recomendado')}
-          ${modeCard('manual', 'Aviso manual de respaldo', 'Si preferís no conectar un número ahora, el sistema activa el envío manual en un toque en todo el recorrido.', '')}
+          ${modeCard('central', 'Avisos automáticos desde la central oficial de Tucu Red', 'Enviamos confirmaciones y recordatorios 24 hs y 2 hs antes con el nombre de tu negocio y enlace directo a tu WhatsApp, sin vincular tu celular ni arriesgar tu línea.', 'Recomendado')}
+          ${modeCard('manual', 'Solo aviso manual desde el panel', 'Desactivá los envíos automáticos y enviá los avisos manualmente en un toque cuando quieras.', '')}
         </div>
         <p class="text-[11px] text-stone-600 pt-0.5"><a id="act-wa-terms-link" href="/terminos.html#whatsapp" target="_blank" rel="noopener" class="font-semibold text-[#EA580C] hover:underline">Ver condiciones de uso de WhatsApp en Términos y Condiciones</a></p>
       </div>

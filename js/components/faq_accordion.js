@@ -29,8 +29,8 @@ const FAQS_DATA = [
     a: 'Elegís el estilo visual, la portada y los datos de tu local en el asistente guiado y nuestro equipo técnico deja tu app configurada con tus servicios y horarios, lista para usar en el día.'
   },
   {
-    q: '¿Cómo funcionan los recordatorios por WhatsApp y el aviso manual de respaldo?',
-    a: 'Vinculás tu línea mediante código QR directo en el panel para enviar confirmaciones y recordatorios automáticos 24 hs y 2 hs antes del turno (en Equipos además contás con Confirmación y Liberación Automática 2 hs antes, activable o pausable). Para cuidar tu línea, los rangos seguros de envío transaccional son de 1 a 25 mensajes/día en líneas nuevas y hasta 80 mensajes/día en líneas maduras, sujeto a las pautas de uso responsable en Términos y Condiciones. Ante cualquier mantenimiento o indisponibilidad del envío automático, el sistema permite enviar el aviso manual en 1 clic sin frenar la atención.'
+    q: '¿Cómo funcionan los avisos y recordatorios automáticos por WhatsApp?',
+    a: 'Los avisos y recordatorios (confirmación, 24 hs y 2 hs antes; en Equipos además Confirmación y Liberación Automática 2 hs antes, activable o pausable) se envían desde la central oficial de WhatsApp de Tucu Red, encabezados con el nombre de tu negocio y un enlace directo a tu WhatsApp para consultas humanas. No tenés que escanear ningún código QR, vincular tu celular ni arriesgar tu línea personal. Ante cualquier mantenimiento o si preferís enviarlos por tu cuenta, siempre contás con el aviso manual en 1 toque.'
   }
 ];
 

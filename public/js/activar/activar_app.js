@@ -87,7 +87,7 @@
       if (idx >= 0) cur.splice(idx, 1); else cur.push(pm);
       state.paymentMethods = cur; return render();
     }
-    if (b('[data-act-wa-mode]')) { state.waRemindersMode = b('[data-act-wa-mode]').dataset.actWaMode === 'manual' ? 'manual' : 'baileys'; return render(); }
+    if (b('[data-act-wa-mode]')) { state.waRemindersMode = b('[data-act-wa-mode]').dataset.actWaMode === 'manual' ? 'manual' : 'central'; return render(); }
     if (b('[data-act-jump-step]')) {
       const target = Math.max(1, Math.min(3, Number(b('[data-act-jump-step]').dataset.actJumpStep) || 1));
       state.error = ''; state.step = target; window.scrollTo({ top: 0, behavior: 'auto' }); return render();

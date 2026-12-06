@@ -38,7 +38,7 @@ window.TucuEmpezarSubmit = (function () {
       paymentMethod: st.paymentMethod || 'transfer', paymentStatus: st.paidViaMp ? 'paid' : 'pending_transfer',
       transferExpiresAt: st.transferExpiresAt || null,
       asistenciaCarga: st.asistenciaCarga || '', termsAcceptedAt: st.termsAcceptedAt || new Date().toISOString(),
-      termsVersion: st.termsVersion || 'v1.2'
+      termsVersion: st.termsVersion || 'v1.3'
     };
   }
 
@@ -70,7 +70,7 @@ window.TucuEmpezarSubmit = (function () {
       tono_voz: st.tonoVoz || 'cercano', cover_id: st.coverMode === 'custom' ? 'custom' : (st.coverId || ''), cover_style: st.coverStyle || 'fullbleed',
       servicios_iniciales: window.TucuEmpezarServicesStep?.serializeServices?.(st) || '[]',
       asistencia_carga: st.asistenciaCarga || '', terms_accepted_at: st.termsAcceptedAt || new Date().toISOString(),
-      terms_version: st.termsVersion || 'v1.2', payment_method: st.paymentMethod || 'transfer', mp_payment_id: st.mpPaymentId || ''
+      terms_version: st.termsVersion || 'v1.3', payment_method: st.paymentMethod || 'transfer', mp_payment_id: st.mpPaymentId || ''
     };
     Object.entries(fields).forEach(([k, v]) => fd.append(k, String(v ?? '').trim()));
     if (files.logo) fd.append('logo_file', files.logo, files.logo.name || 'logo-comercio.webp');

@@ -2,12 +2,13 @@
 // WA Demo Readonly + 3 Plantillas Estructuradas (1A Seña, 1B Confirmado, 2 Recordatorio < 180L)
 
 (function (global) {
-  const DEMO_WA_NUMBER = '5493815551234';
+  const DEMO_WA_NUMBER = '5493810000000';
+  const DEMO_WA_DISPLAY = '381 000-0000';
   const DAYS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  const VARS = ['{{cliente}}', '{{comercio}}', '{{direccion}}', '{{servicio}}', '{{fecha}}', '{{hora}}', '{{codigo}}', '{{sena}}', '{{porcentaje}}', '{{alias}}', '{{cbu}}', '{{link_ticket}}'];
-  const TPL_1A = 'Hola *{{cliente}}*, registramos tu reserva en *{{comercio}}*.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nPara confirmar tu lugar, aboná la seña de *{{sena}}* por transferencia:\n*Alias:* {{alias}}\n*CBU:* {{cbu}}\n\nEnviá el comprobante por este mismo chat para acreditarlo. Consultá el estado desde tu ticket online:\n{{link_ticket}}';
-  const TPL_1B = 'Hola *{{cliente}}*, tu turno en *{{comercio}}* quedó confirmado.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nConsultá los datos o gestioná tu reserva desde tu ticket online:\n{{link_ticket}}';
-  const TPL_2 = 'Hola *{{cliente}}*, te recordamos tu próximo turno en *{{comercio}}*.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nIngresá a tu ticket online para consultar detalles o gestionar tu asistencia:\n{{link_ticket}}';
+  const VARS = ['{{cliente}}', '{{comercio}}', '{{direccion}}', '{{servicio}}', '{{fecha}}', '{{hora}}', '{{codigo}}', '{{sena}}', '{{porcentaje}}', '{{alias}}', '{{cbu}}', '{{link_ticket}}', '{{whatsapp_comercio}}'];
+  const TPL_1A = '*{{comercio}} · Reserva registrada*\n\nHola *{{cliente}}*, registramos tu reserva.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nPara confirmar tu lugar, aboná la seña de *{{sena}}* por transferencia:\n*Alias:* {{alias}}\n*CBU:* {{cbu}}\n\nInformá tu transferencia desde tu ticket online:\n{{link_ticket}}\n\nPara consultas o cambios, escribinos directo: {{whatsapp_comercio}}\n\n_Aviso automático enviado vía Tucu Red_';
+  const TPL_1B = '*{{comercio}} · Turno confirmado*\n\nHola *{{cliente}}*, tu turno quedó confirmado.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nConsultá los datos o gestioná tu reserva desde tu ticket online:\n{{link_ticket}}\n\nPara consultas o cambios, escribinos directo: {{whatsapp_comercio}}\n\n_Aviso automático enviado vía Tucu Red_';
+  const TPL_2 = '*{{comercio}} · Recordatorio de turno*\n\nHola *{{cliente}}*, te recordamos tu próximo turno.\n\n*Código:* #{{codigo}}\n*Servicio:* {{servicio}}\n*Fecha y hora:* {{fecha}} · {{hora}} hs\n*Dirección:* {{direccion}}\n\nIngresá a tu ticket online para consultar detalles o gestionar tu asistencia:\n{{link_ticket}}\n\nPara consultas o cambios, escribinos directo: {{whatsapp_comercio}}\n\n_Aviso automático enviado vía Tucu Red_';
   const LEGACY_RX = /^¡?Hola \{\{cliente\}\}[!,\s]+(Registramos tu reserva|Tu turno en|te recordamos tu turno|Cita en)/i;
 
   let activeTab = '1a';
@@ -22,14 +23,14 @@
   }
 
   const storageKey = (level) => `tucu_${level}_wa_templates_v2`;
-  const isLegacy = (str) => typeof str === 'string' && !str.includes('\n') && !str.includes('{{direccion}}') && LEGACY_RX.test(str.trim());
+  const isLegacy = (str) => typeof str === 'string' && ((!str.includes('\n') && !str.includes('{{direccion}}') && LEGACY_RX.test(str.trim())) || str.includes('por este mismo chat') || !str.includes('{{whatsapp_comercio}}'));
 
   function getTemplates(level = 'l1') {
     try {
       const s = JSON.parse(localStorage.getItem(storageKey(level)) || 'null');
       if (s && (s.t1a || s.t1b || s.t2)) {
         if (!s.customManual && (isLegacy(s.t1a) || isLegacy(s.t1b) || isLegacy(s.t2))) {
-          const migrated = { waNumber: DEMO_WA_NUMBER, t1a: isLegacy(s.t1a) ? TPL_1A : (s.t1a || TPL_1A), t1b: isLegacy(s.t1b) ? TPL_1B : (s.t1b || TPL_1B), t2: isLegacy(s.t2) ? TPL_2 : (s.t2 || TPL_2), migratedV3: true };
+          const migrated = { waNumber: DEMO_WA_NUMBER, t1a: isLegacy(s.t1a) ? TPL_1A : (s.t1a || TPL_1A), t1b: isLegacy(s.t1b) ? TPL_1B : (s.t1b || TPL_1B), t2: isLegacy(s.t2) ? TPL_2 : (s.t2 || TPL_2), migratedV4: true };
           localStorage.setItem(storageKey(level), JSON.stringify(migrated));
           return migrated;
         }
@@ -71,13 +72,15 @@
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     const codeRaw = booking?.id || booking?.token || 'TK-8492', cleanCode = String(codeRaw).replace(/^#/, '');
     const depNum = booking ? (Number(booking.depositAmount) || 0) : (cfg.ext.depositType === 'fixed' ? Number(cfg.ext.depositValue || 4000) : Math.round(12000 * ((cfg.ext.depositValue ?? 50) / 100)));
+    const rawStoredWa = String(localStorage.getItem(`tucu_${level}_wa_number`) || '').replace(/\D/g, '');
+    const waBiz = rawStoredWa && !rawStoredWa.endsWith('5551234') ? rawStoredWa : DEMO_WA_NUMBER;
     return {
       cliente: booking?.clientName || booking?.client || booking?.name || 'Martín Gómez',
       comercio: booking?.bizName || cfg.biz, direccion: booking?.address || cfg.address,
       servicio: booking?.serviceName || booking?.service || (level === 'l3' ? 'Corte Clásico & Fade' : (level === 'l2' ? 'Limpieza Facial Profunda' : 'Corte & Barba Premium')),
       fecha: formatNaturalDate(booking?.dateStr || booking?.date || tomorrow), hora: booking?.time || '17:30', codigo: cleanCode,
       sena: '$' + depNum.toLocaleString('es-AR'), porcentaje: cfg.pct, alias: cfg.alias, cbu: cfg.cbu,
-      link_ticket: `https://tucured.ar/t/${cleanCode}`
+      link_ticket: `https://tucured.ar/t/${cleanCode}`, whatsapp_comercio: `https://wa.me/${waBiz}`
     };
   }
 
@@ -88,7 +91,8 @@
       .replace(/\{\{hora\}\}/g, ctx.hora).replace(/\{\{codigo\}\}/g, ctx.codigo).replace(/\{\{id\}\}/g, ctx.codigo)
       .replace(/\{\{sena\}\}/g, ctx.sena).replace(/\{\{monto_seña\}\}/g, ctx.sena).replace(/\{\{porcentaje\}\}/g, ctx.porcentaje)
       .replace(/\{\{alias\}\}/g, ctx.alias).replace(/\{\{cbu\}\}/g, ctx.cbu)
-      .replace(/\{\{link_ticket\}\}/g, ctx.link_ticket).replace(/\{\{link\}\}/g, ctx.link_ticket);
+      .replace(/\{\{link_ticket\}\}/g, ctx.link_ticket).replace(/\{\{link\}\}/g, ctx.link_ticket)
+      .replace(/\{\{whatsapp_comercio\}\}/g, ctx.whatsapp_comercio);
   }
 
   function renderPreview(opts = {}) {
@@ -136,9 +140,9 @@
 
     box.innerHTML = `<div class="space-y-4">
       <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-[#D5CEC2] dark:border-stone-800 space-y-1.5">
-        <div class="flex items-center justify-between flex-wrap gap-2"><label for="cfg-wa-number" class="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">WhatsApp del Comercio</label><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Solo lectura</span></div>
-        <input type="text" id="cfg-wa-number" value="${DEMO_WA_NUMBER}" readonly disabled class="w-full bg-stone-200/60 dark:bg-stone-950/60 border border-[#D5CEC2] dark:border-stone-800 rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-stone-500 dark:text-stone-400 cursor-not-allowed opacity-85 outline-none">
-        <p class="text-[11px] text-stone-500 dark:text-stone-400">Número de ejemplo (solo lectura en entorno demo)</p>
+        <div class="flex items-center justify-between flex-wrap gap-2"><label for="cfg-wa-number" class="text-[11px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">WhatsApp de atención al cliente (consultas humanas)</label><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Solo lectura</span></div>
+        <input type="text" id="cfg-wa-number" value="${DEMO_WA_DISPLAY}" data-wa-e164="${DEMO_WA_NUMBER}" readonly disabled class="w-full bg-stone-200/60 dark:bg-stone-950/60 border border-[#D5CEC2] dark:border-stone-800 rounded-xl px-3 py-2 text-xs tabular-nums font-bold text-stone-500 dark:text-stone-400 cursor-not-allowed opacity-85 outline-none">
+        <p class="text-[11px] text-stone-500 dark:text-stone-400">Los avisos automáticos salen desde la central de Tucu Red con enlace directo a este número (ejemplo solo lectura en demo).</p>
       </div>
       <div class="flex flex-wrap gap-1.5"><button type="button" data-watab="1a" class="admin-glass-pill ${activeTab === '1a' ? 'is-active font-bold' : 'font-semibold'} px-3 py-1.5 rounded-xl text-[11px]">1A · Con Seña</button><button type="button" data-watab="1b" class="admin-glass-pill ${activeTab === '1b' ? 'is-active font-bold' : 'font-semibold'} px-3 py-1.5 rounded-xl text-[11px]">1B · Confirmada</button><button type="button" data-watab="2" class="admin-glass-pill ${activeTab === '2' ? 'is-active font-bold' : 'font-semibold'} px-3 py-1.5 rounded-xl text-[11px]">2 · Recordatorio</button></div>
       <div class="flex flex-wrap gap-1.5">${chips}</div>
@@ -161,5 +165,5 @@
     renderPreview(opts);
   }
 
-  global.AdminWaTemplates = { DEMO_WA_NUMBER, TPL_1A, TPL_1B, TPL_2, formatNaturalDate, getTemplates, saveTemplates, renderPreview, buildBookingMessage, buildWaUrl, mount, switchTab };
+  global.AdminWaTemplates = { DEMO_WA_NUMBER, DEMO_WA_DISPLAY, TPL_1A, TPL_1B, TPL_2, formatNaturalDate, getTemplates, saveTemplates, renderPreview, buildBookingMessage, buildWaUrl, mount, switchTab };
 })(typeof window !== 'undefined' ? window : global);
