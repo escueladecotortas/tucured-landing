@@ -2,15 +2,15 @@
 
 # 🧠 Banco de Ideas Depurado - tucured-landing
 
-> Registro desacoplado y vigente de iniciativas pendientes (actualizado 2026-12-02).
+> Registro desacoplado y vigente de iniciativas pendientes (actualizado 2026-12-06).
 
 ---
 
 ### 1. 🔥 Post-Viaje Inmediato (En espera de luz verde)
 
-- **[IDEA-024] Paso 3B Post-Viaje (`tucured-engine` -> Mercado Pago `production`):** Conmutar Mercado Pago de Sandbox a `production` y purgar altas de demostración registradas durante el viaje.
+- **[IDEA-024] Paso 3B Post-Viaje (`tucured-engine` -> Mercado Pago `production`):** Purgar registros QA en Firestore (incluyendo pruebas de `monitos` / Sandbox) tras el E2E en celular real y conmutar Mercado Pago de `sandbox` a `production`.
 - **[IDEA-025] Telemetría Enriquecida de Activaciones & Botón 1-Clic WhatsApp en `/admin`:** Enviar `servicios`, `hasCustomCover` y `hasCustomLogo` a `portal_activations`, incluir `rubro` en `POST /api/portal/covers/lock` y añadir en `/admin` un botón 1-clic para disparar el WhatsApp de activación confirmada tras validar transferencias.
-- **[IDEA-014] Validación en Smartphone Real sobre `https://tucured.ar`:** Ejecutar recorrido completo desde teléfono físico (Showroom multi-rubro, Turnero Autónomo, Modal In-Place de Ticket, `/t/TK-XXXX` y consolas Admin PIN) tras activar producción.
+- **[IDEA-014] Validación en Smartphone Real sobre `https://tucured.ar`:** Ejecutar recorrido completo desde teléfono físico (`/mi-espacio.html`, `monitos.tucured.com.ar`, `/admin`, alta nueva con MP Sandbox y publicación instantánea, Showroom multi-rubro y `/t/TK-XXXX`) antes de activar MP Producción.
 - **[IDEA-027] Revisión en Smartphone Real & Paridad Warm Glass hacia `tucured-engine`:** Recorrer en mano (celular físico y escritorio) la landing y demos ya desplegadas en `https://tucured.ar`, bajar ajustes finales en bloques PEAC incrementales, replicar paridad a `tucured-engine` y sostener el monitoreo de compatibilidad entre CSS compilado (`dist/`), preflight/utilidades de Tailwind y emulación móvil.
 
 ---
