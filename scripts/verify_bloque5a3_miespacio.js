@@ -98,9 +98,10 @@ async function checkDesktop(cdp) {
     document.getElementById('btn-me-login').click();
     for (let i = 0; i < 40; i++) { if (document.getElementById('me-hub-view')) break; await new Promise(r => setTimeout(r, 80)); }
     const txt = document.getElementById('me-hub-view')?.innerText || '';
-    return { txt, hasTracker: Boolean(document.getElementById('me-tracker')), seed: JSON.parse(localStorage.getItem('tucu_client_seed_v1') || 'null')?.slug };
+    const html = document.getElementById('me-hub-view')?.innerHTML || '';
+    return { txt, html, hasTracker: Boolean(document.getElementById('me-tracker')), seed: JSON.parse(localStorage.getItem('tucu_client_seed_v1') || 'null')?.slug };
   })()`);
-  ok(lk.hasTracker && /Moñitos/.test(lk.txt) && /monitos\.tucured\.com\.ar/.test(lk.txt) && !/baileys/i.test(lk.txt) && lk.seed === 'monitos', '/mi-espacio.html login WhatsApp real (monitos) + tracker 3 hitos + 0 Baileys OK');
+  ok(lk.hasTracker && /Moñitos/.test(lk.txt) && /monitos\.tucured\.com\.ar/.test(lk.txt + lk.html) && !/baileys/i.test(lk.txt) && lk.seed === 'monitos', '/mi-espacio.html login WhatsApp real (monitos) + tracker 3 hitos + 0 Baileys OK');
 
   const states = await cdp.evalJs(`(async () => {
     const app = window.TucuMiEspacioApp;

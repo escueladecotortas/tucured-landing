@@ -1,5 +1,5 @@
 // Archivo: public/js/activar/activar_submit.js
-// Envío final Paso 3: /api/portal/activations (depositMode/Value, alias normalizado, 409 elegante) + Forms + wa-activation (< 120L)
+// Envío final Paso 3: /api/portal/activations (captura tenantReady/portalUrl + 409) + Forms + wa-activation (< 125L)
 
 window.TucuActivarSubmit = (function () {
   const D = () => window.TucuActivarData, S = () => window.TucuActivarSchedule;
@@ -68,18 +68,20 @@ window.TucuActivarSubmit = (function () {
   async function submitActivation(st) {
     const { enginePayload, flatFields } = buildPayloads(st), local = isLocalHost();
     window.__lastActivarPayload = enginePayload;
-    let alreadyCompleted = false;
+    let alreadyCompleted = false, actBody = {};
     try {
       const actRes = await fetchTimeout(`${D().resolveEngine()}/api/portal/activations`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(enginePayload)
       }, 8000);
-      if (actRes.status === 409) {
-        const b409 = await actRes.json().catch(() => ({}));
-        if (!b409?.error || b409.error === 'ACTIVATION_ALREADY_COMPLETED') alreadyCompleted = true;
-      }
+      actBody = await actRes.json().catch(() => ({}));
+      if (actRes.status === 409 && (!actBody?.error || actBody.error === 'ACTIVATION_ALREADY_COMPLETED')) alreadyCompleted = true;
     } catch (_) {}
 
-    if (alreadyCompleted) return { ok: true, alreadyCompleted: true, waResult: { ok: true, sent: true }, flatFields, enginePayload };
+    const provisioned = Boolean(actBody?.provisioned), tenantReady = Boolean(actBody?.tenantReady);
+    const fbPortal = st.slug ? `https://${String(st.slug).trim().toLowerCase()}.tucured.com.ar` : '';
+    const portalUrl = actBody?.portalUrl ? String(actBody.portalUrl).trim().replace(/\/+$/, '') : fbPortal;
+
+    if (alreadyCompleted) return { ok: true, alreadyCompleted: true, provisioned, tenantReady, portalUrl, waResult: { ok: true, sent: true }, flatFields, enginePayload };
 
     const fd = new FormData();
     fd.append('form-name', 'ficha-activacion-tucured');
@@ -97,7 +99,7 @@ window.TucuActivarSubmit = (function () {
     if (!local || window.__forceRemoteWaActivation) {
       try {
         const waRes = await fetchTimeout('/api/wa-activation', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(flatFields)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...flatFields, provisioned, tenantReady, portalUrl })
         }, 9000);
         const body = await waRes.json().catch(() => ({}));
         waResult = { ok: Boolean(body?.ok), sent: Boolean(body?.sent), fallback: !body?.sent, reason: body?.reason || '' };
@@ -105,7 +107,7 @@ window.TucuActivarSubmit = (function () {
         waResult = { ok: false, sent: false, fallback: true, reason: 'NETWORK_ERROR' };
       }
     }
-    return { ok: true, alreadyCompleted: false, waResult, flatFields, enginePayload };
+    return { ok: true, alreadyCompleted: false, provisioned, tenantReady, portalUrl, waResult, flatFields, enginePayload };
   }
 
   return { getActiveWhatsapp, buildPayloads, submitActivation };

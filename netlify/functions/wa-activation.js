@@ -1,5 +1,5 @@
 // Archivo: netlify/functions/wa-activation.js
-// BFF WhatsApp post-Activación: confirmación al comercio + alerta a Leo, rate-limit propio (< 170L)
+// BFF WhatsApp post-Activación: publicación instantánea (tenantReady) vs espera de acreditación (< 170L)
 
 const IP_WINDOW_MS = 10 * 60 * 1000, IP_MAX_HITS = 4, PHONE_WINDOW_MS = 10 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 4000, RETRY_BACKOFF_MS = 2200, ALERT_DELAY_MS = 1000, FUNCTION_BUDGET_MS = 9000;
@@ -48,6 +48,52 @@ function checkRateLimits(ip, phone) {
   return '';
 }
 
+export function buildActivationMessages(data = {}, phone = '') {
+  const comercio = String(data.comercio || data.nombre || '').trim();
+  const slug = String(data.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const nombreTitular = String(data.nombre_titular || data.nombreTitular || '').trim() || 'Hola';
+  const titular = `${nombreTitular} ${String(data.apellido_titular || data.apellidoTitular || '').trim()}`.trim();
+  const planLbl = PLAN_LABELS[data.plan] || PLAN_LABELS.l2;
+  const rubroLbl = RUBRO_LABELS[data.rubro] || String(data.rubro || 'Comercio');
+  const isManual = data.waRemindersMode === 'manual';
+  const remCopy = isManual ? 'Aviso manual de respaldo en un toque.' : 'Recordatorios automáticos 24 hs y 2 hs antes desde tu WhatsApp.';
+  const tenantReady = Boolean(data.tenantReady);
+  const rawPortal = data.portalUrl ? String(data.portalUrl).trim().replace(/\/+$/, '') : '';
+  const portalUrl = rawPortal || (slug ? `https://${slug}.tucured.com.ar` : 'tu link propio en .tucured.com.ar');
+
+  const merchantMsg = tenantReady ? [
+    `🎉 ¡Felicitaciones ${nombreTitular}! La app de *${comercio}* (${planLbl}) ya está *online* y lista para recibir turnos.`,
+    `• Turnero para compartir con tus clientes: ${portalUrl}\n• Tu Panel Admin (ingresás con tu PIN de 4 dígitos): ${portalUrl}/admin`,
+    `• Recordatorios: ${remCopy}\n• También podés ver accesos rápidos en https://tucured.ar/mi-espacio.html`
+  ].join('\n\n') : [
+    `¡Listo ${nombreTitular}! 🙌 Recibimos la configuración completa de *${comercio}* (${planLbl}).`,
+    `• Tu PIN de acceso al Panel Admin ya quedó reservado.`,
+    `• Modalidad elegida: ${remCopy}`,
+    `Ya estamos dejando preparada tu app en ${portalUrl}. Apenas quede publicada te avisamos por este chat.`
+  ].join('\n\n');
+
+  const senaInfo = data.modalidad_sena === 'sin_sena' ? 'Sin seña' : `${data.valor_sena || ''} (${data.modalidad_sena || 'porcentaje'}) · Alias: ${data.alias_pago || '-'}`;
+  const srvCount = Number(data.servicesCount || 0), stCount = Number(data.staffCount || 0), resCount = Number(data.resourcesCount || 0);
+  const header = tenantReady ? `🚀 *Portal Auto-Publicado Online*` : `✅ *Ficha Completa — Listo para Activar Portal*`;
+  const alertMsg = [
+    header,
+    `• Comercio: *${comercio}*`,
+    `• Titular: ${titular}`,
+    `• Email: ${String(data.email || '').trim()}`,
+    `• Rubro: ${rubroLbl}`,
+    `• Plan: ${planLbl}`,
+    slug ? `• Slug: ${slug} (${portalUrl})` : '',
+    `• PIN Admin: Sí (${data.admin_pin ? '4 dígitos cargado' : 'configurado'})`,
+    `• Seña y Alias: ${senaInfo}`,
+    `• Medios de pago: ${String(data.medios_pago || '-')}`,
+    `• Recordatorios: ${isManual ? 'Manual' : 'Automático'}`,
+    `• Servicios cargados: ${srvCount}${data.plan === 'l3' ? ` · Equipo: ${stCount} / Espacios: ${resCount}` : ''}`,
+    `• Chat directo: https://wa.me/${phone}`
+  ].filter(Boolean).join('\n');
+
+  return { merchantMsg, alertMsg, portalUrl, tenantReady };
+}
+
 async function sendGatewayText(baseUrl, apiKey, phone, message, target, deadline) {
   const backoffMs = Math.max(0, Number(process.env.WA_RETRY_BACKOFF_MS ?? RETRY_BACKOFF_MS));
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -79,10 +125,7 @@ export async function handler(event) {
 
   let data;
   try { data = JSON.parse(event.body || '{}'); } catch { return jsonRes(400, { ok: false, sent: false, fallback: true, reason: 'INVALID_JSON' }); }
-
-  const comercio = String(data.comercio || data.nombre || '').trim();
-  const slug = String(data.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-  const phone = normalizeArPhone(data.whatsapp_local || data.whatsapp);
+  const comercio = String(data.comercio || data.nombre || '').trim(), phone = normalizeArPhone(data.whatsapp_local || data.whatsapp);
   if (!comercio || !phone) return jsonRes(400, { ok: false, sent: false, fallback: true, reason: 'INVALID_PAYLOAD' });
 
   const apiKey = String(process.env.WA_GATEWAY_API_KEY || '').trim();
@@ -93,51 +136,16 @@ export async function handler(event) {
   if (limitErr) return jsonRes(429, { ok: false, sent: false, fallback: true, reason: limitErr });
 
   const baseUrl = String(process.env.WA_GATEWAY_URL || 'https://api.tucured.com.ar').replace(/\/+$/, '');
-  const nombreTitular = String(data.nombre_titular || data.nombreTitular || '').trim() || 'Hola';
-  const titular = `${nombreTitular} ${String(data.apellido_titular || data.apellidoTitular || '').trim()}`.trim();
-  const planLbl = PLAN_LABELS[data.plan] || PLAN_LABELS.l2;
-  const rubroLbl = RUBRO_LABELS[data.rubro] || String(data.rubro || 'Comercio');
-  const isManual = data.waRemindersMode === 'manual';
-  const remCopy = isManual ? 'Aviso manual de respaldo en un toque.' : 'Recordatorios automáticos 24 hs y 2 hs antes desde tu WhatsApp.';
-  const appDomain = slug ? `https://${slug}.tucured.com.ar` : 'tu link propio en .tucured.com.ar';
-
-  const merchantMsg = [
-    `¡Listo ${nombreTitular}! 🙌 Recibimos la configuración completa de *${comercio}* (${planLbl}).`,
-    `• Tu PIN de acceso al Panel Admin ya quedó reservado.`,
-    `• Modalidad elegida: ${remCopy}`,
-    `Ya estamos dejando preparada tu app en ${appDomain}. Apenas quede publicada te avisamos por este chat.`
-  ].join('\n\n');
-
+  const { merchantMsg, alertMsg } = buildActivationMessages(data, phone);
   const sent = await sendGatewayText(baseUrl, apiKey, phone, merchantMsg, 'merchant_activation', deadline);
-  if (!sent) {
-    phoneHits.delete(phone);
-    return jsonRes(503, { ok: false, sent: false, fallback: true, reason: 'GATEWAY_UNAVAILABLE' });
-  }
+  if (!sent) { phoneHits.delete(phone); return jsonRes(503, { ok: false, sent: false, fallback: true, reason: 'GATEWAY_UNAVAILABLE' }); }
 
   let alertSent = false;
   const leoPhone = String(process.env.LEO_ALERT_PHONE || '').replace(/\D/g, '');
   if (leoPhone && /^\d{12,15}$/.test(leoPhone) && leoPhone !== phone) {
     const delayMs = Math.max(0, Number(process.env.WA_ALERT_DELAY_MS ?? ALERT_DELAY_MS));
     if (delayMs > 0 && deadline - Date.now() > delayMs + 1500) await sleep(delayMs);
-    const senaInfo = data.modalidad_sena === 'sin_sena' ? 'Sin seña' : `${data.valor_sena || ''} (${data.modalidad_sena || 'porcentaje'}) · Alias: ${data.alias_pago || '-'}`;
-    const srvCount = Number(data.servicesCount || 0), stCount = Number(data.staffCount || 0), resCount = Number(data.resourcesCount || 0);
-    const alertMsg = [
-      `✅ *Ficha Completa — Listo para Activar Portal*`,
-      `• Comercio: *${comercio}*`,
-      `• Titular: ${titular}`,
-      `• Email: ${String(data.email || '').trim()}`,
-      `• Rubro: ${rubroLbl}`,
-      `• Plan: ${planLbl}`,
-      slug ? `• Slug: ${slug} (https://${slug}.tucured.com.ar)` : '',
-      `• PIN Admin: Sí (${data.admin_pin ? '4 dígitos cargado' : 'configurado'})`,
-      `• Seña y Alias: ${senaInfo}`,
-      `• Medios de pago: ${String(data.medios_pago || '-')}`,
-      `• Recordatorios: ${isManual ? 'Manual' : 'Baileys (Automático)'}`,
-      `• Servicios cargados: ${srvCount}${data.plan === 'l3' ? ` · Equipo: ${stCount} / Espacios: ${resCount}` : ''}`,
-      `• Chat directo: https://wa.me/${phone}`
-    ].filter(Boolean).join('\n');
     alertSent = await sendGatewayText(baseUrl, apiKey, leoPhone, alertMsg, 'leo_activation_alert', deadline);
   }
-
   return jsonRes(200, { ok: true, sent: true, alertSent });
 }

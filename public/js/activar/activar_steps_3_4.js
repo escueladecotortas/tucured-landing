@@ -90,18 +90,30 @@ window.TucuActivarSteps34 = (function () {
     const d = D(), planLbl = d.LEVELS.find((l) => l.id === st.plan)?.label || 'Plan Gestión';
     const remChip = st.waRemindersMode === 'manual' ? 'Aviso manual de respaldo' : 'Recordatorios por WhatsApp';
     const supportUrl = d.buildSupportWhatsAppUrl ? d.buildSupportWhatsAppUrl(st) : `https://wa.me/${d.TUCU_RED_PHONE}`;
-    return `<canvas id="act-confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+    const baseUrl = (st.portalUrl ? String(st.portalUrl).trim().replace(/\/+$/, '') : '') || (st.slug ? `https://${String(st.slug).trim().toLowerCase()}.tucured.com.ar` : '');
+    const isOnline = Boolean(st.tenantReady && baseUrl);
+    const titleTxt = isOnline ? `¡Listo! La app de ${esc(st.comercio || 'tu local')} ya está online` : `¡Listo! Ya recibimos toda la configuración de ${esc(st.comercio || 'tu local')}`;
+    const statusBox = isOnline
+      ? `<div id="act-online-pin-note" class="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#10B981] text-xs font-bold text-emerald-900">✓ Tu portal ya está publicado. Ingresá a tu Panel Admin con el PIN de 4 dígitos que acabás de crear.</div>`
+      : `<div id="act-wa-auto-ok" class="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#10B981] text-xs font-bold text-emerald-900">✓ Guardamos tus credenciales y configuración. Te avisamos por WhatsApp apenas tu portal esté en línea.</div>`;
+    const actionsHtml = isOnline
+      ? `<a id="btn-activar-open-turnero" href="${esc(baseUrl)}" target="_blank" rel="noopener noreferrer" class="wg-btn-primary block w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold text-center">Abrir mi Turnero</a>
+         <a id="btn-activar-open-admin" href="${esc(baseUrl)}/admin" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald block w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold text-center">Entrar a mi Panel Admin</a>
+         <a id="btn-activar-goto-miespacio" href="/mi-espacio.html" class="wg-btn-secondary block w-full py-3 px-6 rounded-2xl text-xs font-bold text-center">Ir a Mi Espacio →</a>`
+      : `<a id="btn-activar-goto-miespacio" href="/mi-espacio.html" class="wg-btn-primary block w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold text-center">Ir a Mi Espacio →</a>`;
+
+    return `<canvas id="act-confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
       <div id="act-success-view" class="space-y-4 text-center py-2">
         <div class="w-14 h-14 mx-auto rounded-full bg-[#ECFDF5] border-2 border-[#10B981] text-emerald-700 flex items-center justify-center text-2xl font-extrabold">✓</div>
-        <h2 class="act-title text-2xl font-extrabold text-stone-900">¡Listo! Ya recibimos toda la configuración de ${esc(st.comercio || 'tu local')}</h2>
+        <h2 class="act-title text-2xl font-extrabold text-stone-900">${titleTxt}</h2>
         <div class="flex flex-wrap justify-center gap-1.5 text-[11px] text-stone-700">
           <span class="px-2.5 py-1 rounded-full bg-[#F1EBE3] border border-[#E2D8CB] font-bold">${esc(planLbl)}</span>
           ${st.slug ? `<span class="px-2.5 py-1 rounded-full bg-[#F1EBE3] border border-[#E2D8CB] tabular-nums font-bold">${esc(st.slug)}.tucured.com.ar</span>` : ''}
           <span class="px-2.5 py-1 rounded-full bg-[#F1EBE3] border border-[#E2D8CB] font-semibold">${esc(remChip)}</span>
         </div>
-        <div id="act-wa-auto-ok" class="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#10B981] text-xs font-bold text-emerald-900">✓ Guardamos tus credenciales y configuración. Te avisamos por WhatsApp apenas tu portal esté en línea.</div>
+        ${statusBox}
         <div class="pt-1 space-y-2.5">
-          <a id="btn-activar-goto-miespacio" href="/mi-espacio.html" class="wg-btn-primary block w-full py-3.5 px-6 rounded-2xl text-xs sm:text-sm font-bold text-center">Ir a Mi Espacio →</a>
+          ${actionsHtml}
           <a href="/?ver=web" class="inline-block text-xs font-bold text-stone-700 hover:text-[#EA580C] underline">Volver a tucured.ar</a>
           <p class="text-[11px] text-stone-500"><a id="act-support-wa-link" href="${esc(supportUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-stone-800 underline">¿Tenés alguna consulta? Escribinos por WhatsApp</a></p>
         </div>

@@ -109,6 +109,7 @@
       try {
         const res = await Sub().submitActivation(state);
         state.submitting = false; state.submitted = true; state.waResult = res.waResult;
+        state.provisioned = Boolean(res?.provisioned); state.tenantReady = Boolean(res?.tenantReady); state.portalUrl = res?.portalUrl || '';
         window.scrollTo({ top: 0, behavior: 'auto' }); render(); M().launchConfetti();
       } catch (ex) {
         state.submitting = false; showErr(ex?.message || 'No pudimos guardar tu ficha. Intentá nuevamente.'); render();
@@ -126,7 +127,7 @@
     }
     state = {
       ...pre, step: 1, showPin: true, useOtherWhatsapp: !pre.inheritedWhatsapp, altWhatsapp: '',
-      submitting: false, submitted: false, error: '',
+      submitting: false, submitted: false, provisioned: false, tenantReady: false, portalUrl: '', error: '',
       days: S().createDaysFromPrefill(pre.schedule), intervalo: pre.schedule?.intervalo || '30',
       servicios: pre.servicios.map((x) => ({ ...x })), staff: pre.staff.map((x) => ({ ...x })), resources: [...(pre.resources || [])]
     };
