@@ -1,28 +1,19 @@
 // Archivo: .agent/workflows/kanban.md
-# Tablero Kanban Master v2.0 - tucured-landing
+# Kanban Master — tucured-landing
 
-Estructura soberana de orquestación y seguimiento operacional (Máximo 10 tareas activas / < 200 líneas).
-**Estado del Proyecto:** `[CONSOLIDATED_V11]` | **Progreso Global:** `136 / 138` completadas (**98.6%**)
-
-| Módulo / Épica | Completadas | Pendientes | Avance |
-| :--- | :---: | :---: | :---: |
-| Hitos v1–v11 (Landing, Showroom V2, Turnero V2, Admin L1/L2/L3) | 120 | 0 | 100.0% |
-| Embudo & Wizard (`/empezar.html` — `TASK-113B` / `113C` / `113D`) | 3 | 0 | 100.0% |
-| Rediseño Warm Glass, Demos 9:16 & Responsive (`TASK-114A` / `114B` / `114C`) | 3 | 0 | 100.0% |
-| Pulido Final Showrooms Vivos, Turnero/Admin & Lumi Libre (`BLOQUES-1-2B`) | 1 | 0 | 100.0% |
-| Onboarding & Mi Espacio (`4A-2..5A-3` — desplegado en `bfcfb64`) | 8 | 0 | 100.0% |
-| Publicación Instantánea `tenantReady: true` en `/activar.html` y `wa-activation.js` (`BLOQUE-5B2B` local) | 1 | 0 | 100.0% |
-| Backend / BFF Fase 3 (`TASK-115`) | 0 | 1 | 0.0% |
-| Comercial / PR (`TASK-102`) | 0 | 1 | 0.0% |
-
-> 📂 **Histórico Consolidado (`[DONE]`):** [.agent/workflows/kanban_archive.md](.agent/workflows/kanban_archive.md)
-> 🧠 **Banco de Ideas & Refactorings:** [.agent/workflows/ideas.md](.agent/workflows/ideas.md)
-
-## [IN_PROGRESS]
-
-_Sin tareas activas en curso._
+- **Producción:** `https://tucured.ar` · HEAD `b1cfe4d` · Deploy `6b14bafca387aecc7b36891b` · MP `sandbox`
+- **Histórico completo:** [.agent/workflows/kanban_archive.md](.agent/workflows/kanban_archive.md) · **Ideas:** [.agent/workflows/ideas.md](.agent/workflows/ideas.md)
 
 ## [BACKLOG]
 
-- [ ] **[TASK-102]** [Comercial / PR] Lanzamiento `@tucured.ar` & Prospección: redactar y publicar las primeras 3 piezas de grilla en Instagram (`@tucured.ar`), iniciar prospección inicial en San Miguel de Tucumán / Yerba Buena y enviar mensaje PR a Rubén Orlando.
+- [ ] **[QA-MOVIL-E2E]** Pruebas E2E en celular real (`/mi-espacio.html`, `monitos.tucured.com.ar`, alta nueva MP Sandbox con publicación instantánea) y preparación para paso a MP Producción.
+- [ ] **[TASK-102]** [Comercial / PR] Lanzamiento `@tucured.ar` & Prospección (San Miguel de Tucumán / Yerba Buena + mensaje PR a Rubén Orlando).
 - [ ] **[TASK-115]** Vencimiento automático de ventana de seña (Fase 3 Backend/BFF).
+
+## [DONE_RECIENTES] (Últimos 5 — histórico en kanban_archive.md)
+
+* ✅ **[BLOQUE-5B2B]** Cierre online instantáneo `tenantReady`/`portalUrl` en `/activar.html` + copy `wa-activation.js` (45/45 local + 7/7 vivo).
+* ✅ **[BLOQUE-5A3]** Retiro de barra superior, navbar `Mi Espacio · [Comercio]`, Modal Bienvenida Warm Glass y Hub `/mi-espacio.html`.
+* ✅ **[BLOQUE-5A2]** Paso 11 MP sin WA redundante, teclado móvil `.` en `#act-alias`, `depositMode`/`depositValue` y semillita cliente.
+* ✅ **[BLOQUE-4B4]** Arranque limpio desde cero en `/empezar.html` (0 `?rubro=`/`?plan=`) + `#btn-goto-activar` same-origin.
+* ✅ **[BLOQUE-4B3]** Herencia aislada por `slug`, `/activar.html` en 3 pasos, cierre sin `"Baileys"` y T&C WhatsApp `v1.2`.
