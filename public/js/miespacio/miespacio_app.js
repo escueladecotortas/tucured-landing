@@ -34,7 +34,7 @@
 
   function startCountdownIfNeeded(info) {
     stopTimer();
-    if (info.kind !== 'transfer_pending') return;
+    if (info.kind !== 'transfer_pending' && info.kind !== 'transfer_pending_configured') return;
     cdTimer = setInterval(() => {
       const rem = info.expMs - Date.now();
       const el = document.getElementById('me-countdown');

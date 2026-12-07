@@ -63,14 +63,20 @@ window.TucuMiEspacioApi = (function () {
   function classifyStatus(st = {}, nowMs = Date.now()) {
     if (!st || st.found === false || !st.slug) return { kind: 'none' };
     const base = { slug: st.slug, comercio: st.comercio || st.slug, plan: st.plan || 'l2' };
-    if (st.activationCompleted) return { ...base, kind: st.tenantReady ? 'online' : 'activating' };
-    if (st.paymentStatus === 'paid') return { ...base, kind: 'paid_pending_activate' };
+    const configDone = Boolean(st.activationCompleted || st.configCompleted);
+    const isLive = Boolean(st.tenantReady || st.isLive);
+    const isPaid = st.paymentStatus === 'paid' || st.paymentStatus === 'approved';
     const pm = String(st.paymentMethod || '').toLowerCase();
-    if (pm === 'transfer' || pm === 'transferencia' || st.paymentStatus === 'pending_transfer') {
+    const isPendingTransfer = st.paymentStatus === 'pending_transfer' || (!isPaid && (pm === 'transfer' || pm === 'transferencia'));
+    if (isPendingTransfer) {
       const expMs = parseExpiryMs(st.transferExpiresAt);
-      if (!expMs) return { kind: 'none' };
-      return expMs > nowMs ? { ...base, kind: 'transfer_pending', expMs } : { ...base, kind: 'transfer_expired', expMs };
+      if (!expMs && !configDone) return { kind: 'none' };
+      if (expMs && expMs <= nowMs) return { ...base, kind: 'transfer_expired', expMs, configDone };
+      const kind = configDone ? 'transfer_pending_configured' : 'transfer_pending';
+      return { ...base, kind, expMs: expMs || (nowMs + 24 * 60 * 60 * 1000), configDone, amount: Number(st.transferAmount || st.amount) || 4999 };
     }
+    if (configDone) return { ...base, kind: isLive ? 'online' : 'activating' };
+    if (isPaid) return { ...base, kind: 'paid_pending_activate' };
     return { kind: 'none' };
   }
 

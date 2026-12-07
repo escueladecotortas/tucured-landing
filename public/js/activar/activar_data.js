@@ -152,6 +152,7 @@ window.TucuActivarData = (function () {
       sendServicesByWa, servicios: normalizeServices(srvRaw),
       senaMode: w.senaMode || 'porcentaje', senaVal: String(w.senaVal ?? '50'), alias: w.alias || '', cbu: w.cbu || '',
       paymentMethods: pms, waRemindersMode: w.waRemindersMode === 'manual' ? 'manual' : 'central',
+      paymentStatus: String(w.paymentStatus || w.payment_status || '').trim(),
       staff, resources, hasInherited: Boolean(comercio || w.slug || remote || w.fromEmpezar)
     };
   }

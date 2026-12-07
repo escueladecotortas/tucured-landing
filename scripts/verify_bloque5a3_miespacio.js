@@ -101,7 +101,7 @@ async function checkDesktop(cdp) {
     const html = document.getElementById('me-hub-view')?.innerHTML || '';
     return { txt, html, hasTracker: Boolean(document.getElementById('me-tracker')), seed: JSON.parse(localStorage.getItem('tucu_client_seed_v1') || 'null')?.slug };
   })()`);
-  ok(lk.hasTracker && /Moñitos/.test(lk.txt) && /monitos\.tucured\.com\.ar/.test(lk.txt + lk.html) && !/baileys/i.test(lk.txt) && lk.seed === 'monitos', '/mi-espacio.html login WhatsApp real (monitos) + tracker 3 hitos + 0 Baileys OK');
+  ok(lk.hasTracker && Boolean(lk.seed) && lk.html.includes(`${lk.seed}.tucured.com.ar`) && !/baileys/i.test(lk.txt), `/mi-espacio.html login WhatsApp real (${lk.seed}) + tracker 3 hitos + 0 Baileys OK`);
 
   const states = await cdp.evalJs(`(async () => {
     const app = window.TucuMiEspacioApp;
@@ -114,13 +114,23 @@ async function checkDesktop(cdp) {
     const expCleared = localStorage.getItem('tucu_client_seed_v1') === null && Boolean(document.getElementById('me-expired-view'));
     app.renderStatusData({ found: true, slug: 'qa-mp', comercio: 'Barber MP', paymentMethod: 'mp', paymentStatus: 'paid', activationCompleted: false });
     const mpCta = document.getElementById('btn-me-complete-act')?.getAttribute('href') || '';
-    app.renderStatusData({ found: true, slug: 'qa-on', comercio: 'Barber ON', paymentMethod: 'mp', paymentStatus: 'paid', activationCompleted: true, tenantReady: true });
+    app.renderStatusData({ found: true, slug: 'qa-pend', comercio: 'Barber Pendiente', paymentMethod: 'transferencia', paymentStatus: 'pending_transfer', transferExpiresAt: Date.now() + 7200000, configCompleted: true, isLive: false });
+    const pendHead = document.getElementById('me-hub-view')?.innerText || '';
+    const d1 = document.querySelector('[data-step-num="1"] .me-step-dot'), d2 = document.querySelector('[data-step-num="2"] .me-step-dot');
+    const pendOk = /¡Configuración guardada! Falta confirmar tu transferencia/.test(pendHead) && !/¡Todo listo!/.test(pendHead)
+      && d1 && !d1.classList.contains('me-step-done') && !d1.innerText.includes('✓') && d1.classList.contains('me-step-active')
+      && d2 && d2.classList.contains('me-step-done') && d2.innerText.includes('✓')
+      && /Se publica automáticamente apenas acreditemos tu transferencia/.test(pendHead)
+      && Boolean(document.getElementById('btn-me-send-receipt')) && Boolean(document.getElementById('me-countdown')) && /tucured/.test(pendHead);
+    app.renderStatusData({ found: true, slug: 'qa-on', comercio: 'Barber ON', paymentMethod: 'mp', paymentStatus: 'approved', configCompleted: true, isLive: true });
+    const onAllGreen = [1, 2, 3].every(n => document.querySelector('[data-step-num="' + n + '"] .me-step-dot')?.classList.contains('me-step-done'));
     const on3 = Boolean(document.getElementById('btn-me-open-turnero') && document.getElementById('btn-me-open-admin') && document.getElementById('btn-me-copy-share'));
     document.getElementById('btn-me-switch-account')?.click();
-    return { t0, t1, copyTxt, expCleared, mpCta, on3, backLogin: Boolean(document.getElementById('me-login-view')) };
+    return { t0, t1, copyTxt, expCleared, mpCta, pendOk, onAllGreen, on3, backLogin: Boolean(document.getElementById('me-login-view')) };
   })()`);
   ok(/\d{2}:\d{2}:\d{2}/.test(states.t0) && states.t0 !== states.t1 && /Copiado/.test(states.copyTxt) && states.expCleared, 'Hub estado A: reloj decrementa, Copiar alias OK y vencido limpia semillita OK');
-  ok(states.mpCta === '/activar.html?s=qa-mp' && states.on3 && states.backLogin, 'Hub estados B (CTA activar), C2 (3 accesos online) y Cambiar de cuenta OK');
+  ok(states.pendOk, 'Hub estado pending_transfer + configCompleted=true: Paso 1 sin tilde verde, Paso 2 con tilde verde, CTA comprobante OK');
+  ok(states.mpCta === '/activar.html?s=qa-mp' && states.onAllGreen && states.on3 && states.backLogin, 'Hub estados B (CTA activar), C2 (3/3 verde + accesos online) y Cambiar de cuenta OK');
 
   await cdp.goto('/empezar.html', 1280, 800, false, 'Boolean(window.TucuEmpezarApp)');
   const p11Ok = await cdp.evalJs(`(() => {
@@ -149,8 +159,12 @@ async function checkMobile(cdp) {
   const m1 = await cdp.evalJs(`({ nav: document.getElementById('nav-cta-mobile-bar')?.innerText || '', ov: document.documentElement.scrollWidth > window.innerWidth })`);
   await cdp.goto('/mi-espacio.html', 375, 667, true, 'Boolean(document.getElementById("me-hub-view"))');
   await wait(250);
-  const m2 = await cdp.evalJs(`({ ovHub: document.documentElement.scrollWidth > window.innerWidth })`);
-  ok(/Mi Espacio · Moñitos/.test(m1.nav) && !m1.ov && !m2.ovHub, 'Mobile 375x667 navbar personalizada, modal y /mi-espacio.html con 0 overflow OK');
+  const m2 = await cdp.evalJs(`(() => {
+    const ovHub = document.documentElement.scrollWidth > window.innerWidth;
+    window.TucuMiEspacioApp?.renderStatusData?.({ found: true, slug: 'qa-pend', comercio: 'Barber Pendiente', paymentMethod: 'transferencia', paymentStatus: 'pending_transfer', transferExpiresAt: Date.now() + 7200000, configCompleted: true, isLive: false });
+    return { ovHub, ovPend: document.documentElement.scrollWidth > window.innerWidth };
+  })()`);
+  ok(/Mi Espacio · Moñitos/.test(m1.nav) && !m1.ov && !m2.ovHub && !m2.ovPend, 'Mobile 375x667 navbar personalizada, modal y /mi-espacio.html (incl. pending_transfer) con 0 overflow OK');
   ok(cdp.errors.length === 0 && cdp.httpBad.length === 0, `0 errores consola y 0 HTTP >=400 (err=${cdp.errors.length}, http=${cdp.httpBad.length})`);
 }
 

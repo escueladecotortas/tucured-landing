@@ -55,8 +55,10 @@ async function runStaticAndUnit() {
   const mod = await import(`../netlify/functions/wa-activation.js?t=${Date.now()}`);
   const mOn = mod.buildActivationMessages({ comercio: 'QA Online', slug: 'qa-online', plan: 'l2', tenantReady: true, portalUrl: 'https://qa-online.tucured.com.ar' }, '5493815554321');
   const mWait = mod.buildActivationMessages({ comercio: 'QA Espera', slug: 'qa-espera', plan: 'l2', tenantReady: false }, '5493815554321');
+  const mPend = mod.buildActivationMessages({ comercio: 'QA Pend', slug: 'qa-pend', plan: 'l2', tenantReady: false, paymentStatus: 'pending_transfer' }, '5493815554321');
   ok(/ya está \*online\*/.test(mOn.merchantMsg) && /qa-online\.tucured\.com\.ar\/admin/.test(mOn.merchantMsg) && /mi-espacio\.html/.test(mOn.merchantMsg) && /Portal Auto-Publicado Online/.test(mOn.alertMsg) && /central oficial de Tucu Red/i.test(mOn.merchantMsg) && !/baileys/i.test(mOn.merchantMsg), 'wa-activation buildActivationMessages(tenantReady=true) OK');
   ok(/Recibimos la configuración/.test(mWait.merchantMsg) && /Ficha Completa — Listo para Activar Portal/.test(mWait.alertMsg), 'wa-activation buildActivationMessages(tenantReady=false) OK');
+  ok(mPend.merchantMsg.includes('Tu configuración y tu PIN ya quedaron guardados. Apenas nos envíes el comprobante de tu transferencia al alias tucured y la acreditemos, publicamos https://qa-pend.tucured.com.ar al instante y te avisamos por acá.'), 'wa-activation buildActivationMessages(pending_transfer) OK');
 }
 
 async function runFlowCheck(cdp, label, w, h, mob) {

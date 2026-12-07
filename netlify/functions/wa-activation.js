@@ -58,6 +58,7 @@ export function buildActivationMessages(data = {}, phone = '') {
   const isManual = data.waRemindersMode === 'manual';
   const remCopy = isManual ? 'Solo aviso manual en un toque desde tu panel.' : 'Avisos automáticos 24 hs y 2 hs antes desde la central oficial de Tucu Red (con tu nombre y enlace directo a tu WhatsApp).';
   const tenantReady = Boolean(data.tenantReady);
+  const isPendingTransfer = !tenantReady && String(data.paymentStatus || data.payment_status || '').trim().toLowerCase() === 'pending_transfer';
   const rawPortal = data.portalUrl ? String(data.portalUrl).trim().replace(/\/+$/, '') : '';
   const portalUrl = rawPortal || (slug ? `https://${slug}.tucured.com.ar` : 'tu link propio en .tucured.com.ar');
 
@@ -69,7 +70,9 @@ export function buildActivationMessages(data = {}, phone = '') {
     `¡Listo ${nombreTitular}! 🙌 Recibimos la configuración completa de *${comercio}* (${planLbl}).`,
     `• Tu PIN de acceso al Panel Admin ya quedó reservado.`,
     `• Modalidad elegida: ${remCopy}`,
-    `Ya estamos dejando preparada tu app en ${portalUrl}. Apenas quede publicada te avisamos por este chat.`
+    isPendingTransfer
+      ? `Tu configuración y tu PIN ya quedaron guardados. Apenas nos envíes el comprobante de tu transferencia al alias tucured y la acreditemos, publicamos ${portalUrl} al instante y te avisamos por acá.`
+      : `Ya estamos dejando preparada tu app en ${portalUrl}. Apenas quede publicada te avisamos por este chat.`
   ].join('\n\n');
 
   const senaInfo = data.modalidad_sena === 'sin_sena' ? 'Sin seña' : `${data.valor_sena || ''} (${data.modalidad_sena || 'porcentaje'}) · Alias: ${data.alias_pago || '-'}`;

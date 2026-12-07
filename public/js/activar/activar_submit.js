@@ -78,6 +78,7 @@ window.TucuActivarSubmit = (function () {
     } catch (_) {}
 
     const provisioned = Boolean(actBody?.provisioned), tenantReady = Boolean(actBody?.tenantReady);
+    const paymentStatus = String(actBody?.paymentStatus || st.paymentStatus || '').trim();
     const fbPortal = st.slug ? `https://${String(st.slug).trim().toLowerCase()}.tucured.com.ar` : '';
     const portalUrl = actBody?.portalUrl ? String(actBody.portalUrl).trim().replace(/\/+$/, '') : fbPortal;
 
@@ -99,7 +100,7 @@ window.TucuActivarSubmit = (function () {
     if (!local || window.__forceRemoteWaActivation) {
       try {
         const waRes = await fetchTimeout('/api/wa-activation', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...flatFields, provisioned, tenantReady, portalUrl })
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...flatFields, provisioned, tenantReady, portalUrl, paymentStatus })
         }, 9000);
         const body = await waRes.json().catch(() => ({}));
         waResult = { ok: Boolean(body?.ok), sent: Boolean(body?.sent), fallback: !body?.sent, reason: body?.reason || '' };

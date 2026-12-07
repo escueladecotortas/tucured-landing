@@ -16,18 +16,21 @@ window.TucuMiEspacioViews = (function () {
     </div>`;
   }
 
-  function renderTracker(step1Done, step2State, step3State) {
-    const cls = (s) => s === 'done' ? 'me-step-done' : (s === 'active' ? 'me-step-active' : '');
-    const ico = (s, n) => s === 'done' ? '✓' : String(n);
+  function renderTracker(step1, step2State, step3State) {
+    const s1 = typeof step1 === 'string' ? step1 : (step1 ? 'done' : 'active');
+    const cls = (s) => s === 'done' ? 'me-step-done' : (s === 'active' || s === 'pending_pay' ? 'me-step-active' : '');
+    const ico = (s, n) => s === 'done' ? '✓' : (s === 'pending_pay' ? '⏱' : String(n));
+    const showSub = s1 === 'pending_pay';
     const items = [
-      { n: 1, s: step1Done ? 'done' : 'active', lbl: 'Pago' },
-      { n: 2, s: step2State, lbl: 'Configuración' },
-      { n: 3, s: step3State, lbl: 'Publicación' }
+      { n: 1, s: s1, lbl: 'Pago', sub: 'Pendiente' },
+      { n: 2, s: step2State, lbl: 'Configuración', sub: 'Listo' },
+      { n: 3, s: step3State, lbl: 'Publicación', sub: 'En espera' }
     ];
     return `<div id="me-tracker" class="grid grid-cols-3 gap-2 p-3.5 rounded-2xl bg-[#F1EBE3]/85 border border-[#E2D8CB]">
-      ${items.map((it) => `<div class="flex flex-col items-center text-center gap-1.5">
+      ${items.map((it) => `<div data-step-num="${it.n}" data-step-state="${it.s}" class="flex flex-col items-center text-center gap-1">
         <span class="me-step-dot ${cls(it.s)}">${ico(it.s, it.n)}</span>
         <span class="text-[11px] font-bold text-stone-800">${it.n}. ${it.lbl}</span>
+        ${showSub ? `<span class="text-[10px] font-semibold ${it.s === 'done' ? 'text-emerald-700' : (it.s === 'pending_pay' ? 'text-[#C2410C]' : 'text-stone-500')}">${it.sub}</span>` : ''}
       </div>`).join('')}
     </div>`;
   }
@@ -90,6 +93,28 @@ window.TucuMiEspacioViews = (function () {
         <div class="space-y-2.5">
           <a id="btn-me-send-receipt" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Enviar comprobante por WhatsApp</a>
           <a id="btn-me-advance-act" href="/activar.html?s=${encodeURIComponent(info.slug)}" class="wg-btn-secondary block w-full py-3 px-4 rounded-2xl text-xs font-bold text-center">Adelantar mi configuración →</a>
+        </div>
+      </div>`;
+    } else if (info.kind === 'transfer_pending_configured') {
+      const rem = Math.max(0, info.expMs - Date.now()), pct = Math.max(4, Math.min(100, Math.round((rem / TTL_MS) * 100)));
+      const amountTxt = `$${Number(info.amount || 4999).toLocaleString('es-AR')} ARS`;
+      const waMsg = `¡Hola Tucu Red! Ya configuré mi app y te envío el comprobante de transferencia (${amountTxt} al Alias tucured) para *${info.comercio}* (${info.slug}.tucured.com.ar).`;
+      const waUrl = `https://wa.me/${a.TUCU_WA_PHONE}?text=${encodeURIComponent(waMsg)}`;
+      headline = '¡Configuración guardada! Falta confirmar tu transferencia';
+      tracker = renderTracker('pending_pay', 'done', 'pending');
+      body = `<div id="me-state-transfer-configured" class="space-y-4">
+        <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5 text-center">
+          <span class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Pago pendiente · Reserva 24 hs</span>
+          <div id="me-countdown" class="text-3xl font-extrabold text-amber-950 tabular-nums">${a.formatCountdown(rem)}</div>
+          <div class="me-reserve-track"><div id="me-reserve-fill" class="me-reserve-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/85 border border-[#E2D8CB] space-y-2.5 text-xs text-stone-700">
+          <div class="flex items-center justify-between gap-2"><span>Alias: <strong class="text-stone-900 text-sm">tucured</strong></span><button type="button" id="btn-me-copy-alias" class="wg-btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Copiar alias</button></div>
+          <p>Titular: <strong class="text-stone-900">Leonardo Laricchiuta</strong> · Monto: <strong class="text-stone-900 tabular-nums">${esc(amountTxt)}</strong></p>
+        </div>
+        <a id="btn-me-send-receipt" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Enviar comprobante por WhatsApp</a>
+        <div class="p-3.5 rounded-2xl bg-[#F1EBE3]/80 border border-[#E2D8CB] text-xs text-stone-700 leading-relaxed">
+          Se publica automáticamente apenas acreditemos tu transferencia (<strong>${esc(info.slug)}.tucured.com.ar</strong>).
         </div>
       </div>`;
     } else if (info.kind === 'paid_pending_activate') {
