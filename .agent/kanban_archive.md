@@ -1,7 +1,7 @@
 // Archivo: .agent/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
-> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**144** bloques históricos consolidados; rotación automática Nexus OS).
+> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**145** bloques históricos consolidados; rotación automática Nexus OS).
 
 ## [DONE_ARCHIVE]
 
@@ -275,3 +275,4 @@
 - [x] **[LANZADOR-ONLINE-SHOWROOM]** Lanzador directo online sin stepper ni pastillas verdes cuando `isLive === true` en modal de bienvenida (`return_welcome_modal.js`, `188L`) y `/mi-espacio.html` (`miespacio_views.js`, `174L`), alineación del gate `scripts/kanban_rotate_gate.js` (`175L`) a Nexus OS v16 (`.agent/kanban.md` y `.agent/kanban_archive.md`) y deploy `aa0261e` / `6b21e654c9c1cd2d371ce77a` (`31/31` local, `7/7` smoke vivo). *(16/12/2026, 01:17:00)*
 - [x] **[SHOWROOM-DDMM-CB]** Paridad showroom con input compacto numérico `#inp-client-birthday` (`DD/MM`, auto-barra y validación de calendario en `turnero_steps_ui.js` `171L` y `turnero_app.js` `196L`), cache-busting `?v=20261215` en `turnero.html` (`95L`) y `admin_l1..l3.html` (`182L`/`177L`/`75L`) y restauración explícita de scroll mobile (`html:not(.tucu-cover-locked)`) (`fbd2e13` / `6b220605f5873d7623b3234e`, `32/32` local, `8/8` smoke vivo). *(16/12/2026, 03:32:00)*
 - [x] **[GOLIVE-PROD-2026-12-16]** Certificación oficial de Go-Live en Producción (`https://tucured.ar` · HEAD `fbd2e13` · Kanban `fcf661a` · Netlify `6b220605f5873d7623b3234e`): Payment Brick Producción validado en Chrome Headless conectado a `https://engine.tucured.com.ar` (`MP_ENV=production`) con SDK v2, `mp-preference 200`, 16 medios de pago activos en Argentina y 0 textos sandbox. *(16/12/2026, 02:32:42)*
+- [x] **[QA-CHROME-ANDROID-CACHE]** Verificación de renovación de caché en Chrome Android normal (sin incógnito) tras `?v=20261215` y cierre de higiene Git gobernanza NEXUS OS v16 + untrack de `.netlify/` (`37e7d1a`, `[ARGUS KANBAN GATE]` aprobado, `[skip ci]`, `0` cambios productivos y `0` deploys redundantes). *(16/12/2026, 20:38:00)*
