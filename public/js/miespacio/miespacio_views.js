@@ -143,12 +143,20 @@ window.TucuMiEspacioViews = (function () {
         </div>
       </div>`;
     } else {
-      headline = `¡Tu espacio ${info.comercio} ya está online!`;
-      tracker = renderTracker(true, 'done', 'done');
-      body = `<div id="me-state-online" class="space-y-2.5">
-        <a id="btn-me-open-turnero" href="${esc(domainUrl)}" target="_blank" rel="noopener noreferrer" class="wg-btn-primary block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Abrir mi Turnero</a>
-        <a id="btn-me-open-admin" href="${esc(domainUrl)}/admin" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Entrar a mi Panel Admin</a>
-        <button type="button" id="btn-me-copy-share" data-copy-url="${esc(domainUrl)}" class="wg-btn-secondary w-full py-3 px-4 rounded-2xl text-xs font-bold cursor-pointer">Copiar link para Instagram y WhatsApp</button>
+      headline = `Tu espacio ${info.comercio} · Online`;
+      tracker = '';
+      body = `<div id="me-state-online" class="space-y-3">
+        <div class="flex items-center justify-center">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E2D8CB] text-xs font-extrabold text-stone-900 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+            <span>${esc(info.slug)}.tucured.com.ar</span>
+          </span>
+        </div>
+        <div class="space-y-2.5">
+          <a id="btn-me-open-admin" href="${esc(domainUrl)}/admin" target="_blank" rel="noopener noreferrer" class="wg-btn-primary block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Entrar a mi Panel Admin</a>
+          <a id="btn-me-open-turnero" href="${esc(domainUrl)}" target="_blank" rel="noopener noreferrer" class="wg-btn-emerald block w-full py-3.5 px-5 rounded-2xl text-sm font-bold text-center">Abrir mi Turnero</a>
+          <button type="button" id="btn-me-copy-share" data-copy-url="${esc(domainUrl)}" class="wg-btn-secondary w-full py-3 px-4 rounded-2xl text-xs font-bold cursor-pointer">Copiar link para Instagram y WhatsApp</button>
+        </div>
       </div>`;
     }
 

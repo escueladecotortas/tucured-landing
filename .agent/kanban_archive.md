@@ -1,4 +1,4 @@
-// Archivo: .agent/workflows/kanban_archive.md
+// Archivo: .agent/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
 > Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**139** bloques históricos consolidados; rotación automática Nexus OS).

@@ -78,7 +78,8 @@ window.TucuTurneroApp = (function () {
   function syncLayout(mode) {
     const coverEl = document.getElementById('turnero-cover-stage'), bookEl = document.getElementById('turnero-booking-stage');
     if (!coverEl || !bookEl) return;
-    const full = mode === 'paused' || mode === 'skip', isCov = mode === 'cover';
+    const full = mode === 'paused' || mode === 'skip', isCov = mode === 'cover', lockCov = isCov && !full;
+    document.documentElement?.classList?.toggle('tucu-cover-locked', lockCov); document.body?.classList?.toggle('tucu-cover-locked', lockCov);
     if (isCov) coverEl.classList.remove('is-leaving');
     coverEl.className = full ? 'hidden' : (isCov ? 'w-full min-h-[100dvh] lg:block lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden' : 'hidden lg:block w-full lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden');
     bookEl.className = `${!full && isCov ? 'hidden lg:flex' : 'flex'} flex-col justify-between w-full min-h-[100dvh] ${full ? 'lg:col-span-2 ' : ''}lg:h-screen lg:overflow-y-auto text-stone-900`;
@@ -154,7 +155,7 @@ window.TucuTurneroApp = (function () {
     const first = fast ? state.clientFirstName : (document.getElementById('inp-client-first')?.value.trim() || ''), last = fast ? state.clientLastName : (document.getElementById('inp-client-last')?.value.trim() || '');
     const phone = fast ? state.clientPhone : (document.getElementById('inp-client-phone')?.value || '').replace(/\D/g, '');
     if (!first || !last || phone.length < 6) { state.step2Error = 'Completá tu nombre, apellido y WhatsApp válido.'; render(); return; }
-    const bday = fast ? state.clientBirthday : (document.getElementById('inp-client-birthday')?.value || '').trim(), mail = fast ? state.clientEmail : (document.getElementById('inp-client-email')?.value || '').trim();
+    const bday = fast ? state.clientBirthday : (ui()?.readBirthdayInputs?.() || '').trim(), mail = fast ? state.clientEmail : (document.getElementById('inp-client-email')?.value || '').trim();
     const covEl = document.getElementById('inp-client-cov'), isHealth = state.rubro === 'salud'; if (isHealth && covEl) state.coverage = covEl.value || 'OSDE';
     Object.assign(state, { clientFirstName: first, clientLastName: last, clientPhone: phone, clientBirthday: bday, clientEmail: mail });
     const rKey = state.level === 'l3' ? (cat().RUBRO_META[state.rubro]?.l3 || state.rubro) : state.rubro;
@@ -182,7 +183,7 @@ window.TucuTurneroApp = (function () {
     cancelReschedule: () => { Object.assign(state, { reschedulingCode: '', reschedulingRecord: null, step: 3 }); render(); },
     backToCover: () => { state.showCover = true; render(); const b = document.getElementById('turnero-booking-stage'); if (b) b.scrollTop = 0; window.scrollTo?.(0, 0); },
     editClientProfile: () => { state.editingProfile = true; state.phoneUnlocked = false; render(); },
-    unlockPhone: () => { Object.assign(state, { clientFirstName: document.getElementById('inp-client-first')?.value.trim() ?? state.clientFirstName, clientLastName: document.getElementById('inp-client-last')?.value.trim() ?? state.clientLastName, clientBirthday: document.getElementById('inp-client-birthday')?.value ?? state.clientBirthday, clientEmail: document.getElementById('inp-client-email')?.value ?? state.clientEmail, phoneUnlocked: true }); render(); document.getElementById('inp-client-phone')?.focus(); },
+    unlockPhone: () => { Object.assign(state, { clientFirstName: document.getElementById('inp-client-first')?.value.trim() ?? state.clientFirstName, clientLastName: document.getElementById('inp-client-last')?.value.trim() ?? state.clientLastName, clientBirthday: ui()?.readBirthdayInputs?.() ?? state.clientBirthday, clientEmail: document.getElementById('inp-client-email')?.value ?? state.clientEmail, phoneUnlocked: true }); render(); document.getElementById('inp-client-phone')?.focus(); },
     toggleCbu: () => { state.showCbu = !state.showCbu; render(); }, pickService: (id) => { state.selectedServiceId = id; const valid = getSlotState(state.selectedDate).available; if (!valid.includes(state.selectedTime)) state.selectedTime = valid[0] || ''; render(); },
     pickStaff: (id) => { state.selectedStaffId = id; state.selectedTime = getSlotState(state.selectedDate).available[0] || ''; render(); },
     pickDate: (iso) => { state.selectedDate = iso; state.selectedTime = getSlotState(iso).available[0] || ''; render(); },

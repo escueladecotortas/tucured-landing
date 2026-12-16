@@ -22,7 +22,7 @@ const TOUCHED = [
   'public/js/admin_shared/admin_shell.js', 'public/js/admin_shared/admin_contacts_manager.js',
   'public/js/admin_shared/admin_weekly_schedule.js', 'public/js/admin_shared/turnero_cover_data.js',
   'public/js/admin_shared/turnero_cover_ui.js', 'public/js/admin_shared/turnero_app.js',
-  'public/js/admin_shared/turnero_ticket_inline.js', 'public/turnero.html',
+  'public/js/admin_shared/turnero_steps_ui.js', 'public/js/admin_shared/turnero_ticket_inline.js', 'public/turnero.html',
   'public/admin_l1.html', 'public/js/admin_l1/admin_l1_config.js', 'public/js/admin_l1/admin_l1_agenda.js',
   'public/admin_l2.html', 'public/js/admin_l2/admin_l2_baileys_modal.js', 'public/js/admin_l2/admin_l2_config.js',
   'public/js/admin_l2/admin_l2_core.js', 'public/admin_l3.html', 'public/js/admin_l3/view_system.js',
@@ -119,16 +119,29 @@ async function checkPages(cdp, vpName, w, h, mob) {
   })()`);
   ok(!act.ov && act.cards.join(',') === 'central,manual' && act.cenOn && !/baileys/i.test(act.txt), `${vpName}: /activar.html Paso 2 (central default + manual) OK`);
 
-  await cdp.goto('/turnero.html?rubro=peluqueria&level=l1&embed=1', w, h, mob, 'Boolean(window.TucuTurneroApp)');
+  await cdp.goto('/turnero.html?rubro=peluqueria&level=l1', w, h, mob, 'Boolean(window.TucuTurneroApp)');
   await wait(200);
-  const trn = await cdp.evalJs(`(() => {
-    const st = document.getElementById('cover-status-line'), openAttr = st?.getAttribute('data-open-status');
-    document.getElementById('btn-cover-reservar')?.click();
+  const trnCov = await cdp.evalJs(`(() => {
+    const st = document.getElementById('cover-status-line'), cs = getComputedStyle(document.body);
+    return {
+      ov: document.documentElement.scrollWidth > window.innerWidth, openAttr: st?.getAttribute('data-open-status'), line: st?.innerText || '',
+      locked: document.documentElement.classList.contains('tucu-cover-locked') && document.body.classList.contains('tucu-cover-locked'),
+      mobLockOk: cs.overflowY === 'hidden' && cs.overscrollBehaviorY === 'none' && document.documentElement.scrollHeight <= window.innerHeight
+    };
+  })()`);
+  const trn = await cdp.evalJs(`(async () => {
+    const btn = document.getElementById('btn-cover-reservar'); if (btn && getComputedStyle(btn).display !== 'none') btn.click(); else window.TucuTurneroApp.enterBooking();
+    await new Promise(r => setTimeout(r, 260));
+    const unlocked = !document.documentElement.classList.contains('tucu-cover-locked') && !document.body.classList.contains('tucu-cover-locked');
     const s1 = document.querySelectorAll('[data-srv-id]').length, sl1 = document.querySelectorAll('[data-time-slot]').length;
     const secondSrv = document.querySelectorAll('[data-srv-id]')[1]; if (secondSrv) secondSrv.click();
-    return { ov: document.documentElement.scrollWidth > window.innerWidth, openAttr, line: st?.innerText || '', s1, sl1 };
+    window.TucuTurneroApp.goStep(2);
+    const dEl = document.getElementById('inp-client-bday-day'), mEl = document.getElementById('inp-client-bday-month');
+    let bdayOk = Boolean(!document.getElementById('inp-client-birthday') && dEl?.options?.length === 32 && mEl?.options?.length === 13);
+    if (dEl && mEl) { dEl.value = '15'; mEl.value = '07'; const p = window.TucuStepsUI.parseBirthdayParts('1990-07-15'); bdayOk = bdayOk && window.TucuStepsUI.readBirthdayInputs() === '15/07' && p.day === '15' && p.month === '07'; }
+    return { ov: document.documentElement.scrollWidth > window.innerWidth, unlocked, s1, sl1, bdayOk };
   })()`);
-  ok(!trn.ov && ['open', 'closed'].includes(trn.openAttr) && /^(Abierto|Cerrado)/i.test(trn.line) && trn.s1 > 0 && trn.sl1 > 0, `${vpName}: /turnero.html badge TZ Tucumán + slots dinámicos OK`);
+  ok(!trnCov.ov && trnCov.locked && (!mob || trnCov.mobLockOk) && ['open', 'closed'].includes(trnCov.openAttr) && /^(Abierto|Cerrado)/i.test(trnCov.line) && trn.unlocked && trn.s1 > 0 && trn.sl1 > 0 && trn.bdayOk && !trn.ov, `${vpName}: /turnero.html portada mobile lock + TZ Tucumán + slots + cumpleaños DD/MM OK`);
 
   for (const [url, waitEx, prep, fn] of [
     ['/admin_l1.html?embed=true&rubro=peluqueria', 'Boolean(window.adminL1Core && window.adminL1Config && document.getElementById("cfg-wa-number"))', 'adminL1Core.switchView("configuracion"); adminL1Config.switchConfigTab("wa");', 'adminL1Config.openChannelModal(); const t = document.getElementById("waChannelModal")?.innerText || ""; adminL1Config.closeChannelModal(); return t;'],

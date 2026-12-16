@@ -1,8 +1,8 @@
-// Archivo: .agent/workflows/kanban.md
+// Archivo: .agent/kanban.md
 # Kanban Master — tucured-landing
 
 - **Producción:** `https://tucured.ar` · HEAD `2da3be9` · Deploy `6b16becaa0bd228fdcf434b0` · MP `sandbox`
-- **Histórico completo:** [.agent/workflows/kanban_archive.md](.agent/workflows/kanban_archive.md) · **Ideas:** [.agent/workflows/ideas.md](.agent/workflows/ideas.md)
+- **Histórico completo:** [.agent/kanban_archive.md](.agent/kanban_archive.md) · **Ideas:** [.agent/ideas.md](.agent/ideas.md)
 
 ## [BACKLOG]
 

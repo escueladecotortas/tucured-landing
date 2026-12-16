@@ -49,16 +49,20 @@ export function formatCountdown(ms) {
 
 export function classifyStatus(st = {}, nowMs = Date.now()) {
   if (!st || st.found === false || !st.slug) return { kind: 'none' };
-  if (st.activationCompleted) return { kind: st.tenantReady ? 'online' : 'activating', slug: st.slug, comercio: st.comercio || st.slug };
-  if (st.paymentStatus === 'paid') return { kind: 'paid_pending_activate', slug: st.slug, comercio: st.comercio || st.slug };
+  const slug = st.slug, comercio = st.comercio || st.slug;
+  const configDone = Boolean(st.activationCompleted || st.configCompleted);
+  const isLive = Boolean(st.tenantReady || st.isLive);
+  const isPaid = st.paymentStatus === 'paid' || st.paymentStatus === 'approved';
   const pm = String(st.paymentMethod || '').toLowerCase();
-  if (pm === 'transfer' || pm === 'transferencia' || st.paymentStatus === 'pending_transfer') {
+  const isPendingTransfer = st.paymentStatus === 'pending_transfer' || (!isPaid && !isLive && (pm === 'transfer' || pm === 'transferencia'));
+  if (isPendingTransfer) {
     const expMs = parseExpiryMs(st.transferExpiresAt);
-    if (!expMs) return { kind: 'none' };
-    return expMs > nowMs
-      ? { kind: 'transfer_pending', slug: st.slug, comercio: st.comercio || st.slug, expMs }
-      : { kind: 'transfer_expired', slug: st.slug, comercio: st.comercio || st.slug, expMs };
+    if (!expMs && !configDone) return { kind: 'none' };
+    if (expMs && expMs <= nowMs) return { kind: 'transfer_expired', slug, comercio, expMs };
+    return { kind: 'transfer_pending', slug, comercio, expMs: expMs || (nowMs + 24 * 60 * 60 * 1000) };
   }
+  if (isLive || configDone) return { kind: isLive ? 'online' : 'activating', slug, comercio };
+  if (isPaid) return { kind: 'paid_pending_activate', slug, comercio };
   return { kind: 'none' };
 }
 
@@ -94,15 +98,21 @@ function renderStateBlock(info) {
       <p class="text-xs text-emerald-950">Entrá a Mi Espacio para completar tu configuración en menos de un minuto.</p>
     </div>`;
   }
-  const doneTxt = info.kind === 'online' ? 'Portal online y listo para recibir turnos' : 'Configuración recibida · Publicación en curso';
-  const step3Cls = info.kind === 'online' ? 'bg-emerald-600 text-white' : 'bg-[#EA580C] text-white';
+  if (info.kind === 'online') {
+    return `<div id="welcome-online-pill" class="flex justify-center">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E2D8CB] text-xs font-extrabold text-stone-900 tabular-nums">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+        <span>${esc(info.slug)}.tucured.com.ar</span>
+      </span>
+    </div>`;
+  }
   return `<div class="p-4 rounded-2xl bg-[#F1EBE3]/90 border border-[#E2D8CB] space-y-3 text-center">
     <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
       <span class="py-1.5 px-2 rounded-xl bg-emerald-600 text-white">1. Pago ✓</span>
       <span class="py-1.5 px-2 rounded-xl bg-emerald-600 text-white">2. Ficha ✓</span>
-      <span class="py-1.5 px-2 rounded-xl ${step3Cls}">3. ${info.kind === 'online' ? 'Online ✓' : 'Publicando'}</span>
+      <span class="py-1.5 px-2 rounded-xl bg-[#EA580C] text-white">3. Publicando</span>
     </div>
-    <p class="text-xs font-semibold text-stone-700">${doneTxt}</p>
+    <p class="text-xs font-semibold text-stone-700">Configuración recibida · Publicación en curso</p>
     <span class="inline-block px-3 py-1 rounded-full bg-white border border-[#E2D8CB] text-xs font-extrabold text-stone-900 tabular-nums">${esc(info.slug)}.tucured.com.ar</span>
   </div>`;
 }
@@ -124,10 +134,20 @@ function openWelcomeModal(info) {
         <h2 id="welcome-modal-title" class="font-headline text-2xl font-extrabold text-[#1C1917] tracking-tight">¡Hola de nuevo, ${esc(info.comercio)}!</h2>
       </div>
       ${renderStateBlock(info)}
-      <div class="pt-1 space-y-3">
-        <a id="btn-welcome-goto-space" href="/mi-espacio.html" class="block w-full py-3.5 px-5 rounded-2xl wg-cta-primary text-sm font-bold text-center">Ir a Mi Espacio →</a>
-        <button type="button" id="btn-welcome-see-web" class="text-xs font-bold text-stone-600 hover:text-stone-900 underline cursor-pointer">Ver la web de Tucu Red</button>
-      </div>
+      ${info.kind === 'online'
+        ? `<div class="pt-1 space-y-2.5">
+            <a id="btn-welcome-open-admin" href="https://${esc(info.slug)}.tucured.com.ar/admin" target="_blank" rel="noopener noreferrer" class="block w-full py-3.5 px-5 rounded-2xl wg-cta-primary text-sm font-bold text-center">Entrar a mi Panel Admin →</a>
+            <a id="btn-welcome-open-turnero" href="https://${esc(info.slug)}.tucured.com.ar" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-5 rounded-2xl wg-cta-secondary text-sm font-bold text-center">Abrir mi Turnero</a>
+            <div class="flex items-center justify-center gap-2.5 pt-1 text-xs font-semibold text-stone-600">
+              <a id="btn-welcome-goto-space" href="/mi-espacio.html" class="hover:text-stone-900 underline underline-offset-2">Ir a Mi Espacio</a>
+              <span class="text-stone-300" aria-hidden="true">·</span>
+              <button type="button" id="btn-welcome-see-web" class="hover:text-stone-900 underline underline-offset-2 cursor-pointer">Ver la web de Tucu Red</button>
+            </div>
+          </div>`
+        : `<div class="pt-1 space-y-3">
+            <a id="btn-welcome-goto-space" href="/mi-espacio.html" class="block w-full py-3.5 px-5 rounded-2xl wg-cta-primary text-sm font-bold text-center">Ir a Mi Espacio →</a>
+            <button type="button" id="btn-welcome-see-web" class="text-xs font-bold text-stone-600 hover:text-stone-900 underline cursor-pointer">Ver la web de Tucu Red</button>
+          </div>`}
     </div>`;
   document.body.appendChild(wrap);
   document.body.style.overflow = 'hidden';

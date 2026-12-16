@@ -5,9 +5,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const MAX_ACTIVE_TASKS = 10;
-const MAX_KANBAN_LINES = 200;
-const TARGET_KANBAN_LINES = 120;
+const MAX_ACTIVE_TASKS = 10, MAX_KANBAN_LINES = 200, TARGET_KANBAN_LINES = 120;
+
+export function resolveKanbanPaths(rootDir = process.cwd()) {
+    const v16Kanban = path.join(rootDir, '.agent/kanban.md'), legacyDir = path.join(rootDir, '.agent/workflows');
+    if (fs.existsSync(v16Kanban) || !fs.existsSync(path.join(legacyDir, 'kanban.md'))) {
+        return { baseDir: path.join(rootDir, '.agent'), kanbanPath: v16Kanban, archivePath: path.join(rootDir, '.agent/kanban_archive.md'), archiveDir: path.join(rootDir, '.agent/archive'), label: '.agent' };
+    }
+    return { baseDir: legacyDir, kanbanPath: path.join(legacyDir, 'kanban.md'), archivePath: path.join(legacyDir, 'kanban_archive.md'), archiveDir: path.join(legacyDir, 'archive'), label: '.agent/workflows' };
+}
 
 // Escritura atómica mediante archivo temporal + rename para evitar corrupción parcial
 export function writeFileAtomic(filePath, content) {
@@ -71,20 +77,20 @@ function dedupeAppend(existingBlocks, incomingBlocks) {
     return { merged, added };
 }
 
-function formatArchiveDoc(blocks, sourceLabel) {
+function formatArchiveDoc(blocks, sourceLabel, baseLabel = '.agent') {
     return [
-        '// Archivo: .agent/workflows/kanban_archive.md',
+        `// Archivo: ${baseLabel}/kanban_archive.md`,
         '# Histórico Consolidado de Tareas Kanban — tucured-landing', '',
         `> Archivo maestro de tareas \`[DONE]\` rotadas cronológicamente (**${blocks.length}** bloques históricos consolidados; ${sourceLabel}).`, '',
         '## [DONE_ARCHIVE]', '', ...blocks, ''
     ].join('\n');
 }
 
-function formatCompactKanban({ inProgress, backlog, doneCount }) {
+function formatCompactKanban({ inProgress, backlog, doneCount }, baseLabel = '.agent') {
     const totalCount = doneCount + inProgress.length + backlog.length;
     const pct = totalCount > 0 ? ((doneCount / totalCount) * 100).toFixed(1) : '100.0';
     return [
-        '// Archivo: .agent/workflows/kanban.md',
+        `// Archivo: ${baseLabel}/kanban.md`,
         '# Tablero Kanban Master v2.0 - tucured-landing', '',
         'Estructura soberana de orquestación y seguimiento operacional (Máximo 10 tareas activas / < 200 líneas).',
         `**Estado del Proyecto:** \`[CONSOLIDATED_V11]\` | **Progreso Global:** \`${doneCount} / ${totalCount}\` completadas (**${pct}%**)`, '',
@@ -94,33 +100,33 @@ function formatCompactKanban({ inProgress, backlog, doneCount }) {
         '| Embudo & Wizard (`/empezar.html` — `TASK-113B`) | 0 | 1 | 0.0% |',
         '| Backend / BFF Fase 3 (`TASK-115`) | 0 | 1 | 0.0% |',
         '| Comercial / PR (`TASK-102`) | 0 | 1 | 0.0% |', '',
-        '> 📂 **Histórico Consolidado (`[DONE]`):** [.agent/workflows/kanban_archive.md](.agent/workflows/kanban_archive.md)',
-        '> 🧠 **Banco de Ideas & Refactorings:** [.agent/workflows/ideas.md](.agent/workflows/ideas.md)', '',
+        `> 📂 **Histórico Consolidado (\`[DONE]\`):** [${baseLabel}/kanban_archive.md](${baseLabel}/kanban_archive.md)`,
+        `> 🧠 **Banco de Ideas & Refactorings:** [${baseLabel}/ideas.md](${baseLabel}/ideas.md)`, '',
         '## [IN_PROGRESS]', '', ...(inProgress.length ? inProgress : ['_Sin tareas activas en curso._']), '',
         '## [BACKLOG]', '', ...(backlog.length ? backlog : ['_Sin tareas pendientes en backlog._']), ''
     ].join('\n');
 }
 
 export function consolidateHistory(rootDir = process.cwd()) {
-    const wfDir = path.join(rootDir, '.agent/workflows'), archiveDir = path.join(wfDir, 'archive');
+    const { kanbanPath, archivePath, archiveDir, label } = resolveKanbanPaths(rootDir);
     const historyFiles = fs.existsSync(archiveDir)
         ? fs.readdirSync(archiveDir).filter(f => /^kanban_history_v\d+\.md$/.test(f))
             .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
         : [];
     const chronological = [];
     for (const file of historyFiles) chronological.push(...extractDoneBlocks(fs.readFileSync(path.join(archiveDir, file), 'utf-8')).blocks.reverse());
-    const kanbanRaw = fs.existsSync(path.join(wfDir, 'kanban.md')) ? fs.readFileSync(path.join(wfDir, 'kanban.md'), 'utf-8') : '';
+    const kanbanRaw = fs.existsSync(kanbanPath) ? fs.readFileSync(kanbanPath, 'utf-8') : '';
     const { merged } = dedupeAppend(chronological, extractDoneBlocks(kanbanRaw).blocks.reverse());
     const inProgress = extractPendingTasks(kanbanRaw, /##\s*\[IN_PROGRESS\]([\s\S]*?)(?=\n##\s*\[|$)/i);
     const backlog = extractPendingTasks(kanbanRaw, /##\s*\[BACKLOG\]([\s\S]*?)(?=\n##\s*\[|$)/i)
         .sort((a, b) => (a.includes('TASK-113B') ? -1 : b.includes('TASK-113B') ? 1 : 0));
-    writeFileAtomic(path.join(wfDir, 'kanban_archive.md'), formatArchiveDoc(merged, 'respaldos fríos en `.agent/workflows/archive/kanban_history_v1..v11.md`'));
-    writeFileAtomic(path.join(wfDir, 'kanban.md'), formatCompactKanban({ inProgress, backlog, doneCount: 120 }));
+    writeFileAtomic(archivePath, formatArchiveDoc(merged, `respaldos fríos en \`${label}/archive/kanban_history_v1..v11.md\``, label));
+    writeFileAtomic(kanbanPath, formatCompactKanban({ inProgress, backlog, doneCount: 120 }, label));
     return { archivedCount: merged.length, activeCount: inProgress.length + backlog.length, archiveFiles: historyFiles.length };
 }
 
 export function rotateKanban(rootDir = process.cwd()) {
-    const wfDir = path.join(rootDir, '.agent/workflows'), kanbanPath = path.join(wfDir, 'kanban.md'), archivePath = path.join(wfDir, 'kanban_archive.md');
+    const { kanbanPath, archivePath, label } = resolveKanbanPaths(rootDir);
     if (!fs.existsSync(kanbanPath)) throw new Error(`No existe ${kanbanPath}`);
     const { blocks: doneBlocks, remainingText } = extractDoneBlocks(fs.readFileSync(kanbanPath, 'utf-8'));
     let added = 0;
@@ -128,7 +134,7 @@ export function rotateKanban(rootDir = process.cwd()) {
         const existing = fs.existsSync(archivePath) ? extractDoneBlocks(fs.readFileSync(archivePath, 'utf-8')).blocks : [];
         const { merged, added: inc } = dedupeAppend(existing, [...doneBlocks].reverse());
         added = inc;
-        writeFileAtomic(archivePath, formatArchiveDoc(merged, 'rotación automática Nexus OS'));
+        writeFileAtomic(archivePath, formatArchiveDoc(merged, 'rotación automática Nexus OS', label));
         const cleaned = remainingText.replace(/\n##\s*\[DONE\][\s\S]*?(?=\n##\s*\[|\n---|\n\*\*|$)/i, '').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
         writeFileAtomic(kanbanPath, cleaned);
     }
@@ -136,7 +142,7 @@ export function rotateKanban(rootDir = process.cwd()) {
 }
 
 export function checkKanbanGate(rootDir = process.cwd()) {
-    const wfDir = path.join(rootDir, '.agent/workflows'), kanbanPath = path.join(wfDir, 'kanban.md'), archivePath = path.join(wfDir, 'kanban_archive.md');
+    const { kanbanPath, archivePath } = resolveKanbanPaths(rootDir);
     if (!fs.existsSync(kanbanPath)) return { passed: false, violations: ['KANBAN_MISSING'], lines: 0, activeTasks: 0, unrotatedDone: 0 };
     const raw = fs.readFileSync(kanbanPath, 'utf-8'), lines = raw.split(/\r?\n/).length;
     const activeTasks = (raw.match(/^- \[[ \/xX]\]\s+/gm) || []).length, unrotatedDone = (raw.match(/^- \[[xX]\]\s+/gm) || []).length;

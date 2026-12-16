@@ -81,7 +81,7 @@ window.TucuCoverUI = (function () {
       : `<button type="button" id="btn-cover-lookup" class="text-white/85 hover:text-white underline decoration-white/35 underline-offset-4 font-medium cursor-pointer text-left">¿Ya reservaste?</button>`;
 
     containerEl.innerHTML = `
-      <div class="relative w-full min-h-[100dvh] h-[100dvh] lg:h-screen lg:min-h-0 overflow-hidden flex flex-col justify-between bg-stone-950 text-white">
+      <div class="relative w-full min-h-[100dvh] h-[100dvh] lg:h-screen lg:min-h-0 overflow-hidden flex flex-col justify-between bg-[#12100e] text-white">
         <img id="cover-bg-img" src="${esc(posterUrl)}" alt="${esc(config.bizName)}" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" loading="eager" decoding="async">
         ${videoTag}
         <div id="cover-scrim-top" class="absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-black/70 via-black/25 to-transparent pointer-events-none"></div>

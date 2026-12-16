@@ -79,12 +79,13 @@ async function checkDesktop(cdp) {
     const m = document.getElementById('tucu-welcome-modal'), lumi = document.getElementById('welcome-lumi-visual');
     const cs = lumi ? getComputedStyle(lumi) : null;
     const free = cs ? (cs.borderTopWidth === '0px' && cs.boxShadow === 'none' && cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.pointerEvents === 'none') : false;
-    const navTxt = document.getElementById('nav-cta-activate')?.innerText || '';
-    const title = document.getElementById('welcome-modal-title')?.innerText || '';
+    const navTxt = document.getElementById('nav-cta-activate')?.innerText || '', title = document.getElementById('welcome-modal-title')?.innerText || '', mTxt = m?.innerText || '';
+    const adm = document.getElementById('btn-welcome-open-admin')?.getAttribute('href') || '', trn = document.getElementById('btn-welcome-open-turnero')?.getAttribute('href') || '', spc = document.getElementById('btn-welcome-goto-space')?.getAttribute('href') || '';
+    const noPills = !/1\\. Pago|2\\. Ficha|3\\. Online/.test(mTxt) && mTxt.includes('monitos.tucured.com.ar');
     document.getElementById('btn-welcome-see-web')?.click();
-    return { free, navTxt, title, closed: !document.getElementById('tucu-welcome-modal') };
+    return { free, navTxt, title, noPills, adm, trn, spc, closed: !document.getElementById('tucu-welcome-modal') };
   })()`);
-  ok(wel.free && /Mi Espacio · Moñitos/.test(wel.navTxt) && /¡Hola de nuevo, Moñitos!/.test(wel.title) && wel.closed, 'Semillita monitos: Modal Bienvenida Lumi Libre + navbar Mi Espacio · Moñitos + cierre OK');
+  ok(wel.free && /Mi Espacio · Moñitos/.test(wel.navTxt) && /¡Hola de nuevo, Moñitos!/.test(wel.title) && wel.noPills && wel.adm === 'https://monitos.tucured.com.ar/admin' && wel.trn === 'https://monitos.tucured.com.ar' && wel.spc === '/mi-espacio.html' && wel.closed, 'Semillita monitos: Modal online limpio (sin pastillas, Admin+Turnero+links) + navbar + cierre OK');
 
   await cdp.goto('/', 1280, 800, false, 'Boolean(document.getElementById("nav-cta-activate"))');
   await wait(250);
@@ -99,9 +100,9 @@ async function checkDesktop(cdp) {
     for (let i = 0; i < 40; i++) { if (document.getElementById('me-hub-view')) break; await new Promise(r => setTimeout(r, 80)); }
     const txt = document.getElementById('me-hub-view')?.innerText || '';
     const html = document.getElementById('me-hub-view')?.innerHTML || '';
-    return { txt, html, hasTracker: Boolean(document.getElementById('me-tracker')), seed: JSON.parse(localStorage.getItem('tucu_client_seed_v1') || 'null')?.slug };
+    return { txt, html, hasView: Boolean(document.getElementById('me-state-online') || document.getElementById('me-tracker')), seed: JSON.parse(localStorage.getItem('tucu_client_seed_v1') || 'null')?.slug };
   })()`);
-  ok(lk.hasTracker && Boolean(lk.seed) && lk.html.includes(`${lk.seed}.tucured.com.ar`) && !/baileys/i.test(lk.txt), `/mi-espacio.html login WhatsApp real (${lk.seed}) + tracker 3 hitos + 0 Baileys OK`);
+  ok(lk.hasView && Boolean(lk.seed) && lk.html.includes(`${lk.seed}.tucured.com.ar`) && !/baileys/i.test(lk.txt), `/mi-espacio.html login WhatsApp real (${lk.seed}) + vista online/hub + 0 Baileys OK`);
 
   const states = await cdp.evalJs(`(async () => {
     const app = window.TucuMiEspacioApp;
@@ -123,14 +124,15 @@ async function checkDesktop(cdp) {
       && /Se publica automáticamente apenas acreditemos tu transferencia/.test(pendHead)
       && Boolean(document.getElementById('btn-me-send-receipt')) && Boolean(document.getElementById('me-countdown')) && /tucured/.test(pendHead);
     app.renderStatusData({ found: true, slug: 'qa-on', comercio: 'Barber ON', paymentMethod: 'mp', paymentStatus: 'approved', configCompleted: true, isLive: true });
-    const onAllGreen = [1, 2, 3].every(n => document.querySelector('[data-step-num="' + n + '"] .me-step-dot')?.classList.contains('me-step-done'));
-    const on3 = Boolean(document.getElementById('btn-me-open-turnero') && document.getElementById('btn-me-open-admin') && document.getElementById('btn-me-copy-share'));
+    const onNoTracker = !document.getElementById('me-tracker') && /Tu espacio Barber ON · Online/.test(document.getElementById('me-hub-view')?.innerText || '');
+    const onOrder = [...document.querySelectorAll('#me-state-online a, #me-state-online button')].map(el => el.id).join(',');
+    const onAdmPrimary = document.getElementById('btn-me-open-admin')?.classList.contains('wg-btn-primary');
     document.getElementById('btn-me-switch-account')?.click();
-    return { t0, t1, copyTxt, expCleared, mpCta, pendOk, onAllGreen, on3, backLogin: Boolean(document.getElementById('me-login-view')) };
+    return { t0, t1, copyTxt, expCleared, mpCta, pendOk, onNoTracker, onOrder, onAdmPrimary, backLogin: Boolean(document.getElementById('me-login-view')) };
   })()`);
   ok(/\d{2}:\d{2}:\d{2}/.test(states.t0) && states.t0 !== states.t1 && /Copiado/.test(states.copyTxt) && states.expCleared, 'Hub estado A: reloj decrementa, Copiar alias OK y vencido limpia semillita OK');
   ok(states.pendOk, 'Hub estado pending_transfer + configCompleted=true: Paso 1 sin tilde verde, Paso 2 con tilde verde, CTA comprobante OK');
-  ok(states.mpCta === '/activar.html?s=qa-mp' && states.onAllGreen && states.on3 && states.backLogin, 'Hub estados B (CTA activar), C2 (3/3 verde + accesos online) y Cambiar de cuenta OK');
+  ok(states.mpCta === '/activar.html?s=qa-mp' && states.onNoTracker && states.onOrder === 'btn-me-open-admin,btn-me-open-turnero,btn-me-copy-share' && states.onAdmPrimary && states.backLogin, 'Hub estados B (CTA activar), C2 online (sin stepper, Admin primero) y Cambiar de cuenta OK');
 
   await cdp.goto('/empezar.html', 1280, 800, false, 'Boolean(window.TucuEmpezarApp)');
   const p11Ok = await cdp.evalJs(`(() => {
@@ -156,15 +158,16 @@ async function checkMobile(cdp) {
   await cdp.evalJs(`localStorage.setItem('tucu_client_seed_v1', JSON.stringify({ slug: 'monitos', comercio: 'Moñitos' })); sessionStorage.clear();`);
   await cdp.goto('/', 375, 667, true, 'Boolean(document.getElementById("tucu-welcome-modal"))');
   await wait(250);
-  const m1 = await cdp.evalJs(`({ nav: document.getElementById('nav-cta-mobile-bar')?.innerText || '', ov: document.documentElement.scrollWidth > window.innerWidth })`);
+  const m1 = await cdp.evalJs(`(() => { const t = document.getElementById('tucu-welcome-modal')?.innerText || ''; return { nav: document.getElementById('nav-cta-mobile-bar')?.innerText || '', ov: document.documentElement.scrollWidth > window.innerWidth, modOk: Boolean(document.getElementById('btn-welcome-open-admin')) && !/1\\. Pago|3\\. Online/.test(t) }; })()`);
   await cdp.goto('/mi-espacio.html', 375, 667, true, 'Boolean(document.getElementById("me-hub-view"))');
   await wait(250);
   const m2 = await cdp.evalJs(`(() => {
     const ovHub = document.documentElement.scrollWidth > window.innerWidth;
+    const onMobOk = !document.getElementById('me-tracker') && Boolean(document.getElementById('btn-me-open-admin'));
     window.TucuMiEspacioApp?.renderStatusData?.({ found: true, slug: 'qa-pend', comercio: 'Barber Pendiente', paymentMethod: 'transferencia', paymentStatus: 'pending_transfer', transferExpiresAt: Date.now() + 7200000, configCompleted: true, isLive: false });
-    return { ovHub, ovPend: document.documentElement.scrollWidth > window.innerWidth };
+    return { ovHub, onMobOk, ovPend: document.documentElement.scrollWidth > window.innerWidth };
   })()`);
-  ok(/Mi Espacio · Moñitos/.test(m1.nav) && !m1.ov && !m2.ovHub && !m2.ovPend, 'Mobile 375x667 navbar personalizada, modal y /mi-espacio.html (incl. pending_transfer) con 0 overflow OK');
+  ok(/Mi Espacio · Moñitos/.test(m1.nav) && m1.modOk && !m1.ov && m2.onMobOk && !m2.ovHub && !m2.ovPend, 'Mobile 375x667 navbar, modal online sin pastillas y /mi-espacio.html (online + pending_transfer) con 0 overflow OK');
   ok(cdp.errors.length === 0 && cdp.httpBad.length === 0, `0 errores consola y 0 HTTP >=400 (err=${cdp.errors.length}, http=${cdp.httpBad.length})`);
 }
 
