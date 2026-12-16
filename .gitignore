@@ -17,3 +17,9 @@ assets/brand_kit_png/*.pdf
 public/assets/mascot/raw/
 public/lab_portadas.html
 public/lab/
+
+# NEXUS OS v16 runtime / governance artifacts
+.netlify/
+system_core/vitalis/latest_report.md
+system_core/storage/circuit_breaker.json
+.agent/pids/

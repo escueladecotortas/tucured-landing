@@ -19,6 +19,7 @@
 {{HISTORIAL_ARCHIVOS}}
 
 ### 5. 🔑 CLAVES, SECRETO O TOKENS USADOS
+(NOTA: Registrar SOLO nombres de variables de entorno, NUNCA los valores reales)
 {{CLAVES_TOKENS}}
 
 ### 6. 🏁 TAREAS CERRADAS (PARA PASAR A [DONE])

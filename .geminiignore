@@ -1,0 +1,20 @@
+# Exclusiones de indexación y contexto para Antigravity / Gemini
+.agent/archive/
+.agent/kanban_archive.md
+.agent/pids/
+.agent/briefs/
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+dist/
+build/
+.next/
+out/
+coverage/
+.local_backups/
+.nexus_trash/
+*.log
+*.bak
+*.tmp
+.system_generated/

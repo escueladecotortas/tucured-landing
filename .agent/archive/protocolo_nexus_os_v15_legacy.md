@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 // Archivo: .agent/rules/protocolo_nexus_os.md
 # 🛡️ PROTOCOLO NEXUS OS (CÓDICE MAESTRO GLOBAL v11.1)
 

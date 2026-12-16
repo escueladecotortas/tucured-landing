@@ -1,0 +1,42 @@
+{
+  "nexus-pre-write-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre_write_guard.cjs",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "nexus-pre-commit-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pre_commit_guard.cjs",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "nexus-stop-kanban-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop_kanban_guard.cjs",
+        "timeout": 15
+      }
+    ]
+  }
+}
