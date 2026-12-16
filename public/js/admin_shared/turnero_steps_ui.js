@@ -11,19 +11,33 @@ window.TucuStepsUI = (function () {
     calOk: '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm4-5l2 2 4-4"/></svg>'
   };
 
-  const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const DAYS_PER_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  function parseBirthdayParts(raw) {
-    const s = String(raw || '').trim();
-    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (iso) return { day: iso[3], month: iso[2] };
+  function formatBdayVal(raw) {
+    const s = String(raw || '').trim(), iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return `${iso[3]}/${iso[2]}`;
     const dm = s.match(/^(\d{1,2})[/-](\d{1,2})$/);
-    return dm ? { day: dm[1].padStart(2, '0'), month: dm[2].padStart(2, '0') } : { day: '', month: '' };
+    return dm ? `${dm[1].padStart(2, '0')}/${dm[2].padStart(2, '0')}` : s.slice(0, 5);
+  }
+  function formatBirthdayInput(el) {
+    if (!el) return '';
+    const digits = String(el.value || '').replace(/\D/g, '').slice(0, 4);
+    el.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    return el.value;
+  }
+  function validateBirthday(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { ok: true, value: '' };
+    const m = s.match(/^(\d{1,2})[/-](\d{1,2})$/);
+    if (!m) return { ok: false, value: '', error: 'Cumpleaños inválido. Usá formato DD/MM (ej. 15/07).' };
+    const day = parseInt(m[1], 10), mon = parseInt(m[2], 10);
+    if (mon < 1 || mon > 12 || day < 1 || day > DAYS_PER_MONTH[mon - 1]) {
+      return { ok: false, value: '', error: 'Cumpleaños inválido. Verificá día y mes (DD/MM).' };
+    }
+    return { ok: true, value: `${String(day).padStart(2, '0')}/${String(mon).padStart(2, '0')}` };
   }
   function readBirthdayInputs() {
-    const d = document.getElementById('inp-client-bday-day')?.value || '';
-    const m = document.getElementById('inp-client-bday-month')?.value || '';
-    return d && m ? `${d}/${m}` : '';
+    return String(document.getElementById('inp-client-birthday')?.value || '').trim();
   }
   const maskPhone = (raw) => { const d = String(raw || '').replace(/\D/g, ''); return d.length >= 6 ? `${d.slice(0, 3)}...${d.slice(-3)}` : (d || '---'); };
   const stepBadge = (n) => `<span data-step-badge="${n}" class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold tabular-nums shrink-0 tucu-soft-active border" aria-hidden="true">${n}</span>`;
@@ -115,12 +129,7 @@ window.TucuStepsUI = (function () {
         <input id="inp-client-phone" type="tel" required inputmode="numeric" ${lockPhone ? 'readonly' : ''} placeholder="Ej. 3815554321" value="${esc(c.clientPhone)}" class="w-full p-2 rounded-xl border border-stone-200 text-xs tabular-nums outline-none ${lockPhone ? 'bg-stone-100 text-stone-600' : 'bg-[#FAF8F5] text-stone-900'}">
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div><label for="inp-client-bday-day" class="block text-xs font-semibold text-stone-700 mb-1">Cumpleaños (opcional)</label><div class="grid grid-cols-2 gap-1.5">${(() => {
-          const bp = parseBirthdayParts(c.clientBirthday);
-          const daysOpt = '<option value="">Día</option>' + Array.from({ length: 31 }, (_, i) => { const v = String(i + 1).padStart(2, '0'); return `<option value="${v}" ${bp.day === v ? 'selected' : ''}>${v}</option>`; }).join('');
-          const monOpt = '<option value="">Mes</option>' + MONTHS_ES.map((m, i) => { const v = String(i + 1).padStart(2, '0'); return `<option value="${v}" ${bp.month === v ? 'selected' : ''}>${m}</option>`; }).join('');
-          return `<select id="inp-client-bday-day" aria-label="Día de cumpleaños" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs tabular-nums text-stone-900 outline-none">${daysOpt}</select><select id="inp-client-bday-month" aria-label="Mes de cumpleaños" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-900 outline-none">${monOpt}</select>`;
-        })()}</div></div>
+        <div><label for="inp-client-birthday" class="block text-xs font-semibold text-stone-700 mb-1">Cumpleaños (opcional)</label><input id="inp-client-birthday" type="text" inputmode="numeric" maxlength="5" placeholder="DD/MM" value="${esc(formatBdayVal(c.clientBirthday))}" oninput="TucuStepsUI.formatBirthdayInput(this)" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs tabular-nums text-stone-900 outline-none"></div>
         <div><label for="inp-client-email" class="block text-xs font-semibold text-stone-700 mb-1">Correo electrónico (opcional)</label><input id="inp-client-email" type="email" placeholder="Ej. nombre@correo.com" value="${esc(c.clientEmail || '')}" class="w-full p-2 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-900 outline-none"></div>
       </div>${insHtml}
     </section>`;
@@ -158,5 +167,5 @@ window.TucuStepsUI = (function () {
     return '<div class="p-2 text-center space-y-2"><h2 class="text-base font-semibold text-stone-900">Reservas en pausa temporal</h2><p class="text-xs text-stone-500">El comercio pausó momentáneamente la agenda web.</p></div>';
   }
 
-  return { renderStep1, renderStep2, renderPaused, parseBirthdayParts, readBirthdayInputs };
+  return { renderStep1, renderStep2, renderPaused, formatBirthdayInput, validateBirthday, readBirthdayInputs };
 })();

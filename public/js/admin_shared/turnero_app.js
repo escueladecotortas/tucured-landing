@@ -19,7 +19,6 @@ window.TucuTurneroApp = (function () {
     const d = new Date(); d.setDate(d.getDate() + offset);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
-
   function getUpcomingDays() {
     const all = [], names = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], fullNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -68,7 +67,6 @@ window.TucuTurneroApp = (function () {
     const items = baseSlots.map(t => ({ time: t, isPast: !futureSet.has(t), isBlocked: busySet.has(t) }));
     return { closedReason, items, available: closedReason ? [] : items.filter(it => !it.isPast && !it.isBlocked).map(it => it.time) };
   }
-
   function applyThemeVars(cfg) {
     const accent = cfg?.accent; if (!accent || typeof document === 'undefined') return;
     const st = document.documentElement.style;
@@ -80,6 +78,7 @@ window.TucuTurneroApp = (function () {
     if (!coverEl || !bookEl) return;
     const full = mode === 'paused' || mode === 'skip', isCov = mode === 'cover', lockCov = isCov && !full;
     document.documentElement?.classList?.toggle('tucu-cover-locked', lockCov); document.body?.classList?.toggle('tucu-cover-locked', lockCov);
+    if (!lockCov) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; }
     if (isCov) coverEl.classList.remove('is-leaving');
     coverEl.className = full ? 'hidden' : (isCov ? 'w-full min-h-[100dvh] lg:block lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden' : 'hidden lg:block w-full lg:h-screen lg:sticky lg:top-0 lg:overflow-hidden');
     bookEl.className = `${!full && isCov ? 'hidden lg:flex' : 'flex'} flex-col justify-between w-full min-h-[100dvh] ${full ? 'lg:col-span-2 ' : ''}lg:h-screen lg:overflow-y-auto text-stone-900`;
@@ -93,7 +92,6 @@ window.TucuTurneroApp = (function () {
   }
   function openInlineBookingRecord(record) { if (!record) return; Object.assign(state, { result: { code: String(record.token || record.id || 'TK-DEMO').replace(/^#/, '').toUpperCase(), record }, showCover: false, step: 3, toastMsg: '', receiptFileName: '', showCbu: false, reschedulingCode: '', reschedulingRecord: null }); render(); }
   function openInlineTicketByCode(code, demoRec) { openInlineBookingRecord(tk()?.findBooking?.(code, state.level) || demoRec); }
-
   function loadContext() {
     const p = new URLSearchParams(window.location.search);
     if (!state.coverInit) { state.skipCover = p.get('skipCover') === '1'; state.showCover = !state.skipCover; state.coverInit = true; }
@@ -116,12 +114,10 @@ window.TucuTurneroApp = (function () {
     if (!valid.includes(state.selectedTime)) state.selectedTime = valid[0] || '';
     return daysInfo;
   }
-
   function buildCalEvent() {
     const rec = state.result?.record || {}, srv = state.services.find(s => s.id === state.selectedServiceId) || state.services[0], code = String(state.result?.code || rec.token || rec.id || 'TK-DEMO').replace(/^#/, '');
     return { uid: code, title: `${rec.serviceName || rec.service || srv?.name || 'Reserva'} - ${rec.bizName || state.coverConfig?.bizName || 'Tucu Red'}`, location: rec.address || state.coverConfig?.address || '', description: `Reserva #${code}`, dateStr: rec.dateStr || rec.date || state.selectedDate, timeStr: rec.time || state.selectedTime, durationMin: Number(rec.duration || srv?.duration || 30) };
   }
-
   function render() {
     const root = document.getElementById('turnero-root'); if (!root) return;
     const daysInfo = loadContext(), info = cat().resolveBizInfo(state), bizName = state.coverConfig?.bizName || info.bizName, address = state.coverConfig?.address || info.address;
@@ -155,8 +151,10 @@ window.TucuTurneroApp = (function () {
     const first = fast ? state.clientFirstName : (document.getElementById('inp-client-first')?.value.trim() || ''), last = fast ? state.clientLastName : (document.getElementById('inp-client-last')?.value.trim() || '');
     const phone = fast ? state.clientPhone : (document.getElementById('inp-client-phone')?.value || '').replace(/\D/g, '');
     if (!first || !last || phone.length < 6) { state.step2Error = 'Completá tu nombre, apellido y WhatsApp válido.'; render(); return; }
-    const bday = fast ? state.clientBirthday : (ui()?.readBirthdayInputs?.() || '').trim(), mail = fast ? state.clientEmail : (document.getElementById('inp-client-email')?.value || '').trim();
-    const covEl = document.getElementById('inp-client-cov'), isHealth = state.rubro === 'salud'; if (isHealth && covEl) state.coverage = covEl.value || 'OSDE';
+    const rawBday = fast ? state.clientBirthday : (ui()?.readBirthdayInputs?.() || '').trim(), mail = fast ? state.clientEmail : (document.getElementById('inp-client-email')?.value || '').trim();
+    const bChk = fast ? { ok: true, value: rawBday } : (ui()?.validateBirthday?.(rawBday) || { ok: true, value: rawBday });
+    if (!bChk.ok) { state.step2Error = bChk.error; render(); return; }
+    const bday = bChk.value, covEl = document.getElementById('inp-client-cov'), isHealth = state.rubro === 'salud'; if (isHealth && covEl) state.coverage = covEl.value || 'OSDE';
     Object.assign(state, { clientFirstName: first, clientLastName: last, clientPhone: phone, clientBirthday: bday, clientEmail: mail });
     const rKey = state.level === 'l3' ? (cat().RUBRO_META[state.rubro]?.l3 || state.rubro) : state.rubro;
     if (window.AdminContactsStore?.isRestrictedPhone?.(state.level, rKey, phone)) { state.restrictedNotice = 'Para coordinar este horario, comunicate directamente con el local.'; render(); return; }
@@ -175,7 +173,6 @@ window.TucuTurneroApp = (function () {
     const srv = state.services.find(s => s.id === rec.serviceId || s.name === (rec.serviceName || rec.service)), stf = state.staffList.find(s => s.id === rec.staffId || s.name === rec.staffName);
     Object.assign(state, { reschedulingCode: state.result.code, reschedulingRecord: rec, selectedServiceId: srv?.id || state.selectedServiceId, selectedStaffId: stf?.id || state.selectedStaffId, step: 1, toastMsg: '' }); render();
   }
-
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { window.AdminDemoGuard?.bindTurneroSync?.(() => render()); render(); });
   return {
     render, confirmFromStep2, openInlineTicketByCode, startReschedule, enterBooking: enterBookingFromCover,

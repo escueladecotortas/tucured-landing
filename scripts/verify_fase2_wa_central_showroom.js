@@ -84,6 +84,13 @@ async function runStatic() {
   const mod = await import(`../netlify/functions/wa-activation.js?t=${Date.now()}`);
   const msg = mod.buildActivationMessages({ comercio: 'Brava', slug: 'brava', plan: 'l1', tenantReady: true }, '5493815554321');
   ok(/central oficial de Tucu Red/i.test(msg.merchantMsg) && !/desde tu WhatsApp/i.test(msg.merchantMsg), 'wa-activation.js usa central oficial Tucu Red');
+
+  const cbHtmls = ['public/turnero.html', 'public/admin_l1.html', 'public/admin_l2.html', 'public/admin_l3.html'];
+  const cbBad = cbHtmls.filter(rel => {
+    const h = fs.readFileSync(path.resolve(rel), 'utf8');
+    return !h.includes('?v=20261215') || /(?:src="\/js\/|href="\/css\/)[^"]+"/.test(h.replace(/\?v=20261215/g, '?_CB_') && h.replace(/(?:src="\/js\/|href="\/css\/)[^"]+\?v=20261215"/g, ''));
+  });
+  ok(cbBad.length === 0, `Cache-busting ?v=20261215 completo en turnero/admin L1-L3 (bad=${cbBad.join(',') || '0'})`);
 }
 
 async function checkPages(cdp, vpName, w, h, mob) {
@@ -132,16 +139,16 @@ async function checkPages(cdp, vpName, w, h, mob) {
   const trn = await cdp.evalJs(`(async () => {
     const btn = document.getElementById('btn-cover-reservar'); if (btn && getComputedStyle(btn).display !== 'none') btn.click(); else window.TucuTurneroApp.enterBooking();
     await new Promise(r => setTimeout(r, 260));
-    const unlocked = !document.documentElement.classList.contains('tucu-cover-locked') && !document.body.classList.contains('tucu-cover-locked');
+    const unlocked = !document.documentElement.classList.contains('tucu-cover-locked') && !document.body.classList.contains('tucu-cover-locked') && getComputedStyle(document.body).overflowY !== 'hidden' && document.body.style.overflow === '';
     const s1 = document.querySelectorAll('[data-srv-id]').length, sl1 = document.querySelectorAll('[data-time-slot]').length;
     const secondSrv = document.querySelectorAll('[data-srv-id]')[1]; if (secondSrv) secondSrv.click();
     window.TucuTurneroApp.goStep(2);
-    const dEl = document.getElementById('inp-client-bday-day'), mEl = document.getElementById('inp-client-bday-month');
-    let bdayOk = Boolean(!document.getElementById('inp-client-birthday') && dEl?.options?.length === 32 && mEl?.options?.length === 13);
-    if (dEl && mEl) { dEl.value = '15'; mEl.value = '07'; const p = window.TucuStepsUI.parseBirthdayParts('1990-07-15'); bdayOk = bdayOk && window.TucuStepsUI.readBirthdayInputs() === '15/07' && p.day === '15' && p.month === '07'; }
+    const bEl = document.getElementById('inp-client-birthday');
+    let bdayOk = Boolean(!document.getElementById('inp-client-bday-day') && !document.getElementById('inp-client-bday-month') && bEl && bEl.type === 'text' && bEl.inputMode === 'numeric' && bEl.maxLength === 5 && bEl.placeholder === 'DD/MM');
+    if (bEl) { bEl.value = '1507'; bdayOk = bdayOk && window.TucuStepsUI.formatBirthdayInput(bEl) === '15/07' && window.TucuStepsUI.readBirthdayInputs() === '15/07' && window.TucuStepsUI.validateBirthday('15/07').ok && !window.TucuStepsUI.validateBirthday('31/02').ok; }
     return { ov: document.documentElement.scrollWidth > window.innerWidth, unlocked, s1, sl1, bdayOk };
   })()`);
-  ok(!trnCov.ov && trnCov.locked && (!mob || trnCov.mobLockOk) && ['open', 'closed'].includes(trnCov.openAttr) && /^(Abierto|Cerrado)/i.test(trnCov.line) && trn.unlocked && trn.s1 > 0 && trn.sl1 > 0 && trn.bdayOk && !trn.ov, `${vpName}: /turnero.html portada mobile lock + TZ Tucumán + slots + cumpleaños DD/MM OK`);
+  ok(!trnCov.ov && trnCov.locked && (!mob || trnCov.mobLockOk) && ['open', 'closed'].includes(trnCov.openAttr) && /^(Abierto|Cerrado)/i.test(trnCov.line) && trn.unlocked && trn.s1 > 0 && trn.sl1 > 0 && trn.bdayOk && !trn.ov, `${vpName}: /turnero.html portada mobile lock + scroll restore + TZ Tucumán + input DD/MM OK`);
 
   for (const [url, waitEx, prep, fn] of [
     ['/admin_l1.html?embed=true&rubro=peluqueria', 'Boolean(window.adminL1Core && window.adminL1Config && document.getElementById("cfg-wa-number"))', 'adminL1Core.switchView("configuracion"); adminL1Config.switchConfigTab("wa");', 'adminL1Config.openChannelModal(); const t = document.getElementById("waChannelModal")?.innerText || ""; adminL1Config.closeChannelModal(); return t;'],
