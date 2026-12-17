@@ -15,6 +15,7 @@ build/
 .tmp-cdp-*/
 assets/brand_kit_png/*.pdf
 public/assets/mascot/raw/
+.local_backups/
 public/lab_portadas.html
 public/lab/
 

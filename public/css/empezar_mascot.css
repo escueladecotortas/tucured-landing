@@ -154,3 +154,8 @@
   .emp-phone-frame video { display: none; }
   .live-highlight, .tucu-mascot-media { animation: none; transition: none; }
 }
+
+.emp-filter-pill { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; color: #57534E; background: rgba(255, 252, 247, 0.85); border: 1px solid rgba(226, 216, 203, 0.95); cursor: pointer; transition: all 140ms ease; }
+.emp-filter-pill.is-active { background: #292524; color: #FFFFFF; border-color: #292524; }
+.emp-filter-pill-season.is-active { background: #B45309; color: #FFFFFF; border-color: #B45309; }
+.emp-season-badge { position: absolute; top: 0.55rem; left: 0.55rem; z-index: 2; padding: 0.18rem 0.52rem; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: #FEF3C7; background: rgba(28, 25, 23, 0.76); border: 1px solid rgba(252, 211, 77, 0.55); backdrop-filter: blur(6px); pointer-events: none; }

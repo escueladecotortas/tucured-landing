@@ -3,7 +3,9 @@
 
 window.TucuEmpezarCovers = (function () {
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
-  const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios']);
+  const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios', 'fiestas']);
+  const isSharedId = (id) => /^season[-_]/i.test(String(id || ''));
+  const isSharedCover = (c) => Boolean(c && (c.exclusive === false || c.seasonal === true || isSharedId(c.id)));
   const TEMP_FILES = {
     peluqueria: '/assets/covers/temp/temp_peluqueria.webp',
     estetica: '/assets/covers/temp/temp_estetica.webp',
@@ -11,7 +13,7 @@ window.TucuEmpezarCovers = (function () {
     salud: '/assets/covers/temp/temp_salud.webp',
     servicios: '/assets/covers/temp/temp_servicios.webp'
   };
-  let catalog = [], takenSet = new Set(), pageIndex = 0;
+  let catalog = [], takenSet = new Set(), pageIndex = 0, coverFilter = 'all';
 
   const resolveEngineBase = () => (window.TUCU_ENGINE_URL ? String(window.TUCU_ENGINE_URL).replace(/\/$/, '') : DEFAULT_ENGINE);
   const getTempCoverPath = (rubro) => TEMP_FILES[rubro] || TEMP_FILES.peluqueria;
@@ -42,15 +44,20 @@ window.TucuEmpezarCovers = (function () {
     return catalog;
   }
 
-  const isTaken = (cover) => Boolean(cover && ((cover.status && cover.status !== 'available') || takenSet.has(cover.id)));
+  const isTaken = (coverOrId) => {
+    if (!coverOrId) return false;
+    if (typeof coverOrId === 'string') return isSharedId(coverOrId) ? false : takenSet.has(coverOrId);
+    if (isSharedCover(coverOrId)) return false;
+    return Boolean((coverOrId.status && coverOrId.status !== 'available') || takenSet.has(coverOrId.id));
+  };
   const getCoverById = (id) => (!id || String(id).startsWith('temp_') || id === 'custom') ? null : (catalog.find((c) => c.id === id) || null);
   const getDefaultCoverForRubro = (rubro) => catalog.find((c) => c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c)) || null;
 
-  function getOrderedCovers(rubro, specialties = []) {
+  function getOrderedCovers(rubro, specialties = [], filter = coverFilter) {
     const specs = (Array.isArray(specialties) ? specialties : []).map((x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c));
+    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c) && (filter === 'fiestas' ? isSharedCover(c) : true));
     const score = (c) => {
-      let n = c.rubro === rubro ? 100 : 0;
+      let n = c.rubro === rubro ? 100 : (isSharedCover(c) ? 85 : 0);
       const tags = (Array.isArray(c.tags) ? c.tags : []).map((t) => String(t).toLowerCase());
       specs.forEach((sp) => { if (tags.some((t) => t.includes(sp) || sp.includes(t))) n += 10; });
       return n;
@@ -58,13 +65,18 @@ window.TucuEmpezarCovers = (function () {
     return [...free].sort((a, b) => score(b) - score(a));
   }
 
-  function stepPage(delta, rubro, specialties) {
-    const total = Math.max(1, Math.ceil(getOrderedCovers(rubro, specialties).length / 2));
+  function stepPage(delta, rubro, specialties, filter = coverFilter) {
+    const list = getOrderedCovers(rubro, specialties, filter);
+    const pageSize = filter === 'fiestas' ? Math.max(3, list.length) : 2;
+    const total = Math.max(1, Math.ceil(list.length / pageSize));
     pageIndex = (pageIndex + delta + total) % total;
   }
+  const setFilter = (f) => { coverFilter = f === 'fiestas' ? 'fiestas' : 'all'; pageIndex = 0; };
+  const getFilter = () => coverFilter;
   const resetPage = () => { pageIndex = 0; };
 
   async function lockCover(coverId, slug, comercio, rubro = '', paymentMode = 'transfer') {
+    if (isSharedId(coverId) || isSharedCover(getCoverById(coverId))) return { ok: true, skipped: true, reason: 'non_exclusive' };
     if (!coverId || coverId === 'custom' || String(coverId).startsWith('temp_')) return { ok: true };
     const res = await fetchJsonTimeout(`${resolveEngineBase()}/api/portal/covers/lock`, {
       method: 'POST',
@@ -76,23 +88,28 @@ window.TucuEmpezarCovers = (function () {
   }
 
   function renderCoverGallery(state, customSlot) {
-    const list = getOrderedCovers(state.rubro, state.specialties);
-    const totalPages = Math.max(1, Math.ceil(list.length / 2));
+    const activeFilter = state.coverFilter === 'fiestas' ? 'fiestas' : (coverFilter === 'fiestas' ? 'fiestas' : 'all');
+    const list = getOrderedCovers(state.rubro, state.specialties, activeFilter);
+    const fiestasCount = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && isSharedCover(c) && !isTaken(c)).length;
+    const pageSize = activeFilter === 'fiestas' ? Math.max(3, list.length) : 2;
+    const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
     const safePage = pageIndex % totalPages;
-    const pair = list.slice(safePage * 2, safePage * 2 + 2);
+    const pair = list.slice(safePage * pageSize, safePage * pageSize + pageSize);
     const isMotion = state.coverMode !== 'still';
     const isTemp = state.coverMode === 'temp' || String(state.coverId || '').startsWith('temp_');
     const isCustom = state.coverMode === 'custom';
     const slot = customSlot || window.TucuEmpezarMedia?.getSlot?.('cover');
     const hasCustom = Boolean(slot?.url);
+    const selectedShared = !isTemp && !isCustom && (isSharedId(state.coverId) || isSharedCover(getCoverById(state.coverId)));
 
     const cardsHtml = pair.map((c) => {
       const selected = !isTemp && !isCustom && state.coverId === c.id;
       const ring = selected ? 'ring-2 ring-[#EA580C] ring-offset-2 ring-offset-[#FAF8F5]' : 'hover:opacity-95';
+      const badge = isSharedCover(c) ? '<span class="emp-season-badge">Edición Fiestas</span>' : '';
       const media = isMotion && c.motion
         ? `<video src="${c.motion}" poster="${c.poster}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>`
         : `<img src="${c.poster}" alt="" class="w-full h-full object-cover" />`;
-      return `<button type="button" data-emp-cover-id="${c.id}" aria-pressed="${selected}" aria-label="Elegir portada ${c.rubro}" class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#EFE8DF] transition-all cursor-pointer ${ring}">${media}${selected ? '<span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shadow-md">&#10003;</span>' : ''}</button>`;
+      return `<button type="button" data-emp-cover-id="${c.id}" aria-pressed="${selected}" aria-label="Elegir portada ${c.nombre || c.rubro}" class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#EFE8DF] transition-all cursor-pointer ${ring}">${media}${badge}${selected ? '<span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shadow-md">&#10003;</span>' : ''}</button>`;
     }).join('');
 
     const customCard = hasCustom ? `
@@ -103,6 +120,12 @@ window.TucuEmpezarCovers = (function () {
           <span class="block text-[11px] text-stone-500 truncate">${isCustom ? 'Activa en tu portada (podés alternar con el catálogo)' : 'Tocá para volver a usar tu foto propia'}</span>
         </div>
       </button>` : '';
+
+    const filterBar = fiestasCount > 0 ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colección de portadas">
+        <button type="button" data-emp-cover-filter="all" aria-pressed="${activeFilter === 'all'}" class="emp-filter-pill ${activeFilter === 'all' ? 'is-active' : ''}">Todas</button>
+        <button type="button" data-emp-cover-filter="fiestas" aria-pressed="${activeFilter === 'fiestas'}" class="emp-filter-pill emp-filter-pill-season ${activeFilter === 'fiestas' ? 'is-active' : ''}">Edición Fiestas (${fiestasCount})</button>
+      </div>` : '';
+    const seasonNote = selectedShared ? '<p id="emp-cover-season-note" class="text-[11px] font-semibold text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2">Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)</p>' : '';
 
     return `<div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -116,7 +139,9 @@ window.TucuEmpezarCovers = (function () {
           <button type="button" id="btn-emp-cover-next" aria-label="Siguientes portadas" class="wg-btn-secondary w-8 h-8 rounded-full text-sm font-bold flex items-center justify-center cursor-pointer">&#8594;</button>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">${cardsHtml || '<div class="col-span-2 py-8 text-center text-xs text-stone-500">Cargando portadas...</div>'}</div>
+      ${filterBar}
+      <div class="grid ${activeFilter === 'fiestas' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'} gap-3">${cardsHtml || '<div class="col-span-2 py-8 text-center text-xs text-stone-500">Cargando portadas...</div>'}</div>
+      ${seasonNote}
       ${customCard}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         <label for="emp-cover-input" class="p-3 rounded-2xl bg-white/85 border border-[#E2D8CB] hover:border-[#EA580C]/60 flex items-center gap-2.5 cursor-pointer transition-colors">
@@ -131,5 +156,5 @@ window.TucuEmpezarCovers = (function () {
     </div>`;
   }
 
-  return { hydrateFromCatalog, loadCatalog: hydrateFromCatalog, getTempCoverPath, getCoverById, getDefaultCoverForRubro, getOrderedCovers, stepPage, resetPage, lockCover, renderCoverGallery };
+  return { hydrateFromCatalog, loadCatalog: hydrateFromCatalog, getTempCoverPath, getCoverById, getDefaultCoverForRubro, getOrderedCovers, isSharedCover, setFilter, getFilter, stepPage, resetPage, lockCover, renderCoverGallery };
 })();

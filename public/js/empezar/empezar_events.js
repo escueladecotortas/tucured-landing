@@ -98,9 +98,9 @@ window.TucuEmpezarEvents = (function () {
         state.keywords = []; state.bajada = ''; state.previousBajada = ''; state.aiSuggestion = ''; state.aiHistory = [];
         state.phrasePage = 0; state.taglineFromAi = false; state.coverTouched = false; state.coverId = ''; state.coverMode = 'live';
       }
-      state.rubro = nextRubro; state.rubroSelected = true; state.specialties = [];
+      state.rubro = nextRubro; state.rubroSelected = true; state.specialties = []; state.coverFilter = 'all';
       if (state.accentMode === 'manual') { state.accent = state.rubro; state.customAccentHex = ''; }
-      C().resetPage();
+      C().setFilter?.('all'); C().resetPage();
       Srv()?.ensureServicesForRubro?.(state); state.error = ''; renderAll('', { updateMascot: true }); return refreshAutoAccent();
     }
     if (b('[data-emp-spec]')) {
@@ -114,13 +114,20 @@ window.TucuEmpezarEvents = (function () {
       if (!state.serviciosTouched) state.servicios = Srv()?.getDefaultServices?.(state.rubro, state.specialties) || state.servicios;
       return renderAll('', { updateMascot: false });
     }
-    if (b('#btn-emp-cover-prev')) { C().stepPage(-1, state.rubro, state.specialties); return renderAll('', { updateMascot: false }); }
-    if (b('#btn-emp-cover-next')) { C().stepPage(1, state.rubro, state.specialties); return renderAll('', { updateMascot: false }); }
+    if (b('[data-emp-cover-filter]')) { const f = b('[data-emp-cover-filter]').dataset.empCoverFilter === 'fiestas' ? 'fiestas' : 'all'; state.coverFilter = f; C().setFilter?.(f); return renderAll('', { updateMascot: false }); }
+    if (b('#btn-emp-cover-prev')) { C().stepPage(-1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
+    if (b('#btn-emp-cover-next')) { C().stepPage(1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
     if (b('[data-emp-cover-media]')) { state.coverMode = b('[data-emp-cover-media]').dataset.empCoverMedia; return renderAll('', { updateMascot: false }); }
     if (b('[data-emp-select-custom]')) { state.coverMode = 'custom'; state.coverId = 'custom'; state.coverTouched = true; renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
     if (b('[data-emp-cover-style]')) { state.coverStyle = b('[data-emp-cover-style]').dataset.empCoverStyle; return renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); }
     if (b('#btn-emp-cover-temp')) { state.coverMode = 'temp'; state.coverId = `temp_${state.rubro || 'negocio'}`; state.coverTouched = true; renderAll('', { updateMascot: true, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
-    if (b('[data-emp-cover-id]')) { state.coverId = b('[data-emp-cover-id]').dataset.empCoverId; state.coverMode = state.coverMode === 'still' ? 'still' : 'live'; state.coverTouched = true; renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); Mascot()?.setMood?.('celebrate', '¡Hermosa portada! Queda reservada para tu marca al confirmar.'); return refreshAutoAccent(); }
+    if (b('[data-emp-cover-id]')) {
+      state.coverId = b('[data-emp-cover-id]').dataset.empCoverId; state.coverMode = state.coverMode === 'still' ? 'still' : 'live'; state.coverTouched = true;
+      const isSeason = C()?.isSharedCover?.(C()?.getCoverById?.(state.coverId)) || /^season[-_]/i.test(String(state.coverId || ''));
+      renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' });
+      Mascot()?.setMood?.('celebrate', isSeason ? 'Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)' : '¡Hermosa portada! Queda reservada para tu marca al confirmar.');
+      return refreshAutoAccent();
+    }
     if (b('[data-emp-accent]')) { const v = b('[data-emp-accent]').dataset.empAccent; state.accentMode = v === 'auto' ? 'auto' : 'manual'; if (v !== 'auto') { state.accent = v; state.customAccentHex = ''; } state.error = ''; return renderAll('', { updateMascot: true, highlightSelector: '#preview-cta-btn' }); }
     if (b('#btn-clear-logo')) { M().clearMedia('logo'); state.logoBg = '#FFFFFF'; state.logoSolid = false; renderAll('', { updateMascot: false }); return refreshAutoAccent(); }
     if (b('[data-emp-sched]')) {
