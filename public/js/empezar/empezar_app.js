@@ -8,6 +8,7 @@
   const ColorExt = () => window.TucuEmpezarColorExtract, Assist = () => window.TucuEmpezarTaglineAssist, Slug = () => window.TucuEmpezarSlugCheck;
   const Mp = () => window.TucuEmpezarMpBrick, Step11 = () => window.TucuEmpezarStep11, Styles = () => window.TucuEmpezarPreviewStyles;
 
+  const STEP_NAMES = { 1: 'nombre', 2: 'rubro', 3: 'portada', 4: 'logo_color', 5: 'frase', 6: 'ubicacion_horarios', 7: 'servicios', 8: 'link_plan', 9: 'contacto', 10: 'activacion', 11: 'confirmacion' };
   let state = null;
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'auto' });
 
@@ -131,6 +132,7 @@
 
   function mountMpIfNeeded() {
     if (state.step !== 10 || state.paymentMethod !== 'mp') return;
+    window.TucuAnalytics?.track?.('checkout_mp_start', { rubro: state.rubro, plan: state.plan });
     Mp()?.mountPaymentBrick?.({
       containerId: 'emp-mp-brick-container', getState: () => state,
       onTermsMissing: () => { showInlineError('Aceptá los Términos y Condiciones para abonar.'); Mascot()?.setMood?.('advisor', 'Tildá la casilla de Términos y Condiciones arriba antes de abonar.'); },
@@ -149,6 +151,7 @@
       state.coverId = C()?.getDefaultCoverForRubro?.(state.rubro || 'peluqueria')?.id || '';
     }
     state.error = ''; state.stepDir = 'next'; state.step = Math.min(11, state.step + 1);
+    window.TucuAnalytics?.track?.('wizard_step', { step: state.step, step_name: STEP_NAMES[state.step] || `step_${state.step}`, rubro: state.rubro, plan: state.plan });
     if (state.step === 5 || state.step === 6) state.previewMode = 'cover';
     scrollTop(); Pay()?.saveWizardSnapshot?.(state); renderAll('', { animateStep: true, highlightSelector: Micro()?.getHighlightSelector?.(state.step) || '' });
     if (state.step === 8) triggerSlugCheck(state.slug);
@@ -184,7 +187,7 @@
     if (isMpReturn) { await window.TucuEmpezarHydrate?.resolveMpReturnFlow?.({ state, slug: mpSlug, renderAll, refreshAutoAccent, mountMpIfNeeded }); return; }
     C()?.hydrateFromCatalog?.().then(() => { if (!state.submitted && state.step >= 3) refreshAutoAccent(); });
     syncPreview();
-    if (willPlayIntro) Mascot()?.playIntroSequence?.(mount, false, () => { scrollTop(); renderAll('', { animateStep: true }); refreshAutoAccent(); });
+    if (willPlayIntro) Mascot()?.playIntroSequence?.(mount, false, () => { window.TucuAnalytics?.track?.('wizard_start', { rubro: state.rubro, plan: state.plan }); scrollTop(); renderAll('', { animateStep: true }); refreshAutoAccent(); });
     else { renderAll(); refreshAutoAccent(); mountMpIfNeeded(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

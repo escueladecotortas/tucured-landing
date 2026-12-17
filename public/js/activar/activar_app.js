@@ -109,6 +109,7 @@
       try {
         const res = await Sub().submitActivation(state);
         state.submitting = false; state.submitted = true; state.waResult = res.waResult;
+        window.TucuAnalytics?.track?.('activation_complete', { rubro: state.rubro, plan: state.plan });
         state.provisioned = Boolean(res?.provisioned); state.tenantReady = Boolean(res?.tenantReady); state.portalUrl = res?.portalUrl || '';
         window.scrollTo({ top: 0, behavior: 'auto' }); render(); M().launchConfetti();
       } catch (ex) {

@@ -29,6 +29,7 @@ window.TucuEmpezarEvents = (function () {
         Mascot()?.setMood?.('celebrate', '¡Pago acreditado! Tu App ya está en marcha.');
       } else {
         Step11()?.startCountdown?.(state);
+        window.TucuAnalytics?.track?.('checkout_transfer_submit', { rubro: state.rubro, plan: state.plan });
         Mascot()?.setMood?.('wink', '¡Tu diseño y link quedaron reservados por 24 horas!');
       }
     } catch (ex) {
@@ -132,7 +133,7 @@ window.TucuEmpezarEvents = (function () {
     if (b('[data-emp-slug-suggestion]')) { state.slug = b('[data-emp-slug-suggestion]').dataset.empSlugSuggestion; state.slugTouched = true; state.slugCheck = { status: 'available', slug: state.slug, suggestions: [] }; return renderAll('', { updateMascot: false, highlightSelector: '#preview-domain-pill' }); }
     if (b('[data-emp-jump-step]')) { state.returnToSummary = true; state.step = Number(b('[data-emp-jump-step]').dataset.empJumpStep) || 1; state.error = ''; Mp()?.unmount?.(); scrollTop(); return renderAll('', { animateStep: true }); }
     if (b('#btn-emp-return-summary')) { const err = Micro()?.validateStep?.(state.step, state) || ''; if (err) return showInlineError(err); state.returnToSummary = false; state.step = 10; state.error = ''; scrollTop(); renderAll('', { animateStep: true }); return mountMpIfNeeded(); }
-    if (b('[data-emp-pay-method]')) { state.paymentMethod = b('[data-emp-pay-method]').dataset.empPayMethod === 'mp' ? 'mp' : 'transfer'; if (state.paymentMethod !== 'mp') Mp()?.unmount?.(); renderAll('', { updateMascot: false }); return mountMpIfNeeded(); }
+    if (b('[data-emp-pay-method]')) { state.paymentMethod = b('[data-emp-pay-method]').dataset.empPayMethod === 'mp' ? 'mp' : 'transfer'; window.TucuAnalytics?.track?.('checkout_method_select', { method: state.paymentMethod, rubro: state.rubro, plan: state.plan }); if (state.paymentMethod !== 'mp') Mp()?.unmount?.(); renderAll('', { updateMascot: false }); return mountMpIfNeeded(); }
     if (b('#btn-emp-copy-alias')) return Pay()?.copyAlias?.(b('#btn-emp-copy-alias'));
     if (b('#btn-emp-copy-link')) { try { await navigator.clipboard.writeText(`https://${state.slug}.tucured.com.ar`); } catch {} const l = document.getElementById('emp-copy-link-label'); if (l) { l.textContent = 'Link copiado'; setTimeout(() => { l.textContent = 'Copiar mi link'; }, 2200); } return; }
     if (b('#btn-emp-prev')) { state.error = ''; state.stepDir = 'prev'; state.step = Math.max(1, state.step - 1); if (state.step === 5 || state.step === 6) state.previewMode = 'cover'; Mp()?.unmount?.(); scrollTop(); return renderAll('', { animateStep: true }); }
