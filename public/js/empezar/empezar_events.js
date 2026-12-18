@@ -122,8 +122,10 @@ window.TucuEmpezarEvents = (function () {
     if (b('[data-emp-cover-style]')) { state.coverStyle = b('[data-emp-cover-style]').dataset.empCoverStyle; return renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); }
     if (b('#btn-emp-cover-temp')) { state.coverMode = 'temp'; state.coverId = `temp_${state.rubro || 'negocio'}`; state.coverTouched = true; renderAll('', { updateMascot: true, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
     if (b('[data-emp-cover-id]')) {
-      state.coverId = b('[data-emp-cover-id]').dataset.empCoverId; state.coverMode = state.coverMode === 'still' ? 'still' : 'live'; state.coverTouched = true;
-      const isSeason = C()?.isSharedCover?.(C()?.getCoverById?.(state.coverId)) || /^season[-_]/i.test(String(state.coverId || ''));
+      state.coverId = b('[data-emp-cover-id]').dataset.empCoverId; state.coverTouched = true;
+      const cov = C()?.getCoverById?.(state.coverId);
+      state.coverMode = (!cov?.motion || state.coverMode === 'still') ? 'still' : 'live';
+      const isSeason = C()?.isSharedCover?.(cov) || /^season[-_]/i.test(String(state.coverId || ''));
       renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' });
       Mascot()?.setMood?.('celebrate', isSeason ? 'Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)' : '¡Hermosa portada! Queda reservada para tu marca al confirmar.');
       return refreshAutoAccent();

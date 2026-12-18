@@ -185,7 +185,7 @@
     document.getElementById('btn-close-mobile-preview')?.addEventListener('click', () => drawer?.classList.add('hidden'));
     window.TucuEmpezarApp = { getState: () => state, renderAll, refreshAutoAccent, mountMpIfNeeded };
     if (isMpReturn) { await window.TucuEmpezarHydrate?.resolveMpReturnFlow?.({ state, slug: mpSlug, renderAll, refreshAutoAccent, mountMpIfNeeded }); return; }
-    C()?.hydrateFromCatalog?.().then(() => { if (!state.submitted && state.step >= 3) refreshAutoAccent(); });
+    C()?.hydrateFromCatalog?.().then(() => { if (!state.submitted && state.step === 3) renderAll('', { updateMascot: false }); if (!state.submitted && state.step >= 3) refreshAutoAccent(); });
     syncPreview();
     if (willPlayIntro) Mascot()?.playIntroSequence?.(mount, false, () => { window.TucuAnalytics?.track?.('wizard_start', { rubro: state.rubro, plan: state.plan }); scrollTop(); renderAll('', { animateStep: true }); refreshAutoAccent(); });
     else { renderAll(); refreshAutoAccent(); mountMpIfNeeded(); }

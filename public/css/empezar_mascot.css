@@ -159,3 +159,4 @@
 .emp-filter-pill.is-active { background: #292524; color: #FFFFFF; border-color: #292524; }
 .emp-filter-pill-season.is-active { background: #B45309; color: #FFFFFF; border-color: #B45309; }
 .emp-season-badge { position: absolute; top: 0.55rem; left: 0.55rem; z-index: 2; padding: 0.18rem 0.52rem; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: #FEF3C7; background: rgba(28, 25, 23, 0.76); border: 1px solid rgba(252, 211, 77, 0.55); backdrop-filter: blur(6px); pointer-events: none; }
+.emp-still-badge { position: absolute; bottom: 0.55rem; left: 0.55rem; z-index: 2; padding: 0.15rem 0.48rem; border-radius: 9999px; font-size: 10px; font-weight: 700; color: #FAF8F5; background: rgba(28, 25, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px); pointer-events: none; }

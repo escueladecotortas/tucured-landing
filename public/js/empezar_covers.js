@@ -17,6 +17,17 @@ window.TucuEmpezarCovers = (function () {
 
   const resolveEngineBase = () => (window.TUCU_ENGINE_URL ? String(window.TUCU_ENGINE_URL).replace(/\/$/, '') : DEFAULT_ENGINE);
   const getTempCoverPath = (rubro) => TEMP_FILES[rubro] || TEMP_FILES.peluqueria;
+  const normalizeMediaUrl = (raw, base) => {
+    const s = String(raw || '').trim();
+    if (!s || s === 'null' || s === 'undefined') return '';
+    return /^\/media\//i.test(s) ? `${base}${s}` : s;
+  };
+  const normalizeCover = (c, base) => {
+    if (!c || typeof c !== 'object') return null;
+    const poster = normalizeMediaUrl(c.poster, base);
+    const motion = normalizeMediaUrl(c.motion, base) || null;
+    return { ...c, poster, motion, hasVideo: Boolean(motion) };
+  };
 
   async function fetchJsonTimeout(url, opts, ms) {
     const ctrl = new AbortController();
@@ -31,11 +42,17 @@ window.TucuEmpezarCovers = (function () {
   }
 
   async function hydrateFromCatalog() {
+    const base = resolveEngineBase();
     if (!catalog.length) {
-      const r = await fetchJsonTimeout('/assets/covers/cover_catalog.json', null, 5000);
-      catalog = Array.isArray(r.data?.covers) ? r.data.covers : [];
+      const rem = await fetchJsonTimeout(`${base}/api/portal/covers/catalog`, null, 4000);
+      let raw = Array.isArray(rem.data?.covers) && rem.data.covers.length ? rem.data.covers : [];
+      if (!raw.length) {
+        const loc = await fetchJsonTimeout('/assets/covers/cover_catalog.json', null, 5000);
+        raw = Array.isArray(loc.data?.covers) ? loc.data.covers : [];
+      }
+      catalog = raw.map((c) => normalizeCover(c, base)).filter(Boolean);
     }
-    const s = await fetchJsonTimeout(`${resolveEngineBase()}/api/portal/covers/status`, null, 5000);
+    const s = await fetchJsonTimeout(`${base}/api/portal/covers/status`, null, 5000);
     const locked = s.data?.lockedIds || s.data?.takenIds;
     if (Array.isArray(locked)) takenSet = new Set(locked);
     else if (s.data?.covers && typeof s.data.covers === 'object') {
@@ -105,11 +122,13 @@ window.TucuEmpezarCovers = (function () {
     const cardsHtml = pair.map((c) => {
       const selected = !isTemp && !isCustom && state.coverId === c.id;
       const ring = selected ? 'ring-2 ring-[#EA580C] ring-offset-2 ring-offset-[#FAF8F5]' : 'hover:opacity-95';
+      const hasVideo = Boolean(c.hasVideo !== undefined ? c.hasVideo : c.motion);
       const badge = isSharedCover(c) ? '<span class="emp-season-badge">Edición Fiestas</span>' : '';
-      const media = isMotion && c.motion
+      const stillBadge = !hasVideo ? '<span class="emp-still-badge">Foto fija</span>' : '';
+      const media = isMotion && hasVideo
         ? `<video src="${c.motion}" poster="${c.poster}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>`
         : `<img src="${c.poster}" alt="" class="w-full h-full object-cover" />`;
-      return `<button type="button" data-emp-cover-id="${c.id}" aria-pressed="${selected}" aria-label="Elegir portada ${c.nombre || c.rubro}" class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#EFE8DF] transition-all cursor-pointer ${ring}">${media}${badge}${selected ? '<span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shadow-md">&#10003;</span>' : ''}</button>`;
+      return `<button type="button" data-emp-cover-id="${c.id}" aria-pressed="${selected}" aria-label="Elegir portada ${c.nombre || c.rubro}" class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-[#EFE8DF] transition-all cursor-pointer ${ring}">${media}${badge}${stillBadge}${selected ? '<span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#EA580C] text-white text-xs font-bold flex items-center justify-center shadow-md">&#10003;</span>' : ''}</button>`;
     }).join('');
 
     const customCard = hasCustom ? `
