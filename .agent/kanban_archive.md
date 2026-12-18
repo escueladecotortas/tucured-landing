@@ -1,7 +1,7 @@
 // Archivo: .agent/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
-> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**147** bloques históricos consolidados; rotación automática Nexus OS).
+> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**149** bloques históricos consolidados; rotación automática Nexus OS).
 
 ## [DONE_ARCHIVE]
 
@@ -278,3 +278,5 @@
 - [x] **[QA-CHROME-ANDROID-CACHE]** Verificación de renovación de caché en Chrome Android normal (sin incógnito) tras `?v=20261215` y cierre de higiene Git gobernanza NEXUS OS v16 + untrack de `.netlify/` (`37e7d1a`, `[ARGUS KANBAN GATE]` aprobado, `[skip ci]`, `0` cambios productivos y `0` deploys redundantes). *(16/12/2026, 20:38:00)*
 - [x] **[GA4-FASE1A-PROD]** Instrumentación modular GA4 `G-BBB4N4TG4S` sin PII (`public/js/tucu_analytics.js` 104L) en `index.html`, `/empezar.html`, `/activar.html`, `/mi-espacio.html` y `/terminos.html` + eventos de embudo (`wizard_start`, `wizard_step`, `checkout_method_select`, `checkout_mp_start`, `checkout_transfer_submit`, `activation_complete`), exclusión total en `/turnero.html` y `/admin_l1..l3.html` (`6cc6b13`, Deploy Netlify `6b2329b54277efe4c1795a86`, `20/20` local, `14/14` smoke vivo). *(18/12/2026, 03:24:00)*
 - [x] **[COVERS-23-FASE4B-PROD]** Catálogo 23/23 (20 exclusivas + 3 Edición Fiestas compartida con filtro y bypass de lock en `/empezar.html`), posters `.webp` HD + 17 loops pulidos en paridad SHA-256 1:1 con `tucured-engine` (`cover_catalog.json` `"Arco Dorado"` `9248AFE44739C5F124638C0A749951BA164B08B68682856319F51022EBE00407`), limpieza de `mascot/raw` (-11.50 MB a `.local_backups/mascot_raw/`), consumo dinámico `${engine}/api/portal/covers/catalog` + `/media/` y soporte Solo Foto Fija (`3180469` → `ad17d5b`, Deploy Netlify `6b24cfab3e5232266754a4c6`, `9/9` smoke vivo). *(18/12/2026, 03:24:00)*
+- [x] **[QA-OPS-COVERS-E2E]** Pruebas online E2E en `https://tucured.ar/empezar.html` (Desktop `1280x800` y Mobile `375x667`) con portadas reales subidas desde `/ops` (`salud-anochecer-0a80` video+foto y `servicios-desayuno-8e54` foto fija), carga `/media/covers/*` (`720x1280`, `naturalWidth > 0`) y catálogo dinámico HTTP 200 (`14/14` PASS Live CDP). *(18/12/2026, 12:50:00)*
+- [x] **[COVERS-25-GENERALES-CARRUSEL]** Rubro Generales exclusiva multirubro (`ALLOWED_RUBROS`, score `+90`, sin lock bypass), pill `Generales (2)`, carrusel alto contraste `40x40`/`44x44` (`.emp-carousel-nav`/`.emp-carousel-btn`/`.emp-carousel-count` sin tocar `.wg-btn-secondary`) y cache-busting `?v=20261218b` (`d67cb26` · Netlify `6b2554158fcb0ebb5552992f` · `16/16` local + `14/14` smoke vivo). *(18/12/2026, 12:50:00)*
