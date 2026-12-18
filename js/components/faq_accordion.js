@@ -6,7 +6,7 @@ import { TUCU_RED_PHONE } from '../utils/whatsapp_link.js';
 const FAQS_DATA = [
   {
     q: '¿Cómo funciona la promoción Mes Fundador de $4.999 del primer mes?',
-    a: 'Abonás $4.999 ARS por transferencia directa al alias oficial tucured o mediante el enlace oficial de Mercado Pago. Durante 30 días usás el sistema completo en tu local; desde el segundo mes rige el abono regular del plan elegido ($14.900, $24.900 o $34.900 ARS/mes), sin contratos de permanencia.'
+    a: 'Abonando $4.999 ARS en diciembre por transferencia directa al alias oficial tucured o mediante Mercado Pago cubrís las Fiestas y todo enero completo con el sistema activo en tu local. A partir del siguiente período rige el abono regular del plan elegido ($24.900, $34.900 o $44.900 ARS/mes), sin contratos de permanencia.'
   },
   {
     q: '¿Mis clientes tienen que descargar alguna app o crearse una cuenta?',

@@ -27,19 +27,19 @@ window.TucuEmpezarState = (function () {
   ];
 
   const PLANS = [
-    { id: 'l1', badge: 'Turnos', name: 'Plan Turnos', promo: '$4.999', regular: '$14.900/mes', bullets: [
+    { id: 'l1', badge: 'Turnos', name: 'Plan Turnos', promo: '$4.999', regular: '$24.900/mes', bullets: [
       'App de turnos en 2 pasos con tu link propio en .tucured.com.ar',
       'Seña directa a tu Alias o CBU configurable por servicio',
       'Horarios partidos y feriados nacionales automáticos cada año',
       'Avisos automáticos por WhatsApp desde la central Tucu Red, sin vincular tu celular ni arriesgar tu línea'
     ] },
-    { id: 'l2', badge: 'Gestión', name: 'Plan Gestión', promo: '$4.999', regular: '$24.900/mes', bullets: [
+    { id: 'l2', badge: 'Gestión', name: 'Plan Gestión', promo: '$4.999', regular: '$34.900/mes', bullets: [
       'Todo lo incluido en Plan Turnos',
       'Cartera de clientes (CRM) con fichas, notas e importación de contactos',
       'Bloqueo preventivo de teléfonos restringidos en reservas',
       'Vacaciones, cierres puntuales e indicadores diarios de ocupación'
     ] },
-    { id: 'l3', badge: 'Equipos', name: 'Plan Equipos', promo: '$4.999', regular: '$34.900/mes', bullets: [
+    { id: 'l3', badge: 'Equipos', name: 'Plan Equipos', promo: '$4.999', regular: '$44.900/mes', bullets: [
       'Todo lo incluido en Plan Gestión',
       'Agenda múltiple por profesional o espacio físico (sillones, gabinetes, consultorios, canchas)',
       'Horarios independientes por integrante con turno partido',

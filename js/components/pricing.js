@@ -12,8 +12,8 @@ export const PRICING_PLANS = [
     accentInk: '#B45309',
     accentTint: '#FFFBEB',
     accentBorder: '#FCD34D',
-    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
-    regularAmount: '$14.900',
+    hookLabel: 'Mes Fundador · $4.999 (Fiestas + todo enero)',
+    regularAmount: '$24.900',
     ctaText: 'Elegir Plan Turnos',
     features: [
       'App de turnos en 2 pasos sin descargas ni contraseñas.',
@@ -34,8 +34,8 @@ export const PRICING_PLANS = [
     accentInk: '#C2410C',
     accentTint: '#FFF7ED',
     accentBorder: '#FDBA74',
-    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
-    regularAmount: '$24.900',
+    hookLabel: 'Mes Fundador · $4.999 (Fiestas + todo enero)',
+    regularAmount: '$34.900',
     ctaText: 'Elegir Plan Gestión',
     features: [
       'Todo Plan Turnos incluido desde el primer día.',
@@ -56,8 +56,8 @@ export const PRICING_PLANS = [
     accentInk: '#0F766E',
     accentTint: '#F0FDFA',
     accentBorder: '#99F6E4',
-    hookLabel: 'Mes Fundador · $4.999 el 1er mes',
-    regularAmount: '$34.900',
+    hookLabel: 'Mes Fundador · $4.999 (Fiestas + todo enero)',
+    regularAmount: '$44.900',
     ctaText: 'Elegir Plan Equipos',
     features: [
       'Todo Plan Gestión incluido con control multi-equipo.',

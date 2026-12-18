@@ -35,22 +35,22 @@ export const FUNNEL_LEVELS = [
   {
     id: 'l1',
     title: 'Plan Turnos',
-    regularPrice: '$14.900 ARS / mes',
-    desc: 'Agenda web en 2 pasos sin contraseñas, seña configurable a tu Alias/CBU con comprobante online #TK con dirección y calendario, horarios partidos y feriados nacionales ($14.900/mes desde el 2° mes).',
+    regularPrice: '$24.900 ARS / mes',
+    desc: 'Agenda web en 2 pasos sin contraseñas, seña configurable a tu Alias/CBU con comprobante online #TK con dirección y calendario, horarios partidos y feriados nacionales ($24.900/mes desde el 2° mes).',
     badge: 'Turnos'
   },
   {
     id: 'l2',
     title: 'Plan Gestión',
-    regularPrice: '$24.900 ARS / mes',
-    desc: 'Todo Plan Turnos + CRM y contactos desde el celular (.vcf/.csv), Email y cumpleaños, bloqueo preventivo, vacaciones, selector de cantidad de personas o lugares y % de ocupación ($24.900/mes desde el 2° mes).',
+    regularPrice: '$34.900 ARS / mes',
+    desc: 'Todo Plan Turnos + CRM y contactos desde el celular (.vcf/.csv), Email y cumpleaños, bloqueo preventivo, vacaciones, selector de cantidad de personas o lugares y % de ocupación ($34.900/mes desde el 2° mes).',
     badge: 'Gestión'
   },
   {
     id: 'l3',
     title: 'Plan Equipos',
-    regularPrice: '$34.900 ARS / mes',
-    desc: 'Todo Plan Gestión + agendas por profesional con horarios partidos (Mañana/Tarde), asignación de sillones/boxes/canchas, sobreturno dual y Confirmación Automática 2 hs antes ($34.900/mes desde el 2° mes).',
+    regularPrice: '$44.900 ARS / mes',
+    desc: 'Todo Plan Gestión + agendas por profesional con horarios partidos (Mañana/Tarde), asignación de sillones/boxes/canchas, sobreturno dual y Confirmación Automática 2 hs antes ($44.900/mes desde el 2° mes).',
     badge: 'Equipos'
   }
 ];

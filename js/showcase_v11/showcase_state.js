@@ -34,7 +34,7 @@ export const CLIENT_EXPERIENCE_BENEFITS = [
 
 export const LEVELS = {
   l1: {
-    id: 'l1', shortLabel: 'Turnos', badge: 'Plan Turnos', regularPrice: '$14.900 ARS / mes',
+    id: 'l1', shortLabel: 'Turnos', badge: 'Plan Turnos', regularPrice: '$24.900 ARS / mes',
     badgeClass: 'bg-[#FFF7ED] text-[#9A3412] border-[#FDBA74]',
     summary: 'Ideal para profesionales y locales que ordenan su agenda online y señas directas.',
     ownerBenefits: [
@@ -44,7 +44,7 @@ export const LEVELS = {
     ]
   },
   l2: {
-    id: 'l2', shortLabel: 'Gestión', badge: 'Plan Gestión', regularPrice: '$24.900 ARS / mes',
+    id: 'l2', shortLabel: 'Gestión', badge: 'Plan Gestión', regularPrice: '$34.900 ARS / mes',
     badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
     summary: 'Pensado para comercios con alto volumen diario, cartera de clientes y control de ocupación.',
     ownerBenefits: [
@@ -54,7 +54,7 @@ export const LEVELS = {
     ]
   },
   l3: {
-    id: 'l3', shortLabel: 'Equipos', badge: 'Plan Equipos', regularPrice: '$34.900 ARS / mes',
+    id: 'l3', shortLabel: 'Equipos', badge: 'Plan Equipos', regularPrice: '$44.900 ARS / mes',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     summary: 'Diseñado para equipos, centros médicos, clubes deportivos y locales con múltiples espacios.',
     ownerBenefits: [

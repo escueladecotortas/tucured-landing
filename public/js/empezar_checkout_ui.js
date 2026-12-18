@@ -2,7 +2,7 @@
 // Paso 10 Activación: 4 Estilos Visuales, mini-preview móvil, snapshot completo para /activar.html y T&C v1.3 (< 165L)
 
 window.TucuEmpezarCheckoutUI = (function () {
-  const CHECKOUT = { pricePromo: '$4.999 ARS primer mes', alias: 'tucured', titular: 'Leonardo Laricchiuta', mpUrl: 'https://mpago.la/2CTGHu2' };
+  const CHECKOUT = { pricePromo: '$4.999 ARS (Fiestas + todo enero)', alias: 'tucured', titular: 'Leonardo Laricchiuta', mpUrl: 'https://mpago.la/2CTGHu2' };
   const STYLES = [
     { id: 'fullbleed', label: 'Fondo Completo' },
     { id: 'editorial', label: 'Lámina Editorial' },

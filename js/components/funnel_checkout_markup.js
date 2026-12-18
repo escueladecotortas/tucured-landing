@@ -37,7 +37,7 @@ export function getCheckoutStepMarkup() {
             </div>
           </div>
           <p class="text-[11px] text-indigo-900/80 bg-white/80 rounded-xl p-3 border border-indigo-200/60 leading-relaxed">
-            Abonás $4.999 el primer mes con soporte de puesta en marcha en el día y 0% comisiones por turno.
+            Abonás $4.999 el primer mes con puesta en marcha en el día y señas directo a tu alias.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export function getCheckoutStepMarkup() {
         <div class="md:col-span-7 space-y-4">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-800">Opción 1: Transferencia directa al Alias (0% comisión)</span>
+              <span class="text-xs font-bold text-slate-800">Opción 1: Transferencia directa al Alias</span>
               <span class="text-[11px] text-emerald-700 font-bold flex items-center gap-1 shrink-0">
                 <span class="material-symbols-outlined text-xs">bolt</span> Inmediata
               </span>
