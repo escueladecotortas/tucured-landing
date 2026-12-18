@@ -1,7 +1,7 @@
 // Archivo: .agent/kanban_archive.md
 # Histórico Consolidado de Tareas Kanban — tucured-landing
 
-> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**145** bloques históricos consolidados; rotación automática Nexus OS).
+> Archivo maestro de tareas `[DONE]` rotadas cronológicamente (**147** bloques históricos consolidados; rotación automática Nexus OS).
 
 ## [DONE_ARCHIVE]
 
@@ -276,3 +276,5 @@
 - [x] **[SHOWROOM-DDMM-CB]** Paridad showroom con input compacto numérico `#inp-client-birthday` (`DD/MM`, auto-barra y validación de calendario en `turnero_steps_ui.js` `171L` y `turnero_app.js` `196L`), cache-busting `?v=20261215` en `turnero.html` (`95L`) y `admin_l1..l3.html` (`182L`/`177L`/`75L`) y restauración explícita de scroll mobile (`html:not(.tucu-cover-locked)`) (`fbd2e13` / `6b220605f5873d7623b3234e`, `32/32` local, `8/8` smoke vivo). *(16/12/2026, 03:32:00)*
 - [x] **[GOLIVE-PROD-2026-12-16]** Certificación oficial de Go-Live en Producción (`https://tucured.ar` · HEAD `fbd2e13` · Kanban `fcf661a` · Netlify `6b220605f5873d7623b3234e`): Payment Brick Producción validado en Chrome Headless conectado a `https://engine.tucured.com.ar` (`MP_ENV=production`) con SDK v2, `mp-preference 200`, 16 medios de pago activos en Argentina y 0 textos sandbox. *(16/12/2026, 02:32:42)*
 - [x] **[QA-CHROME-ANDROID-CACHE]** Verificación de renovación de caché en Chrome Android normal (sin incógnito) tras `?v=20261215` y cierre de higiene Git gobernanza NEXUS OS v16 + untrack de `.netlify/` (`37e7d1a`, `[ARGUS KANBAN GATE]` aprobado, `[skip ci]`, `0` cambios productivos y `0` deploys redundantes). *(16/12/2026, 20:38:00)*
+- [x] **[GA4-FASE1A-PROD]** Instrumentación modular GA4 `G-BBB4N4TG4S` sin PII (`public/js/tucu_analytics.js` 104L) en `index.html`, `/empezar.html`, `/activar.html`, `/mi-espacio.html` y `/terminos.html` + eventos de embudo (`wizard_start`, `wizard_step`, `checkout_method_select`, `checkout_mp_start`, `checkout_transfer_submit`, `activation_complete`), exclusión total en `/turnero.html` y `/admin_l1..l3.html` (`6cc6b13`, Deploy Netlify `6b2329b54277efe4c1795a86`, `20/20` local, `14/14` smoke vivo). *(18/12/2026, 03:24:00)*
+- [x] **[COVERS-23-FASE4B-PROD]** Catálogo 23/23 (20 exclusivas + 3 Edición Fiestas compartida con filtro y bypass de lock en `/empezar.html`), posters `.webp` HD + 17 loops pulidos en paridad SHA-256 1:1 con `tucured-engine` (`cover_catalog.json` `"Arco Dorado"` `9248AFE44739C5F124638C0A749951BA164B08B68682856319F51022EBE00407`), limpieza de `mascot/raw` (-11.50 MB a `.local_backups/mascot_raw/`), consumo dinámico `${engine}/api/portal/covers/catalog` + `/media/` y soporte Solo Foto Fija (`3180469` → `ad17d5b`, Deploy Netlify `6b24cfab3e5232266754a4c6`, `9/9` smoke vivo). *(18/12/2026, 03:24:00)*
