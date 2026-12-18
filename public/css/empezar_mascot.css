@@ -158,5 +158,16 @@
 .emp-filter-pill { padding: 0.35rem 0.75rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; color: #57534E; background: rgba(255, 252, 247, 0.85); border: 1px solid rgba(226, 216, 203, 0.95); cursor: pointer; transition: all 140ms ease; }
 .emp-filter-pill.is-active { background: #292524; color: #FFFFFF; border-color: #292524; }
 .emp-filter-pill-season.is-active { background: #B45309; color: #FFFFFF; border-color: #B45309; }
+.emp-filter-pill-general.is-active { background: #EA580C; color: #FFFFFF; border-color: #EA580C; }
+.emp-carousel-nav { display: inline-flex; align-items: center; gap: 0.45rem; }
+.emp-carousel-btn { width: 40px; height: 40px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: #292524; color: #FFFFFF; border: 1.5px solid #292524; box-shadow: 0 3px 10px rgba(41, 37, 36, 0.18); font-size: 1rem; font-weight: 800; line-height: 1; cursor: pointer; flex-shrink: 0; transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease; }
+.emp-carousel-btn:hover:not(:disabled), .emp-carousel-btn:focus-visible:not(:disabled) { background: #EA580C; border-color: #EA580C; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32); outline: none; }
+.emp-carousel-btn:active:not(:disabled) { transform: scale(0.94); }
+.emp-carousel-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+.emp-carousel-count { font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 700; color: #292524; background: #F5EFE6; border: 1px solid #DFD3C3; padding: 0.25rem 0.65rem; border-radius: 9999px; }
+@media (max-width: 640px) {
+  .emp-carousel-nav { width: 100%; justify-content: space-between; }
+  .emp-carousel-btn { width: 44px; height: 44px; font-size: 1.1rem; }
+}
 .emp-season-badge { position: absolute; top: 0.55rem; left: 0.55rem; z-index: 2; padding: 0.18rem 0.52rem; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: #FEF3C7; background: rgba(28, 25, 23, 0.76); border: 1px solid rgba(252, 211, 77, 0.55); backdrop-filter: blur(6px); pointer-events: none; }
 .emp-still-badge { position: absolute; bottom: 0.55rem; left: 0.55rem; z-index: 2; padding: 0.15rem 0.48rem; border-radius: 9999px; font-size: 10px; font-weight: 700; color: #FAF8F5; background: rgba(28, 25, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px); pointer-events: none; }

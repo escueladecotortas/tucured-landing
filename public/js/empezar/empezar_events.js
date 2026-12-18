@@ -114,7 +114,7 @@ window.TucuEmpezarEvents = (function () {
       if (!state.serviciosTouched) state.servicios = Srv()?.getDefaultServices?.(state.rubro, state.specialties) || state.servicios;
       return renderAll('', { updateMascot: false });
     }
-    if (b('[data-emp-cover-filter]')) { const f = b('[data-emp-cover-filter]').dataset.empCoverFilter === 'fiestas' ? 'fiestas' : 'all'; state.coverFilter = f; C().setFilter?.(f); return renderAll('', { updateMascot: false }); }
+    if (b('[data-emp-cover-filter]')) { const raw = b('[data-emp-cover-filter]').dataset.empCoverFilter; const f = (raw === 'fiestas' || raw === 'general') ? raw : 'all'; state.coverFilter = f; C().setFilter?.(f); return renderAll('', { updateMascot: false }); }
     if (b('#btn-emp-cover-prev')) { C().stepPage(-1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
     if (b('#btn-emp-cover-next')) { C().stepPage(1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
     if (b('[data-emp-cover-media]')) { state.coverMode = b('[data-emp-cover-media]').dataset.empCoverMedia; return renderAll('', { updateMascot: false }); }

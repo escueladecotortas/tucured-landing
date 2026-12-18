@@ -3,7 +3,8 @@
 
 window.TucuEmpezarCovers = (function () {
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
-  const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios', 'fiestas']);
+  const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios', 'general', 'fiestas']);
+  const normFilter = (f) => (f === 'fiestas' || f === 'general') ? f : 'all';
   const isSharedId = (id) => /^season[-_]/i.test(String(id || ''));
   const isSharedCover = (c) => Boolean(c && (c.exclusive === false || c.seasonal === true || isSharedId(c.id)));
   const TEMP_FILES = {
@@ -71,10 +72,11 @@ window.TucuEmpezarCovers = (function () {
   const getDefaultCoverForRubro = (rubro) => catalog.find((c) => c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c)) || null;
 
   function getOrderedCovers(rubro, specialties = [], filter = coverFilter) {
+    const f = normFilter(filter);
     const specs = (Array.isArray(specialties) ? specialties : []).map((x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c) && (filter === 'fiestas' ? isSharedCover(c) : true));
+    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c) && (f === 'fiestas' ? isSharedCover(c) : (f === 'general' ? c.rubro === 'general' : true)));
     const score = (c) => {
-      let n = c.rubro === rubro ? 100 : (isSharedCover(c) ? 85 : 0);
+      let n = c.rubro === rubro ? 100 : (c.rubro === 'general' ? 90 : (isSharedCover(c) ? 85 : 0));
       const tags = (Array.isArray(c.tags) ? c.tags : []).map((t) => String(t).toLowerCase());
       specs.forEach((sp) => { if (tags.some((t) => t.includes(sp) || sp.includes(t))) n += 10; });
       return n;
@@ -83,12 +85,14 @@ window.TucuEmpezarCovers = (function () {
   }
 
   function stepPage(delta, rubro, specialties, filter = coverFilter) {
-    const list = getOrderedCovers(rubro, specialties, filter);
-    const pageSize = filter === 'fiestas' ? Math.max(3, list.length) : 2;
+    const f = normFilter(filter);
+    const list = getOrderedCovers(rubro, specialties, f);
+    const pageSize = f === 'fiestas' ? Math.max(3, list.length) : 2;
     const total = Math.max(1, Math.ceil(list.length / pageSize));
+    if (total <= 1) { pageIndex = 0; return; }
     pageIndex = (pageIndex + delta + total) % total;
   }
-  const setFilter = (f) => { coverFilter = f === 'fiestas' ? 'fiestas' : 'all'; pageIndex = 0; };
+  const setFilter = (f) => { coverFilter = normFilter(f); pageIndex = 0; };
   const getFilter = () => coverFilter;
   const resetPage = () => { pageIndex = 0; };
 
@@ -105,12 +109,15 @@ window.TucuEmpezarCovers = (function () {
   }
 
   function renderCoverGallery(state, customSlot) {
-    const activeFilter = state.coverFilter === 'fiestas' ? 'fiestas' : (coverFilter === 'fiestas' ? 'fiestas' : 'all');
-    const list = getOrderedCovers(state.rubro, state.specialties, activeFilter);
+    const generalCount = catalog.filter((c) => c.rubro === 'general' && !isTaken(c)).length;
     const fiestasCount = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && isSharedCover(c) && !isTaken(c)).length;
+    let activeFilter = state.coverFilter ? normFilter(state.coverFilter) : normFilter(coverFilter);
+    if ((activeFilter === 'general' && !generalCount) || (activeFilter === 'fiestas' && !fiestasCount)) activeFilter = 'all';
+    const list = getOrderedCovers(state.rubro, state.specialties, activeFilter);
     const pageSize = activeFilter === 'fiestas' ? Math.max(3, list.length) : 2;
     const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
     const safePage = pageIndex % totalPages;
+    const navDis = totalPages <= 1 ? ' disabled aria-disabled="true"' : '';
     const pair = list.slice(safePage * pageSize, safePage * pageSize + pageSize);
     const isMotion = state.coverMode !== 'still';
     const isTemp = state.coverMode === 'temp' || String(state.coverId || '').startsWith('temp_');
@@ -140,9 +147,10 @@ window.TucuEmpezarCovers = (function () {
         </div>
       </button>` : '';
 
-    const filterBar = fiestasCount > 0 ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colección de portadas">
+    const filterBar = (generalCount > 0 || fiestasCount > 0) ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colección de portadas">
         <button type="button" data-emp-cover-filter="all" aria-pressed="${activeFilter === 'all'}" class="emp-filter-pill ${activeFilter === 'all' ? 'is-active' : ''}">Todas</button>
-        <button type="button" data-emp-cover-filter="fiestas" aria-pressed="${activeFilter === 'fiestas'}" class="emp-filter-pill emp-filter-pill-season ${activeFilter === 'fiestas' ? 'is-active' : ''}">Edición Fiestas (${fiestasCount})</button>
+        ${generalCount > 0 ? `<button type="button" data-emp-cover-filter="general" aria-pressed="${activeFilter === 'general'}" class="emp-filter-pill emp-filter-pill-general ${activeFilter === 'general' ? 'is-active' : ''}">Generales (${generalCount})</button>` : ''}
+        ${fiestasCount > 0 ? `<button type="button" data-emp-cover-filter="fiestas" aria-pressed="${activeFilter === 'fiestas'}" class="emp-filter-pill emp-filter-pill-season ${activeFilter === 'fiestas' ? 'is-active' : ''}">Edición Fiestas (${fiestasCount})</button>` : ''}
       </div>` : '';
     const seasonNote = selectedShared ? '<p id="emp-cover-season-note" class="text-[11px] font-semibold text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2">Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)</p>' : '';
 
@@ -152,10 +160,10 @@ window.TucuEmpezarCovers = (function () {
           <button type="button" data-emp-cover-media="live" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${isMotion ? 'wg-option-active' : 'text-stone-600'}">Con movimiento</button>
           <button type="button" data-emp-cover-media="still" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${!isMotion ? 'wg-option-active' : 'text-stone-600'}">Imagen fija</button>
         </div>
-        <div class="inline-flex items-center gap-1.5">
-          <button type="button" id="btn-emp-cover-prev" aria-label="Portadas anteriores" class="wg-btn-secondary w-8 h-8 rounded-full text-sm font-bold flex items-center justify-center cursor-pointer">&#8592;</button>
-          <span class="text-[11px] font-semibold text-stone-500 px-1">${safePage + 1} / ${totalPages}</span>
-          <button type="button" id="btn-emp-cover-next" aria-label="Siguientes portadas" class="wg-btn-secondary w-8 h-8 rounded-full text-sm font-bold flex items-center justify-center cursor-pointer">&#8594;</button>
+        <div class="emp-carousel-nav">
+          <button type="button" id="btn-emp-cover-prev" aria-label="Portadas anteriores"${navDis} class="emp-carousel-btn">&#8592;</button>
+          <span class="emp-carousel-count">${safePage + 1} / ${totalPages}</span>
+          <button type="button" id="btn-emp-cover-next" aria-label="Más portadas"${navDis} class="emp-carousel-btn">&#8594;</button>
         </div>
       </div>
       ${filterBar}
