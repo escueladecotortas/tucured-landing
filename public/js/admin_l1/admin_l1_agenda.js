@@ -8,7 +8,7 @@
   const fmt = (n) => (eng() ? eng().fmt(n) : '$' + Number(n || 0).toLocaleString('es-AR'));
   const norm = (s) => (global.AdminShell ? global.AdminShell.normStr(s) : String(s || '').toLowerCase());
   const isoDay = (offset = 0) => (global.AdminShell ? global.AdminShell.localTodayStr(offset) : new Date(Date.now() + offset * 86400000).toISOString().split('T')[0]);
-  const currentSlug = () => localStorage.getItem('tucu_l1_slug') || 'demo-peluqueria';
+  const currentSlug = () => global.AdminRemoteSync?.resolveTenantSlug?.() || localStorage.getItem('tucu_l1_slug') || 'demo-peluqueria';
 
   function toast(msg) {
     const t = document.getElementById('saveToast');
@@ -36,21 +36,23 @@
   async function loadBookings(slug, rubro = '') {
     let raw = [];
     const r = activeRubro(slug, rubro), isCustom = Boolean(slug && !slug.startsWith('demo-') && slug !== 'mi-comercio');
+    if (isCustom && window.location.port !== '5174' && global.AdminRemoteSync) {
+      const remList = await global.AdminRemoteSync.fetchBookings(slug);
+      if (Array.isArray(remList)) {
+        const normList = remList.map(b => global.AdminRemoteSync.normalizeRemoteBooking(b, 'l1', r));
+        if (filterTime === 'hoy' && normList.length > 0 && !normList.some(b => (b.dateStr || b.date) === isoDay(0))) filterTime = 'todos';
+        saveLocalBookings(slug, normList, r); return;
+      }
+    }
     try {
       const s1 = JSON.parse(localStorage.getItem(`tucu_l1_bookings_${slug}`) || '[]');
       const s2 = !isCustom ? JSON.parse(localStorage.getItem(`tucu_l1_bookings_${r}`) || '[]') : [];
       const merged = [...(Array.isArray(s1) ? s1 : []), ...(Array.isArray(s2) ? s2 : [])].filter(b => b && !b.deletedAt && (!b.rubroId || b.rubroId === r));
       raw = merged.filter((b, i, a) => a.findIndex(x => x.id === b.id) === i);
     } catch (_) {}
-    if (raw.length === 0) raw = global.AdminDemoSeed ? global.AdminDemoSeed.getL1Seed(eng()?.getConfig('l1'), r) : [];
+    if (raw.length === 0 && !isCustom) raw = global.AdminDemoSeed ? global.AdminDemoSeed.getL1Seed(eng()?.getConfig('l1'), r) : [];
     bookings = eng() ? raw.map(b => eng().hydrateBooking(b, 'l1', 8000)) : raw;
     saveLocalBookings(slug, bookings, r);
-    if (slug && !slug.startsWith('demo') && window.location.port !== '5174') {
-      try {
-        const res = await fetch(`/api/portal/${slug}/bookings`);
-        if (res.ok) { const d = await res.json(); if (Array.isArray(d.bookings) && d.bookings.length > 0) saveLocalBookings(slug, d.bookings.map(b => (eng() ? eng().hydrateBooking(b, 'l1', 8000) : b))); }
-      } catch (_) {}
-    }
   }
 
   function matchTimeWindow(b) {
@@ -119,7 +121,7 @@
     saveLocalBookings(slug, [...bookings]);
     if (msg) toast(msg);
     if (slug && !slug.startsWith('demo') && window.location.port !== '5174') {
-      fetch(`/api/portal/${slug}/bookings/${bk.id}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: bk.status }) }).catch(() => {});
+      global.AdminRemoteSync?.updateBookingStatus?.(slug, bk.id, bk.status);
     }
   }
   function setStatus(id, nextCanon) { const bk = bookings.find(b => b.id === id); if (bk) { eng().applyTransition(bk, nextCanon, 'l1'); persistStatus(bk, `Estado: ${eng().getMeta(bk.status).label}`); } }
@@ -128,13 +130,21 @@
     const bk = bookings.find(b => b.id === id); if (!bk) return;
     eng().openPaymentPicker({ title: `Acreditar Seña · ${bk.clientName}`, amount: bk.depositAmount, level: 'l1', onConfirm: (method) => { eng().applyTransition(bk, 'CONFIRMED', 'l1', method); persistStatus(bk, `Seña acreditada (${method})`); } });
   }
+  function openRescheduleModal(id) {
+    const bk = bookings.find(b => b.id === id); if (!bk) return;
+    const slug = global.AdminRemoteSync?.resolveTenantSlug?.() || '';
+    global.AdminRescheduleModal?.run({
+      booking: bk, level: 'l1', slug, localBookings: bookings, isDemo: window.location.port === '5174',
+      onDone: (waSent) => { saveLocalBookings(currentSlug(), [...bookings]); toast(waSent ? 'Turno reprogramado · Aviso WA enviado' : 'Turno reprogramado correctamente'); }
+    });
+  }
 
   function openNewBookingModal() {
     const rawSrvs = global.adminL1Pricing ? global.adminL1Pricing.getServices(false) : [];
     const srvs = rawSrvs.filter(s => (global.AdminShell ? global.AdminShell.isServiceAvailable(s) : s.isActive !== false && !s.deletedAt));
     const root = document.getElementById('dynamicModalRoot'); if (!root) return;
     const methods = eng().getEnabledMethods('l1'), today = isoDay(0);
-    root.innerHTML = `<div id="newBookingModal" class="fixed inset-0 z-50 bg-stone-900/80 backdrop-blur-md flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl border border-[#D5CEC2] dark:border-stone-800 bg-white dark:bg-[#181B22] p-5 space-y-4 shadow-2xl"><div class="flex items-center justify-between"><h3 class="text-base font-bold text-stone-900 dark:text-stone-100 font-title">Nueva Cita Manual</h3><button onclick="adminL1Agenda.closeModal()" class="text-stone-400 hover:text-stone-600 cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div><form id="formNewBooking" onsubmit="adminL1Agenda.saveManualBooking(event)" class="space-y-3 text-xs"><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Servicio</label><select id="nb-srv" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none">${srvs.map(s => `<option value="${s.name}" data-price="${s.priceNumeric}" data-req="${s.requireDeposit !== false}">${s.name} (${fmt(s.priceNumeric)} · Seña ${fmt(s.depositAmount)})</option>`).join('') || '<option value="">Sin servicios activos</option>'}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Fecha</label><input type="date" id="nb-date" required min="${today}" value="${today}" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Horario</label><select id="nb-time" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></select></div></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Nombre del Cliente</label><input type="text" id="nb-name" required placeholder="Ej: Santiago Moreno" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Teléfono / WhatsApp</label><input type="tel" id="nb-phone" required placeholder="Ej. 3815554321" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 space-y-2"><label class="flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" id="nb-dep-paid" checked class="w-4 h-4 tucu-accent-input"><span>¿Seña cobrada al agendar?</span></label><select id="nb-method" class="w-full p-2 rounded-lg bg-white dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none">${methods.map(m => `<option value="${m.label}">${m.label}</option>`).join('')}</select></div><div class="flex gap-2 pt-1"><button type="button" onclick="adminL1Agenda.closeModal()" class="w-1/2 py-2.5 rounded-full admin-glass-btn font-bold">Cancelar</button><button type="submit" class="w-1/2 py-2.5 rounded-full admin-glass-primary font-bold">Guardar Turno</button></div></form></div></div>`;
+    root.innerHTML = `<div id="newBookingModal" class="fixed inset-0 z-50 bg-stone-900/80 backdrop-blur-md flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl border border-[#D5CEC2] dark:border-stone-800 bg-white dark:bg-[#181B22] p-5 space-y-4 shadow-2xl"><div class="flex items-center justify-between"><h3 class="text-base font-bold text-stone-900 dark:text-stone-100 font-title">Nueva Cita Manual</h3><button onclick="adminL1Agenda.closeModal()" class="text-stone-400 hover:text-stone-600 cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div><form id="formNewBooking" onsubmit="adminL1Agenda.saveManualBooking(event)" class="space-y-3 text-xs"><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Servicio</label><select id="nb-srv" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none">${srvs.map(s => `<option value="${s.name}" data-price="${s.priceNumeric}" data-req="${s.requireDeposit !== false}">${s.name} (${fmt(s.priceNumeric)} · Seña ${fmt(s.depositAmount)})</option>`).join('') || '<option value="">Sin servicios activos</option>'}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Fecha</label><input type="date" id="nb-date" required min="${today}" value="${today}" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Horario</label><select id="nb-time" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></select></div></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Nombre del Cliente</label><input type="text" id="nb-name" required placeholder="Ej: Santiago Moreno" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div><label class="block text-[10px] uppercase text-stone-400 mb-1">Teléfono / WhatsApp</label><input type="tel" id="nb-phone" required placeholder="Ej: 3815551234" class="w-full p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none"></div><div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 space-y-2"><label class="flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" id="nb-dep-paid" checked class="w-4 h-4 tucu-accent-input"><span>¿Seña cobrada al agendar?</span></label><select id="nb-method" class="w-full p-2 rounded-lg bg-white dark:bg-stone-950 border border-[#D5CEC2] dark:border-stone-800 outline-none">${methods.map(m => `<option value="${m.label}">${m.label}</option>`).join('')}</select></div><div class="flex gap-2 pt-1"><button type="button" onclick="adminL1Agenda.closeModal()" class="w-1/2 py-2.5 rounded-full admin-glass-btn font-bold">Cancelar</button><button type="submit" class="w-1/2 py-2.5 rounded-full admin-glass-primary font-bold">Guardar Turno</button></div></form></div></div>`;
     global.AdminShell?.bindDateTimeGuards({ dateId: 'nb-date', timeId: 'nb-time', slots: SLOTS });
     document.getElementById('nb-dep-paid')?.addEventListener('change', (ev) => { document.getElementById('nb-method')?.classList.toggle('hidden', !ev.target.checked); });
   }
@@ -175,5 +185,5 @@
     drawerCtrl = global.AdminThemeSync?.bindFilterDrawer?.('btn-toggle-filters', 'admin-filters-drawer', () => (filterStatus !== 'todos' ? 1 : 0) + (filterTime !== 'hoy' ? 1 : 0));
   }
 
-  global.adminL1Agenda = { init, loadBookings, renderAgenda, setStatus, undoStatus, creditDeposit, resetDemoBookings, openNewBookingModal, closeModal, saveManualBooking };
+  global.adminL1Agenda = { init, loadBookings, renderAgenda, setStatus, undoStatus, creditDeposit, openRescheduleModal, resetDemoBookings, openNewBookingModal, closeModal, saveManualBooking };
 })(typeof window !== 'undefined' ? window : global);

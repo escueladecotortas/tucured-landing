@@ -26,6 +26,16 @@ window.TucuEmpezarEvents = (function () {
       renderAll(res.localActivarHref || res.activarUrl, { animateStep: true });
       Step11()?.launchConfetti?.(S().getEffectiveAccent(state).bg);
       if (viaMp) {
+        if (!state.__activationPaidTracked) {
+          const paidKey = `tucu_paid_tracked_${state.slug || 'draft'}`;
+          let already = false;
+          try { already = sessionStorage.getItem(paidKey) === '1'; } catch {}
+          state.__activationPaidTracked = true;
+          if (!already) {
+            try { sessionStorage.setItem(paidKey, '1'); } catch {}
+            window.tucuTrack?.('activation_paid', { rubro: state.rubro, plan: state.plan, method: 'mp', value: 4999, currency: 'ARS' });
+          }
+        }
         Mascot()?.setMood?.('celebrate', '¡Pago acreditado! Tu App ya está en marcha.');
       } else {
         Step11()?.startCountdown?.(state);
@@ -114,18 +124,23 @@ window.TucuEmpezarEvents = (function () {
       if (!state.serviciosTouched) state.servicios = Srv()?.getDefaultServices?.(state.rubro, state.specialties) || state.servicios;
       return renderAll('', { updateMascot: false });
     }
-    if (b('[data-emp-cover-filter]')) { const raw = b('[data-emp-cover-filter]').dataset.empCoverFilter; const f = (raw === 'fiestas' || raw === 'general') ? raw : 'all'; state.coverFilter = f; C().setFilter?.(f); return renderAll('', { updateMascot: false }); }
+    if (b('[data-emp-cover-filter]')) { const raw = b('[data-emp-cover-filter]').dataset.empCoverFilter; const fiestasOn = C()?.isFiestasCoversActive?.() !== false; const f = (raw === 'general' || (raw === 'fiestas' && fiestasOn)) ? raw : 'all'; state.coverFilter = f; C().setFilter?.(f); return renderAll('', { updateMascot: false }); }
     if (b('#btn-emp-cover-prev')) { C().stepPage(-1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
     if (b('#btn-emp-cover-next')) { C().stepPage(1, state.rubro, state.specialties, state.coverFilter || 'all'); return renderAll('', { updateMascot: false }); }
     if (b('[data-emp-cover-media]')) { state.coverMode = b('[data-emp-cover-media]').dataset.empCoverMedia; return renderAll('', { updateMascot: false }); }
-    if (b('[data-emp-select-custom]')) { state.coverMode = 'custom'; state.coverId = 'custom'; state.coverTouched = true; renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
+    if (b('[data-emp-select-custom]')) { const chg = state.coverMode !== 'custom' || state.coverId !== 'custom'; state.coverMode = 'custom'; state.coverId = 'custom'; state.coverTouched = true; if (chg) window.tucuTrack?.('cover_select', { cover_id: 'custom', cover_mode: 'custom', rubro: state.rubro, plan: state.plan }); renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
     if (b('[data-emp-cover-style]')) { state.coverStyle = b('[data-emp-cover-style]').dataset.empCoverStyle; return renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' }); }
-    if (b('#btn-emp-cover-temp')) { state.coverMode = 'temp'; state.coverId = `temp_${state.rubro || 'negocio'}`; state.coverTouched = true; renderAll('', { updateMascot: true, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
+    if (b('#btn-emp-cover-temp')) { const chg = state.coverMode !== 'temp'; state.coverMode = 'temp'; state.coverId = `temp_${state.rubro || 'negocio'}`; state.coverTouched = true; if (chg) window.tucuTrack?.('cover_select', { cover_id: state.coverId, cover_mode: 'temp', rubro: state.rubro, plan: state.plan }); renderAll('', { updateMascot: true, highlightSelector: '#preview-phone-chassis' }); return refreshAutoAccent(); }
     if (b('[data-emp-cover-id]')) {
+      const prevId = state.coverId, prevMode = state.coverMode;
       state.coverId = b('[data-emp-cover-id]').dataset.empCoverId; state.coverTouched = true;
       const cov = C()?.getCoverById?.(state.coverId);
       state.coverMode = (!cov?.motion || state.coverMode === 'still') ? 'still' : 'live';
-      const isSeason = C()?.isSharedCover?.(cov) || /^season[-_]/i.test(String(state.coverId || ''));
+      if (state.coverId !== prevId || prevMode === 'custom' || prevMode === 'temp') {
+        window.tucuTrack?.('cover_select', { cover_id: state.coverId, cover_mode: state.coverMode, rubro: state.rubro, plan: state.plan });
+      }
+      const fiestasOn = C()?.isFiestasCoversActive?.() !== false;
+      const isSeason = fiestasOn && (C()?.isSharedCover?.(cov) || /^season[-_]/i.test(String(state.coverId || '')));
       renderAll('', { updateMascot: false, highlightSelector: '#preview-phone-chassis' });
       Mascot()?.setMood?.('celebrate', isSeason ? 'Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)' : '¡Hermosa portada! Queda reservada para tu marca al confirmar.');
       return refreshAutoAccent();

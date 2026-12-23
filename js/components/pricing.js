@@ -1,6 +1,8 @@
 // Archivo: js/components/pricing.js
 // Planes y Precios Warm Glass nivelados con 3 identidades cromáticas y CTAs a /empezar.html (< 170L)
 
+import { getFounderCopy } from '../utils/season_window.js';
+
 export const PRICING_PLANS = [
   {
     id: 'l1',
@@ -73,6 +75,7 @@ export const PRICING_PLANS = [
 export function renderPricing(containerId = 'app-pricing') {
   const container = document.getElementById(containerId);
   if (!container) return;
+  const { pricingHook } = getFounderCopy();
 
   container.innerHTML = `
     <section id="precios" class="py-16 lg:py-24 max-w-[1320px] mx-auto px-4 sm:px-8 component-enter">
@@ -121,7 +124,7 @@ export function renderPricing(containerId = 'app-pricing') {
 
                 <div class="p-4 rounded-2xl bg-white/75 border border-[#E2D8CB] my-4 space-y-2">
                   <span style="background:${plan.accentTint};color:${plan.accentInk};border-color:${plan.accentBorder};" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold border">
-                    ${plan.hookLabel}
+                    ${pricingHook}
                   </span>
                   <div class="flex items-baseline gap-1.5 flex-wrap pt-0.5">
                     <span class="font-headline font-extrabold text-3xl sm:text-[2.2rem] text-[#1C1917] tabular-nums tracking-tight">${plan.regularAmount}</span>

@@ -125,21 +125,31 @@ export const ShowcaseController = {
   },
 
   selectRubro(rubro) {
+    const prev = ShowcaseState.currentRubro;
     this._clientHydrated = true;
     ShowcaseState.setRubro(rubro);
+    if (ShowcaseState.currentRubro !== prev) {
+      window.tucuTrack?.('showroom_interact', { action: 'rubro', rubro: ShowcaseState.currentRubro, level: ShowcaseState.currentLevel });
+    }
     window.dispatchEvent(new CustomEvent('tucu:lumi:rubro', { detail: { rubro: ShowcaseState.currentRubro } }));
   },
   selectLevel(level) {
+    const prev = ShowcaseState.currentLevel;
     this._adminHydrated = true;
     ShowcaseState.setLevel(level);
+    if (ShowcaseState.currentLevel !== prev) {
+      window.tucuTrack?.('showroom_interact', { action: 'level', level: ShowcaseState.currentLevel, rubro: ShowcaseState.currentRubro });
+    }
     window.dispatchEvent(new CustomEvent('tucu:lumi:level', { detail: { level: ShowcaseState.currentLevel } }));
   },
   setViewMode(mode) { ShowcaseState.setViewMode(mode); },
   getState() { return ShowcaseState; },
 
   openMobileModal(mode = 'client') {
-    ShowcaseState.setViewMode(mode === 'admin' ? 'admin' : 'client');
+    const normalized = mode === 'admin' ? 'admin' : 'client';
+    ShowcaseState.setViewMode(normalized);
     ShowcaseState.setMobileModal(true);
+    window.tucuTrack?.('showroom_interact', { action: normalized === 'admin' ? 'modal_admin' : 'modal_client', rubro: ShowcaseState.currentRubro, level: ShowcaseState.currentLevel });
     ShowcaseMobileModal.open(ShowcaseState, {
       onClose: () => this.closeMobileModal(),
       onMode: (m) => this.setViewMode(m)

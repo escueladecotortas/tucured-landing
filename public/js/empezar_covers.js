@@ -3,10 +3,14 @@
 
 window.TucuEmpezarCovers = (function () {
   const DEFAULT_ENGINE = 'https://engine.tucured.com.ar';
+  const COVERS_FIESTAS_CUTOFF_MS = Date.parse('2027-01-07T00:00:00-03:00');
+  const getArtNowMs = () => { const raw = typeof window !== 'undefined' ? window.__TUCU_NOW_ISO__ : ''; const p = raw ? Date.parse(String(raw)) : NaN; return Number.isFinite(p) ? p : Date.now(); };
+  const isFiestasCoversActive = () => getArtNowMs() < COVERS_FIESTAS_CUTOFF_MS;
   const ALLOWED_RUBROS = new Set(['peluqueria', 'estetica', 'deportes', 'salud', 'servicios', 'general', 'fiestas']);
-  const normFilter = (f) => (f === 'fiestas' || f === 'general') ? f : 'all';
+  const normFilter = (f) => (f === 'general' || (f === 'fiestas' && isFiestasCoversActive())) ? f : 'all';
   const isSharedId = (id) => /^season[-_]/i.test(String(id || ''));
   const isSharedCover = (c) => Boolean(c && (c.exclusive === false || c.seasonal === true || isSharedId(c.id)));
+  const isCoverAllowed = (c) => Boolean(c && ALLOWED_RUBROS.has(c.rubro) && (isFiestasCoversActive() || (!isSharedCover(c) && c.rubro !== 'fiestas')));
   const TEMP_FILES = {
     peluqueria: '/assets/covers/temp/temp_peluqueria.webp',
     estetica: '/assets/covers/temp/temp_estetica.webp',
@@ -69,12 +73,12 @@ window.TucuEmpezarCovers = (function () {
     return Boolean((coverOrId.status && coverOrId.status !== 'available') || takenSet.has(coverOrId.id));
   };
   const getCoverById = (id) => (!id || String(id).startsWith('temp_') || id === 'custom') ? null : (catalog.find((c) => c.id === id) || null);
-  const getDefaultCoverForRubro = (rubro) => catalog.find((c) => c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c)) || null;
+  const getDefaultCoverForRubro = (rubro) => catalog.find((c) => isCoverAllowed(c) && c.rubro === (rubro || 'peluqueria') && !isTaken(c)) || catalog.find((c) => isCoverAllowed(c) && !isTaken(c)) || null;
 
   function getOrderedCovers(rubro, specialties = [], filter = coverFilter) {
     const f = normFilter(filter);
     const specs = (Array.isArray(specialties) ? specialties : []).map((x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-    const free = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && !isTaken(c) && (f === 'fiestas' ? isSharedCover(c) : (f === 'general' ? c.rubro === 'general' : true)));
+    const free = catalog.filter((c) => isCoverAllowed(c) && !isTaken(c) && (f === 'fiestas' ? isSharedCover(c) : (f === 'general' ? c.rubro === 'general' : true)));
     const score = (c) => {
       let n = c.rubro === rubro ? 100 : (c.rubro === 'general' ? 90 : (isSharedCover(c) ? 85 : 0));
       const tags = (Array.isArray(c.tags) ? c.tags : []).map((t) => String(t).toLowerCase());
@@ -109,10 +113,11 @@ window.TucuEmpezarCovers = (function () {
   }
 
   function renderCoverGallery(state, customSlot) {
+    const fiestasOn = isFiestasCoversActive();
     const generalCount = catalog.filter((c) => c.rubro === 'general' && !isTaken(c)).length;
-    const fiestasCount = catalog.filter((c) => ALLOWED_RUBROS.has(c.rubro) && isSharedCover(c) && !isTaken(c)).length;
+    const fiestasCount = fiestasOn ? catalog.filter((c) => isCoverAllowed(c) && isSharedCover(c) && !isTaken(c)).length : 0;
     let activeFilter = state.coverFilter ? normFilter(state.coverFilter) : normFilter(coverFilter);
-    if ((activeFilter === 'general' && !generalCount) || (activeFilter === 'fiestas' && !fiestasCount)) activeFilter = 'all';
+    if ((activeFilter === 'general' && !generalCount) || (activeFilter === 'fiestas' && (!fiestasOn || !fiestasCount))) activeFilter = 'all';
     const list = getOrderedCovers(state.rubro, state.specialties, activeFilter);
     const pageSize = activeFilter === 'fiestas' ? Math.max(3, list.length) : 2;
     const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
@@ -130,7 +135,7 @@ window.TucuEmpezarCovers = (function () {
       const selected = !isTemp && !isCustom && state.coverId === c.id;
       const ring = selected ? 'ring-2 ring-[#EA580C] ring-offset-2 ring-offset-[#FAF8F5]' : 'hover:opacity-95';
       const hasVideo = Boolean(c.hasVideo !== undefined ? c.hasVideo : c.motion);
-      const badge = isSharedCover(c) ? '<span class="emp-season-badge">Edición Fiestas</span>' : '';
+      const badge = (fiestasOn && isSharedCover(c)) ? '<span class="emp-season-badge">Edición Fiestas</span>' : '';
       const stillBadge = !hasVideo ? '<span class="emp-still-badge">Foto fija</span>' : '';
       const media = isMotion && hasVideo
         ? `<video src="${c.motion}" poster="${c.poster}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>`
@@ -147,12 +152,12 @@ window.TucuEmpezarCovers = (function () {
         </div>
       </button>` : '';
 
-    const filterBar = (generalCount > 0 || fiestasCount > 0) ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colección de portadas">
+    const filterBar = (generalCount > 0 || (fiestasOn && fiestasCount > 0)) ? `<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Colección de portadas">
         <button type="button" data-emp-cover-filter="all" aria-pressed="${activeFilter === 'all'}" class="emp-filter-pill ${activeFilter === 'all' ? 'is-active' : ''}">Todas</button>
         ${generalCount > 0 ? `<button type="button" data-emp-cover-filter="general" aria-pressed="${activeFilter === 'general'}" class="emp-filter-pill emp-filter-pill-general ${activeFilter === 'general' ? 'is-active' : ''}">Generales (${generalCount})</button>` : ''}
-        ${fiestasCount > 0 ? `<button type="button" data-emp-cover-filter="fiestas" aria-pressed="${activeFilter === 'fiestas'}" class="emp-filter-pill emp-filter-pill-season ${activeFilter === 'fiestas' ? 'is-active' : ''}">Edición Fiestas (${fiestasCount})</button>` : ''}
+        ${(fiestasOn && fiestasCount > 0) ? `<button type="button" data-emp-cover-filter="fiestas" aria-pressed="${activeFilter === 'fiestas'}" class="emp-filter-pill emp-filter-pill-season ${activeFilter === 'fiestas' ? 'is-active' : ''}">Edición Fiestas (${fiestasCount})</button>` : ''}
       </div>` : '';
-    const seasonNote = selectedShared ? '<p id="emp-cover-season-note" class="text-[11px] font-semibold text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2">Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)</p>' : '';
+    const seasonNote = (fiestasOn && selectedShared) ? '<p id="emp-cover-season-note" class="text-[11px] font-semibold text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-3 py-2">Edición Fiestas · Disponible para todos los rubros (podés cambiarla luego)</p>' : '';
 
     return `<div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -183,5 +188,5 @@ window.TucuEmpezarCovers = (function () {
     </div>`;
   }
 
-  return { hydrateFromCatalog, loadCatalog: hydrateFromCatalog, getTempCoverPath, getCoverById, getDefaultCoverForRubro, getOrderedCovers, isSharedCover, setFilter, getFilter, stepPage, resetPage, lockCover, renderCoverGallery };
+  return { hydrateFromCatalog, loadCatalog: hydrateFromCatalog, getTempCoverPath, getCoverById, getDefaultCoverForRubro, getOrderedCovers, isSharedCover, isFiestasCoversActive, setFilter, getFilter, stepPage, resetPage, lockCover, renderCoverGallery };
 })();

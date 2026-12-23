@@ -2,6 +2,7 @@
 // Acordeón Minimalista Warm Glass de Preguntas Frecuentes + Consulta por WhatsApp (< 130L)
 
 import { TUCU_RED_PHONE } from '../utils/whatsapp_link.js';
+import { getFounderCopy } from '../utils/season_window.js';
 
 const FAQS_DATA = [
   {
@@ -37,6 +38,7 @@ const FAQS_DATA = [
 export function renderFaqAccordion(containerId = 'app-faq') {
   const container = document.getElementById(containerId);
   if (!container) return;
+  const { faqAnswer } = getFounderCopy();
 
   container.innerHTML = `
     <section id="faq" class="py-16 lg:py-24 max-w-[960px] mx-auto px-4 sm:px-8 component-enter">
@@ -65,7 +67,7 @@ export function renderFaqAccordion(containerId = 'app-faq') {
               </span>
             </summary>
             <div class="pt-3.5 pl-8 text-xs sm:text-sm text-[#57534E] leading-relaxed border-t border-[#E2D8CB] mt-3 font-normal">
-              ${item.a}
+              ${idx === 0 ? faqAnswer : item.a}
             </div>
           </details>
         `).join('')}

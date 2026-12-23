@@ -2,7 +2,19 @@
 // Paso 10 Activación: 4 Estilos Visuales, mini-preview móvil, snapshot completo para /activar.html y T&C v1.3 (< 165L)
 
 window.TucuEmpezarCheckoutUI = (function () {
-  const CHECKOUT = { pricePromo: '$4.999 ARS (Fiestas + todo enero)', alias: 'tucured', titular: 'Leonardo Laricchiuta', mpUrl: 'https://mpago.la/2CTGHu2' };
+  const PROMO_FIESTAS_CUTOFF_MS = Date.parse('2027-01-01T00:00:00-03:00');
+  const getArtNowMs = () => {
+    const raw = typeof window !== 'undefined' ? window.__TUCU_NOW_ISO__ : '';
+    const parsed = raw ? Date.parse(String(raw)) : NaN;
+    return Number.isFinite(parsed) ? parsed : Date.now();
+  };
+  const isFiestasPromoActive = () => getArtNowMs() < PROMO_FIESTAS_CUTOFF_MS;
+  const CHECKOUT = {
+    get pricePromo() { return isFiestasPromoActive() ? '$4.999 ARS (Fiestas + todo enero)' : '$4.999 ARS (primeros 30 días)'; },
+    alias: 'tucured',
+    titular: 'Leonardo Laricchiuta',
+    mpUrl: 'https://mpago.la/2CTGHu2'
+  };
   const STYLES = [
     { id: 'fullbleed', label: 'Fondo Completo' },
     { id: 'editorial', label: 'Lámina Editorial' },
@@ -42,7 +54,7 @@ window.TucuEmpezarCheckoutUI = (function () {
       horario: isSplit ? 'cortado' : 'corrido', horario_dias: st.horarioDias || 'Lunes a sábado',
       open1, close1, open2, close2, sat_open: satOpen, sat_close: satClose, horario_resumen: summary,
       transfer_expires_at: st.transferExpiresAt || 0, payment_method: st.paymentMethod || 'transfer',
-      terms_version: st.termsVersion || 'v1.3', terms_accepted_at: st.termsAcceptedAt || '',
+      terms_version: st.termsVersion || 'v1.4', terms_accepted_at: st.termsAcceptedAt || '',
       fromEmpezar: true, updatedAt: new Date().toISOString()
     };
   }
@@ -127,7 +139,7 @@ window.TucuEmpezarCheckoutUI = (function () {
       ${styleSection}
       <div class="rounded-2xl bg-[#F1EBE3] border border-[#E2D8CB] px-4 py-2">${rows}</div>
       <div class="p-3.5 rounded-2xl bg-orange-50/75 border border-orange-200 flex flex-wrap items-center justify-between gap-2 tabular-nums">
-        <div><span class="block text-xs font-extrabold text-stone-900">Activación Mes Fundador</span><span class="block text-[11px] text-stone-600">Luego ${esc(plan.regular)}</span></div>
+        <div><span class="block text-xs font-extrabold text-stone-900">Activación Mes Fundador</span><span class="block text-[11px] text-stone-600">${isFiestasPromoActive() ? 'Luego' : 'Desde el 2.° mes:'} ${esc(plan.regular)}</span></div>
         <span class="px-3 py-1 rounded-full bg-white border border-orange-200 text-xs font-extrabold text-[#C2410C]">${esc(CHECKOUT.pricePromo)}</span>
       </div>
       <label class="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer p-3 rounded-2xl wg-option">

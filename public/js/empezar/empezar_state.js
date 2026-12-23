@@ -169,7 +169,7 @@ window.TucuEmpezarState = (function () {
       servicios, serviciosTouched: Boolean(draft.serviciosTouched), asistenciaCarga: draft.asistenciaCarga || '', pricelistError: '',
       instagram: draft.instagram || '', titularNombre: draft.titularNombre || '', titularApellido: draft.titularApellido || '', whatsapp: draft.whatsapp || '',
       paymentMethod: draft.paymentMethod === 'mp' ? 'mp' : 'transfer', paymentStatus: draft.paymentStatus || '', shortActivarUrl: draft.shortActivarUrl || '',
-      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.3', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
+      termsAccepted: false, termsAcceptedAt: '', termsVersion: 'v1.4', paidViaMp: false, mpPaymentId: '', error: '', submitting: false, submitted: Boolean(draft.submitted)
     };
   }
 

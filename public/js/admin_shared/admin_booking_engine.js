@@ -19,6 +19,7 @@ window.AdminBookingEngine = (function () {
   const SVG_UNDO = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/></svg>';
   const SVG_OK = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
   const SVG_X = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+  const SVG_CAL = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>';
   const SVG_RST = '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
   const fmt = (n) => '$' + Math.max(0, Math.round(Number(n) || 0)).toLocaleString('es-AR');
   const parseMoney = (v) => (typeof v === 'number' ? v : parseInt(String(v || '0').replace(/\D/g, ''), 10) || 0);
@@ -51,11 +52,11 @@ window.AdminBookingEngine = (function () {
   }
 
   function normalizeKey(raw) {
-    const s = String(raw || '').trim();
-    if (s === 'pendiente' || s === 'PENDING_DEPOSIT') return 'PENDING_DEPOSIT';
-    if (s === 'finalizado' || s === 'completado' || s === 'COMPLETED' || s === 'ATTENDED') return 'COMPLETED';
-    if (s === 'cancelado' || s === 'CANCELLED' || s === 'RELEASED') return 'CANCELLED';
-    if (s === 'ausente' || s === 'no_show' || s === 'NO_SHOW') return 'NO_SHOW';
+    const s = String(raw || '').trim().toUpperCase();
+    if (s === 'PENDIENTE' || s === 'PENDING' || s === 'PENDING_DEPOSIT') return 'PENDING_DEPOSIT';
+    if (s === 'FINALIZADO' || s === 'COMPLETADO' || s === 'COMPLETED' || s === 'ATTENDED') return 'COMPLETED';
+    if (s === 'CANCELADO' || s === 'CANCELLED' || s === 'REJECTED' || s === 'RELEASED') return 'CANCELLED';
+    if (s === 'AUSENTE' || s === 'NO_SHOW') return 'NO_SHOW';
     return 'CONFIRMED';
   }
   function levelCode(level, canonKey) { const meta = STATES[canonKey] || STATES.CONFIRMED; return level === 'l1' ? meta.l1 : meta.key; }
@@ -117,8 +118,9 @@ window.AdminBookingEngine = (function () {
 
   function renderActionButtons(id, rawStatus, ns, prevStatus = null) {
     const k = normalizeKey(rawStatus);
-    if (k === 'PENDING_DEPOSIT') return `<button type="button" onclick="${ns}.creditDeposit('${id}')" class="tucu-btn admin-glass-primary">${SVG_OK}<span>Acreditar Seña</span></button><button type="button" onclick="${ns}.setStatus('${id}','CANCELLED')" class="tucu-btn admin-glass-btn hover:text-rose-600">${SVG_X}<span>Cancelar</span></button>`;
-    if (k === 'CONFIRMED') return `<button type="button" onclick="${ns}.setStatus('${id}','COMPLETED')" class="tucu-btn bg-emerald-700 hover:bg-emerald-800 text-white">${SVG_OK}<span>Finalizado</span></button><button type="button" onclick="${ns}.setStatus('${id}','NO_SHOW')" class="tucu-btn admin-glass-btn text-amber-800 dark:text-amber-300">Ausente</button><button type="button" onclick="${ns}.setStatus('${id}','CANCELLED')" class="tucu-btn admin-glass-btn hover:text-rose-600">Cancelar</button>`;
+    const rsBtn = `<button type="button" data-action-reschedule="${id}" onclick="${ns}.openRescheduleModal('${id}')" class="tucu-btn admin-glass-btn">${SVG_CAL}<span>Reprogramar</span></button>`;
+    if (k === 'PENDING_DEPOSIT') return `<button type="button" onclick="${ns}.creditDeposit('${id}')" class="tucu-btn admin-glass-primary">${SVG_OK}<span>Acreditar Seña</span></button>${rsBtn}<button type="button" onclick="${ns}.setStatus('${id}','CANCELLED')" class="tucu-btn admin-glass-btn hover:text-rose-600">${SVG_X}<span>Cancelar</span></button>`;
+    if (k === 'CONFIRMED') return `<button type="button" onclick="${ns}.setStatus('${id}','COMPLETED')" class="tucu-btn bg-emerald-700 hover:bg-emerald-800 text-white">${SVG_OK}<span>Finalizado</span></button>${rsBtn}<button type="button" onclick="${ns}.setStatus('${id}','NO_SHOW')" class="tucu-btn admin-glass-btn text-amber-800 dark:text-amber-300">Ausente</button><button type="button" onclick="${ns}.setStatus('${id}','CANCELLED')" class="tucu-btn admin-glass-btn hover:text-rose-600">Cancelar</button>`;
     const prevLabel = getMeta(prevStatus || 'CONFIRMED').label;
     return `<button type="button" onclick="${ns}.undoStatus('${id}')" title="Volver a ${prevLabel}" class="tucu-btn admin-glass-btn tucu-primary-text">${SVG_UNDO}<span>Reabrir</span></button>`;
   }
@@ -161,7 +163,11 @@ window.AdminBookingEngine = (function () {
       <select id="pm-type-${level}" class="bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 rounded-xl px-2.5 py-2 text-xs outline-none"><option value="percentage" ${cfg.depositType === 'percentage' ? 'selected' : ''}>% Porcentaje</option><option value="fixed" ${cfg.depositType === 'fixed' ? 'selected' : ''}>$ Monto Fijo</option></select>
       <input type="number" id="pm-val-${level}" min="0" value="${cfg.depositValue ?? 50}" class="bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 rounded-xl px-2.5 py-2 text-xs tabular-nums outline-none">
     </div>` : '';
-    box.innerHTML = `<div class="space-y-3">${ruleHtml}<div><p class="text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-2">Medios de pago habilitados en el local</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${DEFAULT_METHODS.map(m => `<label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 cursor-pointer text-xs"><span class="font-semibold text-stone-800 dark:text-stone-100">${m.label}</span><input type="checkbox" data-pm-method="${m.id}" ${cfg.paymentMethods[m.id] !== false ? 'checked' : ''} class="w-4 h-4 tucu-accent-input"></label>`).join('')}</div></div><div class="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end gap-2"><button type="button" id="btn-reset-demo-${level}" class="px-3 py-1.5 rounded-xl admin-glass-btn text-xs font-semibold tucu-primary-text inline-flex items-center gap-1.5">${SVG_RST}<span>Restaurar Datos Demo</span></button></div></div>`;
+    const hasRealTenant = Boolean(window.AdminRemoteSync?.resolveTenantSlug?.());
+    const resetBlock = !hasRealTenant && typeof onResetDemo === 'function'
+      ? `<div class="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end gap-2"><button type="button" id="btn-reset-demo-${level}" class="px-3 py-1.5 rounded-xl admin-glass-btn text-xs font-semibold tucu-primary-text inline-flex items-center gap-1.5">${SVG_RST}<span>Restaurar Datos Demo</span></button></div>`
+      : '';
+    box.innerHTML = `<div class="space-y-3">${ruleHtml}<div><p class="text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-2">Medios de pago habilitados en el local</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${DEFAULT_METHODS.map(m => `<label class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-[#D5CEC2] dark:border-stone-800 cursor-pointer text-xs"><span class="font-semibold text-stone-800 dark:text-stone-100">${m.label}</span><input type="checkbox" data-pm-method="${m.id}" ${cfg.paymentMethods[m.id] !== false ? 'checked' : ''} class="w-4 h-4 tucu-accent-input"></label>`).join('')}</div></div>${resetBlock}</div>`;
     const sync = () => {
       const pm = {}; box.querySelectorAll('[data-pm-method]').forEach(el => { pm[el.dataset.pmMethod] = el.checked; });
       const patch = { paymentMethods: pm };

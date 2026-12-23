@@ -1,7 +1,10 @@
 // Archivo: js/components/hero_markup.js
 // Hero Split Warm Glass con Lumi 16:9 libre (frame 0 intro sin flash) y 3 tags en fila (< 65L)
 
+import { getFounderCopy } from '../utils/season_window.js';
+
 export function getHeroMarkup() {
+  const { heroBadge } = getFounderCopy();
   return `
     <section id="soluciones" class="relative pt-2 pb-8 sm:pt-8 sm:pb-14 lg:pt-14 lg:pb-20 max-w-[1320px] mx-auto px-4 sm:px-8 component-enter">
       <div class="wg-hero-grid">
@@ -19,7 +22,7 @@ export function getHeroMarkup() {
         <div class="wg-hero-editorial space-y-2.5 sm:space-y-5 lg:space-y-6 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFF7ED] border border-[#FDBA74] text-[#9A3412] text-[11px] sm:text-xs font-extrabold tracking-wide shadow-2xs">
             <span class="w-2 h-2 rounded-full bg-[#EA580C]"></span>
-            <span>Mes Fundador · $4.999 (Fiestas + todo enero)</span>
+            <span>${heroBadge}</span>
           </div>
 
           <h1 class="font-headline font-extrabold text-[1.6rem] sm:text-5xl lg:text-[3.35rem] text-[#1C1917] tracking-tight leading-[1.08]">

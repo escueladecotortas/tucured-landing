@@ -1,8 +1,8 @@
 // Archivo: public/js/empezar_terms_modal.js
-// Modal interno de Términos y Condiciones v1.3 dentro de /empezar.html (Central Oficial WA y respaldo manual) (< 95L)
+// Modal interno de Términos y Condiciones v1.4 dentro de /empezar.html (Central Oficial WA, Propiedad Intelectual y Mora) (< 105L)
 
 window.TucuEmpezarTermsModal = (function () {
-  const VERSION = 'v1.3';
+  const VERSION = 'v1.4';
   const MODAL_ID = 'emp-terms-modal';
 
   function formatNow() {
@@ -46,8 +46,8 @@ window.TucuEmpezarTermsModal = (function () {
             <p>El servicio de notificaciones automáticas opera sobre la plataforma de <strong>WhatsApp LLC / Meta Platforms, Inc.</strong> y está sujeto a sus políticas y disponibilidad técnica. Tucu Red no asume responsabilidad por demoras o interrupciones ajenas dispuestas por terceros; ante cualquier mantenimiento o indisponibilidad temporal del canal automático, tu agenda web sigue operando con normalidad y disponés de <strong>envío manual de avisos en un toque</strong>. <a href="/terminos.html#whatsapp" target="_blank" rel="noopener" class="font-bold text-[#EA580C] underline">Ver detalle completo</a>.</p>
           </div>
           <div>
-            <h4 class="font-bold text-stone-900 mb-1">3. Propiedad intelectual y contenido subido</h4>
-            <p>El titular del comercio declara contar con derechos legítimos sobre los logos, fotografías, textos y marcas que cargue en la plataforma. Todo archivo subido atraviesa controles automáticos de seguridad visual contra contenido prohibido o ilícito.</p>
+            <h4 class="font-bold text-stone-900 mb-1">3. Propiedad intelectual y licencia de portadas</h4>
+            <p>Las portadas diseñadas por Tucu Red son de su propiedad intelectual exclusiva y se otorgan bajo <strong>licencia de uso exclusivo temporal</strong> mientras el abono permanezca activo, liberándose al finalizar el vínculo. Además, el titular del comercio declara contar con derechos legítimos sobre los logos, fotografías, textos y marcas que cargue en la plataforma; todo archivo subido atraviesa controles automáticos de seguridad visual contra contenido prohibido o ilícito.</p>
           </div>
           <div>
             <h4 class="font-bold text-stone-900 mb-1">4. Reserva por transferencia bancaria (plazo 24 hs)</h4>
@@ -56,6 +56,10 @@ window.TucuEmpezarTermsModal = (function () {
           <div>
             <h4 class="font-bold text-stone-900 mb-1">5. Derecho de arrepentimiento online</h4>
             <p>Conforme a la Ley 24.240 y la Resolución 424/2020 de Defensa del Consumidor, contás con <strong>10 días corridos</strong> desde la contratación para revocar la operación sin costo escribiéndonos por WhatsApp oficial.</p>
+          </div>
+          <div>
+            <h4 class="font-bold text-stone-900 mb-1">6. Ciclo de abono, mora y suspensión</h4>
+            <p>Vencido el período abonado rige un <strong>plazo de gracia de 5 días corridos</strong>; transcurrido ese plazo sin acreditación, el turnero y su panel pasan a <strong>suspensión temporal</strong> (conservando datos y reserva de portada). Cumplidos <strong>30 días corridos desde el vencimiento sin pago</strong> (o ante solicitud expresa de baja), se procede a la baja definitiva y liberación de la portada y del subdominio. <a href="/terminos.html#mora-suspension" target="_blank" rel="noopener" class="font-bold text-[#EA580C] underline">Ver detalle completo</a>.</p>
           </div>
         </div>
         <div class="px-5 py-3.5 border-t border-[#E2D8CB] bg-white/80 flex flex-wrap items-center justify-between gap-2">

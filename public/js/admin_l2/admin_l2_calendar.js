@@ -11,31 +11,44 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
 
+  const activeSlug = () => global.AdminRemoteSync?.resolveTenantSlug?.() || '';
   const activeRubro = () => {
-    const p = new URLSearchParams(window.location.search), slug = p.get('slug') || '';
+    const p = new URLSearchParams(window.location.search), slug = activeSlug() || p.get('slug') || '';
     const raw = p.get('rubro') || (slug.startsWith('demo-') && slug !== 'demo-central' ? slug : '') || localStorage.getItem('tucu_l2_rubro') || 'estetica';
     return global.AdminDemoSeed?.resolveRubro ? global.AdminDemoSeed.resolveRubro(raw) : 'estetica';
   };
 
   function getBookings() {
-    const r = activeRubro();
+    const r = activeRubro(), slug = activeSlug();
+    if (slug) { try { const list = JSON.parse(localStorage.getItem(`tucu_l2_bookings_${slug}`) || '[]'); return eng() ? list.map(b => ({ ...eng().hydrateBooking(b, 'l2', 12000), rubroId: r })) : list; } catch (_) { return []; } }
     let part = [], mainList = [];
     try { const s = localStorage.getItem(`tucu_l2_bookings_${r}`); if (s) part = JSON.parse(s) || []; } catch (_) {}
     try { const m = localStorage.getItem('tucu_l2_bookings'); if (m) mainList = (JSON.parse(m) || []).filter(b => b && (b.rubroId === r || (!b.rubroId && part.length === 0 && r === (localStorage.getItem('tucu_l2_rubro') || 'estetica')))); } catch (_) {}
     const combined = [...(Array.isArray(part) ? part : []), ...(Array.isArray(mainList) ? mainList : [])].filter((b, i, a) => b && a.findIndex(x => x.id === b.id) === i);
     const raw = combined.length ? combined : (global.AdminDemoSeed ? global.AdminDemoSeed.getL2Seed(eng()?.getConfig('l2'), r) : []);
     const hydrated = eng() ? raw.map(b => ({ ...eng().hydrateBooking(b, 'l2', 12000), rubroId: b.rubroId || r })) : raw;
-    saveBookings(hydrated);
-    return hydrated;
+    saveBookings(hydrated); return hydrated;
   }
-
   function saveBookings(list) {
-    const r = activeRubro(), tagged = (list || []).map(b => ({ ...b, rubroId: b.rubroId || r }));
+    const r = activeRubro(), slug = activeSlug(), tagged = (list || []).map(b => ({ ...b, rubroId: b.rubroId || r }));
     try {
+      if (slug) { localStorage.setItem(`tucu_l2_bookings_${slug}`, JSON.stringify(tagged)); return; }
       localStorage.setItem(`tucu_l2_bookings_${r}`, JSON.stringify(tagged));
       const all = JSON.parse(localStorage.getItem('tucu_l2_bookings') || '[]'), others = Array.isArray(all) ? all.filter(b => b && b.rubroId && b.rubroId !== r) : [];
       localStorage.setItem('tucu_l2_bookings', JSON.stringify([...tagged, ...others]));
     } catch (_) {}
+  }
+
+  async function loadRemoteBookings(slugParam) {
+    const slug = slugParam || activeSlug(); if (!slug || !global.AdminRemoteSync) return;
+    const remList = await global.AdminRemoteSync.fetchBookings(slug);
+    if (!Array.isArray(remList)) return;
+    const r = activeRubro(), normList = remList.map(b => global.AdminRemoteSync.normalizeRemoteBooking(b, 'l2', r));
+    if (timeFilter === 'hoy' && normList.length > 0 && !normList.some(b => (b.date || b.dateStr) === localToday(0))) {
+      timeFilter = 'todos';
+      document.querySelectorAll('[data-l2tfilter]').forEach(x => x.classList.toggle('is-active', x.dataset.l2tfilter === 'todos'));
+    }
+    saveBookings(normList); renderCalendar();
   }
 
   function resetDemoBookings() { if (global.AdminDemoSeed) global.AdminDemoSeed.resetLevel('l2', '', activeRubro()); renderCalendar(); global.adminL2Core?.showToast('Base de práctica L2 restaurada'); }
@@ -85,10 +98,21 @@
     setW('metric-blocked-bar', Math.round((blocked / total) * 100)); setW('metric-occupancy-bar', occ);
   }
 
-  function mutateBooking(id, fn, toastMsg) { const list = getBookings(), bk = list.find(b => b.id === id); if (!bk) return; fn(bk); saveBookings(list); renderCalendar(); global.adminL2Core?.showToast(toastMsg); }
+  function mutateBooking(id, fn, toastMsg) {
+    const list = getBookings(), bk = list.find(b => b.id === id); if (!bk) return;
+    fn(bk); saveBookings(list); renderCalendar(); global.adminL2Core?.showToast(toastMsg);
+    const slug = activeSlug(); if (slug) global.AdminRemoteSync?.updateBookingStatus?.(slug, bk.id, bk.status);
+  }
   const setStatus = (id, nextCanon) => mutateBooking(id, b => eng().applyTransition(b, nextCanon, 'l2'), `Estado actualizado: ${eng().getMeta(nextCanon).label}`);
-  function undoStatus(id) { const list = getBookings(), bk = list.find(b => b.id === id); if (!bk) return; eng().undoTransition(bk, 'l2'); saveBookings(list); renderCalendar(); global.adminL2Core?.showToast(`Turno reabierto · Volvió a ${eng().getMeta(bk.status).label}`); }
+  function undoStatus(id) { mutateBooking(id, b => eng().undoTransition(b, 'l2'), 'Turno reabierto'); }
   function creditDeposit(id) { const bk = getBookings().find(b => b.id === id); if (!bk) return; eng().openPaymentPicker({ title: `Acreditar Seña · ${bk.client || bk.name}`, amount: bk.depositAmount, level: 'l2', onConfirm: (m) => mutateBooking(id, b => eng().applyTransition(b, 'CONFIRMED', 'l2', m), `Seña acreditada (${m})`) }); }
+  function openRescheduleModal(id) {
+    const list = getBookings(), bk = list.find(b => b.id === id); if (!bk) return;
+    global.AdminRescheduleModal?.run({
+      booking: bk, level: 'l2', slug: activeSlug(), localBookings: list,
+      onDone: (waSent) => { saveBookings(list); renderCalendar(); global.adminL2Core?.showToast(waSent ? 'Turno reprogramado · Aviso WA enviado' : 'Turno reprogramado correctamente'); }
+    });
+  }
 
   function onManualServiceChange() {
     const sel = document.getElementById('l2-mbk-srv'), opt = sel?.selectedOptions?.[0], pInp = document.getElementById('l2-mbk-price');
@@ -150,22 +174,10 @@
       document.querySelectorAll('[data-l2tfilter]').forEach(x => x.classList.toggle('is-active', !rangeEnabled && x.dataset.l2tfilter === active));
       document.getElementById('cal-btn-range-toggle')?.classList.toggle('is-active', rangeEnabled || timeFilter === 'date');
     };
-    document.getElementById('cal-btn-range-toggle')?.addEventListener('click', () => {
-      rangeEnabled = !rangeEnabled;
-      document.getElementById('cal-range-panel')?.classList.toggle('hidden', !rangeEnabled);
-      syncTimeChips(timeFilter); renderCalendar();
-    });
-    document.querySelectorAll('[data-l2tfilter]').forEach(b => b.addEventListener('click', () => {
-      rangeEnabled = false; document.getElementById('cal-range-panel')?.classList.add('hidden');
-      if (document.getElementById('cal-filter-date')) document.getElementById('cal-filter-date').value = '';
-      timeFilter = b.dataset.l2tfilter || 'hoy'; syncTimeChips(timeFilter); renderCalendar();
-    }));
+    document.getElementById('cal-btn-range-toggle')?.addEventListener('click', () => { rangeEnabled = !rangeEnabled; document.getElementById('cal-range-panel')?.classList.toggle('hidden', !rangeEnabled); syncTimeChips(timeFilter); renderCalendar(); });
+    document.querySelectorAll('[data-l2tfilter]').forEach(b => b.addEventListener('click', () => { rangeEnabled = false; document.getElementById('cal-range-panel')?.classList.add('hidden'); if (document.getElementById('cal-filter-date')) document.getElementById('cal-filter-date').value = ''; timeFilter = b.dataset.l2tfilter || 'hoy'; syncTimeChips(timeFilter); renderCalendar(); }));
     document.getElementById('cal-filter-date')?.addEventListener('change', (e) => { rangeEnabled = false; timeFilter = e.target.value ? 'date' : 'todos'; syncTimeChips(timeFilter); renderCalendar(); });
-    document.querySelectorAll('[data-l2filter]').forEach(b => b.addEventListener('click', () => {
-      statusFilter = b.dataset.l2filter || 'ALL';
-      document.querySelectorAll('[data-l2filter]').forEach(x => x.classList.toggle('is-active', x.dataset.l2filter === statusFilter));
-      renderCalendar();
-    }));
+    document.querySelectorAll('[data-l2filter]').forEach(b => b.addEventListener('click', () => { statusFilter = b.dataset.l2filter || 'ALL'; document.querySelectorAll('[data-l2filter]').forEach(x => x.classList.toggle('is-active', x.dataset.l2filter === statusFilter)); renderCalendar(); }));
     document.getElementById('l2-mbk-srv')?.addEventListener('change', onManualServiceChange);
     document.getElementById('manual-book-paid')?.addEventListener('change', (e) => document.getElementById('manual-book-method')?.classList.toggle('hidden', !e.target.checked));
     ['cal-filter-from', 'cal-filter-to'].forEach(id => document.getElementById(id)?.addEventListener('change', renderCalendar));
@@ -177,5 +189,5 @@
     renderCalendar();
   }
 
-  global.adminL2Calendar = { init, getBookings, saveBookings, renderCalendar, cancelBooking: (id) => setStatus(id, 'CANCELLED'), setStatus, undoStatus, creditDeposit, resetDemoBookings, populateServiceSelect, openManualBookingModal, closeManualBookingModal, saveManualBooking };
+  global.adminL2Calendar = { init, getBookings, saveBookings, loadRemoteBookings, renderCalendar, cancelBooking: (id) => setStatus(id, 'CANCELLED'), setStatus, undoStatus, creditDeposit, openRescheduleModal, resetDemoBookings, populateServiceSelect, openManualBookingModal, closeManualBookingModal, saveManualBooking };
 })(typeof window !== 'undefined' ? window : global);

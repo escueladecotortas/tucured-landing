@@ -9,8 +9,9 @@
   const Mp = () => window.TucuEmpezarMpBrick, Step11 = () => window.TucuEmpezarStep11, Styles = () => window.TucuEmpezarPreviewStyles;
 
   const STEP_NAMES = { 1: 'nombre', 2: 'rubro', 3: 'portada', 4: 'logo_color', 5: 'frase', 6: 'ubicacion_horarios', 7: 'servicios', 8: 'link_plan', 9: 'contacto', 10: 'activacion', 11: 'confirmacion' };
-  let state = null;
+  let state = null, wizardStartTracked = false, checkoutViewTracked = false;
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'auto' });
+  const trackWizardStart = () => { if (wizardStartTracked || state?.submitted) return; wizardStartTracked = true; window.tucuTrack?.('wizard_start', { rubro: state.rubro, plan: state.plan }); };
 
   function syncPreview(highlightSel = '') {
     P().render(document.getElementById('empezar-live-preview'), state, highlightSel);
@@ -56,6 +57,10 @@
       requestAnimationFrame(() => { mount.classList.add('tucu-step-enter-active'); mount.classList.remove('tucu-step-enter'); });
     }
     syncPreview(opts.highlightSelector || '');
+    if (state.step === 10 && !state.submitted && !checkoutViewTracked) {
+      checkoutViewTracked = true;
+      window.tucuTrack?.('checkout_view', { rubro: state.rubro, plan: state.plan, method: state.paymentMethod, value: 4999, currency: 'ARS' });
+    }
     if (state.step === 11 && !state.paidViaMp && state.paymentStatus !== 'paid') Step11()?.startCountdown?.(state);
     else Step11()?.stopCountdown?.();
     if (opts.updateMascot !== false) Mascot()?.setStep?.(state.step, state);
@@ -96,7 +101,7 @@
       if (slot === 'logo') { state.logoUploading = true; state.error = ''; renderAll('', { updateMascot: false }); }
       try {
         const slotRes = await M().setMedia(slot, file);
-        if (slot === 'cover') { state.coverMode = 'custom'; state.coverId = 'custom'; state.coverTouched = true; }
+        if (slot === 'cover') { state.coverMode = 'custom'; state.coverId = 'custom'; state.coverTouched = true; window.tucuTrack?.('cover_select', { cover_id: 'custom', cover_mode: 'custom', rubro: state.rubro, plan: state.plan }); }
         if (slot === 'logo') { state.logoUploading = false; state.previewMode = 'turnero'; state.logoBg = slotRes?.logoBg || '#FFFFFF'; state.logoSolid = Boolean(slotRes?.logoSolid); }
         state.error = ''; Pay()?.saveWizardSnapshot?.(state); renderAll('', { updateMascot: false });
         Mascot()?.setMood?.('celebrate', slot === 'logo' ? '¡Excelente logo! Mirá cómo luce en tu turnero.' : '¡Tu foto quedó cargada y activa en la portada!');
@@ -187,7 +192,8 @@
     if (isMpReturn) { await window.TucuEmpezarHydrate?.resolveMpReturnFlow?.({ state, slug: mpSlug, renderAll, refreshAutoAccent, mountMpIfNeeded }); return; }
     C()?.hydrateFromCatalog?.().then(() => { if (!state.submitted && state.step === 3) renderAll('', { updateMascot: false }); if (!state.submitted && state.step >= 3) refreshAutoAccent(); });
     syncPreview();
-    if (willPlayIntro) Mascot()?.playIntroSequence?.(mount, false, () => { window.TucuAnalytics?.track?.('wizard_start', { rubro: state.rubro, plan: state.plan }); scrollTop(); renderAll('', { animateStep: true }); refreshAutoAccent(); });
+    if (!isMpReturn) trackWizardStart();
+    if (willPlayIntro) Mascot()?.playIntroSequence?.(mount, false, () => { scrollTop(); renderAll('', { animateStep: true }); refreshAutoAccent(); });
     else { renderAll(); refreshAutoAccent(); mountMpIfNeeded(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

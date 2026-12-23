@@ -66,6 +66,13 @@ window.TucuEmpezarHydrate = (function () {
     if (stMp?.paid || state.paymentStatus === 'paid') {
       state.slug = slug; state.paidViaMp = true; state.paymentStatus = 'paid'; state.paymentMethod = 'mp';
       state.mpPaymentId = String(stMp?.paymentId || state.mpPaymentId || ''); state.submitted = true; state.step = 11;
+      const paidKey = `tucu_paid_tracked_${slug}`;
+      let already = false;
+      try { already = sessionStorage.getItem(paidKey) === '1'; } catch {}
+      if (!already) {
+        try { sessionStorage.setItem(paidKey, '1'); } catch {}
+        window.tucuTrack?.('activation_paid', { rubro: state.rubro, plan: state.plan, method: 'mp', value: 4999, currency: 'ARS' });
+      }
       renderAll(window.TucuEmpezarSubmit.buildLocalActivarHref(state), { animateStep: true });
       window.TucuEmpezarStep11?.launchConfetti?.(window.TucuEmpezarState.getEffectiveAccent(state).bg);
       return true;

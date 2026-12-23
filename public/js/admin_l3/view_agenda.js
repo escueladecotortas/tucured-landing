@@ -20,10 +20,15 @@ window.AdminL3Agenda = (function () {
     return b.date === state.selectedDate;
   }
 
-  function persist(list, msg) {
-    const r = window.AdminL3Core.state.rubro;
-    window.AdminL3Core.setStorage('tucu_l3_bookings', list);
-    window.AdminL3Core.setStorage(`tucu_l3_bookings_${r}`, list.filter(b => !b.rubroId || b.rubroId === r));
+  function persist(list, msg, mutatedBk = null) {
+    const r = window.AdminL3Core.state.rubro, slug = window.AdminRemoteSync?.resolveTenantSlug?.() || '';
+    if (slug) {
+      window.AdminL3Core.setStorage(`tucu_l3_bookings_${slug}`, list);
+      if (mutatedBk) window.AdminRemoteSync.updateBookingStatus(slug, mutatedBk.id, mutatedBk.status);
+    } else {
+      window.AdminL3Core.setStorage('tucu_l3_bookings', list);
+      window.AdminL3Core.setStorage(`tucu_l3_bookings_${r}`, list.filter(b => !b.rubroId || b.rubroId === r));
+    }
     window.AdminL3Core.state.bookings = list;
     if (msg) { window.AdminL3Core.playDingSound(); window.AdminL3Core.showToast(msg); }
     window.AdminL3Core.renderActiveView();
@@ -33,14 +38,14 @@ window.AdminL3Agenda = (function () {
     const list = window.AdminL3Core.state.bookings || [], bk = list.find(x => x.id === id);
     if (!bk) return;
     eng().applyTransition(bk, nextCanon, 'l3');
-    persist(list, `Estado actualizado: ${eng().getMeta(bk.status).label}`);
+    persist(list, `Estado actualizado: ${eng().getMeta(bk.status).label}`, bk);
   }
 
   function undoStatus(id) {
     const list = window.AdminL3Core.state.bookings || [], bk = list.find(x => x.id === id);
     if (!bk) return;
     eng().undoTransition(bk, 'l3');
-    persist(list, `Turno reabierto · Volvió a ${eng().getMeta(bk.status).label}`);
+    persist(list, `Turno reabierto · Volvió a ${eng().getMeta(bk.status).label}`, bk);
   }
 
   function creditDeposit(id) {
@@ -49,7 +54,15 @@ window.AdminL3Agenda = (function () {
     const amt = bk.depositAmount || eng().calcDeposit(bk.price, 'l3');
     eng().openPaymentPicker({
       title: `Acreditar Seña #${id}`, amount: amt, level: 'l3',
-      onConfirm: (method) => { bk.depositAmount = amt; eng().applyTransition(bk, 'CONFIRMED', 'l3', method); persist(list, `Seña acreditada vía ${method}`); }
+      onConfirm: (method) => { bk.depositAmount = amt; eng().applyTransition(bk, 'CONFIRMED', 'l3', method); persist(list, `Seña acreditada vía ${method}`, bk); }
+    });
+  }
+
+  function openRescheduleModal(id) {
+    const list = window.AdminL3Core.state.bookings || [], bk = list.find(x => x.id === id); if (!bk) return;
+    window.AdminRescheduleModal?.run({
+      booking: bk, level: 'l3', slug: window.AdminRemoteSync?.resolveTenantSlug?.() || '', localBookings: list,
+      onDone: (waSent) => persist(list, waSent ? 'Turno reprogramado · Aviso WA enviado' : 'Turno reprogramado correctamente', null)
     });
   }
 
@@ -164,7 +177,7 @@ window.AdminL3Agenda = (function () {
   }
 
   return {
-    render, setStatus, undoStatus, creditDeposit, openSobreturnoModal, saveSobreturno, onMbkPaidChange, onMbkSrvChange,
+    render, setStatus, undoStatus, creditDeposit, openRescheduleModal, openSobreturnoModal, saveSobreturno, onMbkPaidChange, onMbkSrvChange,
     setViewTarget: (t) => { viewTarget = t; window.AdminL3Core.renderActiveView(); },
     setViewMode: (m) => { viewMode = m; window.AdminL3Core.renderActiveView(); },
     setFilterStatus: (s) => { filterStatus = s; window.AdminL3Core.renderActiveView(); },
