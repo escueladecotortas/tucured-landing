@@ -5,7 +5,7 @@
   if (typeof window === 'undefined' || window.TucuAnalytics?.__initialized) return;
 
   const MEASUREMENT_ID = 'G-BBB4N4TG4S';
-  const META_PIXEL_ID = '1526964959393670';
+  const META_PIXEL_ID = '1874319397150323';
   const TENANT_SLUG = 'tucured';
   const LINKER_DOMAINS = ['tucured.ar', 'tucured.com.ar'];
   const ALLOWED_PARAMS = new Set([
